@@ -1,5 +1,8 @@
 package at.wortgitter
 
+import java.time.Instant
+import kotlinx.serialization.json.*
+import android.net.Uri
 import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.*
@@ -100,6 +103,22 @@ class GameViewModel(
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000; c.readTimeout = 10_000
         return try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
+    }
+
+    /** All personal data, readable by people and programs. The sign-in token is a secret and stays out. */
+    internal fun exportText(): String = Json(SaveJson) { prettyPrint = true }.encodeToString(buildJsonObject {
+        put("app", "Wortgitter ${BuildConfig.VERSION_NAME}")
+        put("exportedAt", Instant.now().toString())
+        account?.let { a -> putJsonObject("account") { put("email", a.email); put("emailConfirmed", a.confirmed); put("userId", a.uid) } }
+        put("profile", SaveJson.encodeToJsonElement(profile))
+        put("grids", SaveJson.encodeToJsonElement(history))
+    })
+
+    fun export(uri: Uri, done: (Boolean) -> Unit) {
+        val text = exportText()
+        viewModelScope.launch {
+            done(withContext(io) { runCatching { getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess })
+        }
     }
 
     // --- Saving ---

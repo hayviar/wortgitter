@@ -6,6 +6,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import at.wortgitter.core.*
+import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +33,8 @@ class AccountTest {
         idle(); screenshot("account-1-form")
         rule.onNodeWithText(s.email).performTextInput("b@example.com")
         rule.onNodeWithText(s.password).performTextInput("geheim123")
+        rule.onNode(hasText(s.signUp) and hasClickAction()).assertIsNotEnabled()
+        rule.onNodeWithText(s.ageCheck).performScrollTo().performClick(); idle(); screenshot("account-1-form-filled")
         rule.onNode(hasText(s.signUp) and hasClickAction()).performScrollTo().performClick()
         rule.onNodeWithText(s.errors.getValue(CloudError.EMAIL_TAKEN)).assertExists()
         rule.onNodeWithText(s.email).performTextReplacement("a@example.com")
@@ -116,6 +119,34 @@ class AccountTest {
         assertNull(vm.account); assertEquals(1, vm.games.size)
         vm.signUp("b@example.com", "geheim123"); idle()  // someone else signs in instead
         assertTrue(vm.games.isEmpty()); assertTrue(cloud.games("b@example.com").isEmpty()); assertEquals(1, cloud.games("a@example.com").size)
+    }
+
+    @Test fun downloadMyData() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); vm.configure(nickname = "Lena"); idle()
+        val file = java.io.File.createTempFile("export", ".json")
+        var target: android.net.Uri? = null; var suggested = ""
+        val registry = object : androidx.activity.result.ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int, contract: androidx.activity.result.contract.ActivityResultContract<I, O>, input: I, options: androidx.core.app.ActivityOptionsCompat?) {
+                suggested = input as String
+                @Suppress("UNCHECKED_CAST") dispatchResult(requestCode, target as O)
+            }
+        }
+        val owner = object : androidx.activity.result.ActivityResultRegistryOwner { override val activityResultRegistry = registry }
+        rule.setContent { androidx.compose.runtime.CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) { WortgitterApp(vm) {} } }
+        rule.onNode(hasText(s.profile) and isSelectable()).performClick()
+        rule.onNodeWithText(s.export).performScrollTo().performClick(); idle()  // cancelled
+        rule.onNodeWithText(s.exported).assertDoesNotExist(); assertEquals(0, file.length())
+        target = android.net.Uri.parse("file:///no/such/folder/x.json")
+        rule.onNodeWithText(s.export).performClick(); idle(); rule.onNodeWithText(s.errors.getValue(CloudError.OTHER)).assertExists()
+        target = android.net.Uri.fromFile(file)
+        rule.onNodeWithText(s.export).performClick(); idle()
+        rule.onNodeWithText(s.exported).performScrollTo(); screenshot("account-5-export")
+        assertTrue(suggested, suggested.matches(Regex("wortgitter-[0-9-]{10}\\.json")))
+        val o = SaveJson.parseToJsonElement(file.readText()).jsonObject
+        assertEquals("a@example.com", o.getValue("account").jsonObject.getValue("email").jsonPrimitive.content)
+        assertEquals(setOf("email", "emailConfirmed", "userId"), o.getValue("account").jsonObject.keys)  // no sign-in token
+        assertEquals(vm.profile, SaveJson.decodeFromJsonElement<Profile>(o.getValue("profile")))
+        assertEquals(vm.history, SaveJson.decodeFromJsonElement<List<Game>>(o.getValue("grids")))
     }
 
     @Test fun deleteAccount() {

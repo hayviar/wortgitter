@@ -1,9 +1,12 @@
 package at.wortgitter
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -12,11 +15,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import at.wortgitter.core.*
+import java.time.LocalDate
 
 @Composable
 fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
@@ -34,7 +39,23 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
     Panel {
         AppLanguageChoice(s, vm.profile.app) { vm.configure(app = it) }
         LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) })
+        Export(vm, s)
         Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Everything the app knows about the learner, as a file they choose the place for (GDPR Art. 15 and 20). */
+@Composable
+private fun Export(vm: GameViewModel, s: Strings) {
+    var ok by remember { mutableStateOf<Boolean?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) vm.export(uri) { ok = it }
+    }
+    Full(s.exportText, MaterialTheme.typography.bodyMedium)
+    OutlinedButton({ ok = null; pick.launch("wortgitter-${LocalDate.now()}.json") }) { Text(s.export) }
+    ok?.let {
+        Text(if (it) s.exported else s.errors.getValue(CloudError.OTHER), Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            if (it) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
     }
 }
 
@@ -55,13 +76,18 @@ fun AccountForm(vm: GameViewModel, s: Strings, startWithSignIn: Boolean) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }  // never written to saved state
     var resetSent by remember { mutableStateOf(false) }
+    var oldEnough by rememberSaveable { mutableStateOf(false) }  // only asked, never stored
     Full(s.accountText)
     OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(s.email) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
     PasswordField(password, s.password) { password = it }
+    if (!signIn) Row(Modifier.fillMaxWidth().toggleable(oldEnough, role = Role.Checkbox) { oldEnough = it }.padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Checkbox(oldEnough, null)
+        Text(s.ageCheck, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    }
     Status(vm, s)
     if (resetSent) Full(s.resetSent)
     Button({ resetSent = false; if (signIn) vm.signIn(email, password) else vm.signUp(email, password) }, Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        enabled = !vm.busy && email.isNotBlank() && password.isNotEmpty()) { Text(if (signIn) s.signIn else s.signUp) }
+        enabled = !vm.busy && email.isNotBlank() && password.isNotEmpty() && (signIn || oldEnough)) { Text(if (signIn) s.signIn else s.signUp) }
     TextButton({ signIn = !signIn; vm.cloudError = null }) { Text(if (signIn) s.toSignUp else s.toSignIn) }
     if (signIn) TextButton({ vm.sendPasswordReset(email) { resetSent = true } }, enabled = !vm.busy && email.isNotBlank()) { Text(s.forgot) }
     else Full(s.privacy, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)

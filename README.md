@@ -55,6 +55,8 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 ## Before publishing
 
+- Launch in Austria only: in the Play Console, choose Austria as the only country. Do not add Indonesia before a lawyer has checked the
+  data protection law (UU PDP, GR 33/2026), the child protection rules (PP Tunas) and the registration as a service operator (PSE).
 - Have fluent German, Arabic, Ukrainian and Indonesian speakers check `content/words.txt`.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
 - Google Play requires a privacy policy and a web page for deleting an account, and Austrian law an Impressum. All are drafted in `docs/`: replace the marked
