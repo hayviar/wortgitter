@@ -18,7 +18,7 @@ ORF_URL = "https://rss.orf.at/news.xml"
 HT = "{https://trends.google.com/trending/rss}"
 FIELDS = ["word", "level", "kind", "article", "form", "theme", "en", "ar", "definition",
           "sentence", "sentence_en", "sentence_ar"]
-COLUMNS = 17  # FIELDS, synonyms, topic, url, uk, sentence_uk
+COLUMNS = 19  # FIELDS, synonyms, topic, url, uk, sentence_uk, id, sentence_id
 
 
 def get(url, headers=None):
@@ -99,7 +99,7 @@ def problem(cols):
         return "gap is not the word"
     if re.search(rf"\b{re.escape(word)}\b", cols[8], re.I):
         return "definition contains the word"
-    if not all(cols[i].strip() for i in (6, 7, 8, 10, 11, 15, 16)):
+    if not all(cols[i].strip() for i in (6, 7, 8, 10, 11, 15, 16, 17, 18)):
         return "empty field"
 
 
@@ -139,7 +139,8 @@ help a learner understand these topics, spread over different topics and levels.
 - sentence: an original sentence at the word's level that contains the word once, in exactly the dictionary form, in \
 [square brackets]. It must be generally true or an everyday example. State nothing about real people or the event, and \
 do not copy headlines.
-- en, ar, uk, sentence_en, sentence_ar, sentence_uk: natural English, Modern Standard Arabic and Ukrainian.
+- en, ar, uk, id, sentence_en, sentence_ar, sentence_uk, sentence_id: natural English, Modern Standard Arabic, \
+Ukrainian and Indonesian.
 - synonyms: up to 3 German synonyms, preferring Austrian usage. Empty if there is no good one.
 - Leave out topics about violence, death or private lives if a neutral word is not possible.
 - topic: the number of the topic the word belongs to. Prefer topics about Austria. If you do not know what a topic is about, skip it.
@@ -168,11 +169,13 @@ def entries_model():
         en: str
         ar: str
         uk: str
+        id: str
         definition: str
         sentence: str
         sentence_en: str
         sentence_ar: str
         sentence_uk: str
+        sentence_id: str
         synonyms: list[str]
         topic: int
         topic_label: str
@@ -212,7 +215,7 @@ def build_rows(text, topics, lexicon):
         known_topic = 0 <= e.topic < len(topics)
         url = topics[e.topic]["url"].replace("|", "%7C") if known_topic else ""
         cols = [*(getattr(e, f).strip() for f in FIELDS), ", ".join(e.synonyms), e.topic_label.strip(), url,
-                e.uk.strip(), e.sentence_uk.strip()]
+                e.uk.strip(), e.sentence_uk.strip(), e.id.strip(), e.sentence_id.strip()]
         reason = problem(cols) if known_topic else "unknown topic"
         if grid_form(e.word) in taken:
             reason = "already known"

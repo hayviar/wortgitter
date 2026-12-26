@@ -276,6 +276,7 @@ fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (Clue
         FilterChip(lang == ClueLanguage.EN, { onLang(ClueLanguage.EN) }, { Text("English") })
         FilterChip(lang == ClueLanguage.AR, { onLang(ClueLanguage.AR) }, { Text("العربية") })
         FilterChip(lang == ClueLanguage.UK, { onLang(ClueLanguage.UK) }, { Text("Українська") })
+        FilterChip(lang == ClueLanguage.ID, { onLang(ClueLanguage.ID) }, { Text("Bahasa Indonesia") })
     }
     Full(s.level, MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Level.entries.forEach { l -> FilterChip(level == l, { onLevel(l) }, { Text(l.name) }) } }

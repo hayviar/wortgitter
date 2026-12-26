@@ -17,12 +17,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(["beispiel", "Nur X"], [t["topic"] for t in topics])
         rows = [r.split("|") for r in trends.match_lexicon(topics, LEX)]
         self.assertEqual({"Lawine"}, {r[0] for r in rows})  # Schnee is A1
-        self.assertTrue(all(len(r) == 17 and trends.problem(r) is None and r[14] == "https://example.at/a%7Cb" for r in rows))
+        self.assertTrue(all(len(r) == 19 and trends.problem(r) is None and r[14] == "https://example.at/a%7Cb" for r in rows))
 
     def test_claude_entries_are_checked(self):
         good = dict(word="Piste", level="A2", kind="noun", article="die", form="die Pisten", theme="sport", en="ski slope",
                     ar="منحدر تزلج", definition="Dort fährt man Ski.", sentence="Die [Piste] ist offen.",
-                    sentence_en="The slope is open.", sentence_ar="المنحدر مفتوح.", uk="гірськолижна траса", sentence_uk="Траса відкрита.", synonyms=["Abfahrt"], topic=0, topic_label="Wintersport")
+                    sentence_en="The slope is open.", sentence_ar="المنحدر مفتوح.", uk="гірськолижна траса", sentence_uk="Траса відкрита.",
+                    id="lintasan ski", sentence_id="Lintasan ski itu buka.", synonyms=["Abfahrt"], topic=0, topic_label="Wintersport")
         bad = [good, {**good, "word": "Schnee"}, {**good, "word": "Skigebiete"}, {**good, "word": "Lift", "topic": 9}]
         reply = types.SimpleNamespace(stop_reason="end_turn", content=[types.SimpleNamespace(type="text", text=json.dumps({"entries": bad}))])
         sent = {}
@@ -32,6 +33,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(["Piste"], [r.split("|")[0] for r in rows])
         self.assertEqual("Wintersport", rows[0].split("|")[13])
         self.assertEqual("гірськолижна траса", rows[0].split("|")[15])
+        self.assertEqual(["lintasan ski", "Lintasan ski itu buka."], rows[0].split("|")[17:])
         self.assertIn("0. beispiel: Zwei Lawinen", sent["messages"][0]["content"])
 
 

@@ -26,6 +26,7 @@ class PlayThroughTest {
         listOf(0, 1, 2, 5, 11, 12, 21, 22, 111).map { plural(it, "слово", "слова", "слів") })
 
     @Test fun german() = play("de", null, "English", "A2", German)
+    @Test fun indonesianExplanations() = play("id", null, "Bahasa Indonesia", "A1", German)
     @Test fun ukrainian() = play("uk", "Українська", "Українська", "A1", Ukrainian)
     @Test fun english() = play("en", "English", "English", "A2", English)
     @Test fun arabic() = play("ar", "العربية", "العربية", "A1", Arabic)

@@ -1,7 +1,7 @@
 package at.wortgitter.core
 
 enum class Level { A1, A2, B1 }
-enum class ClueLanguage { EN, AR, UK }
+enum class ClueLanguage { EN, AR, UK, ID }
 
 /** One vocabulary entry. [sentence] marks the answer in square brackets, in exactly the form of [text]. */
 data class Word(
@@ -20,15 +20,17 @@ data class Word(
     val synonyms: List<String>,
     val trendTopic: String? = null,
     val trendUrl: String? = null,
-    /** Empty in rows saved before Ukrainian was added; English is shown instead. */
+    /** These are empty in rows saved before the language was added; English is shown instead. */
     val uk: String = "",
     val sentenceUk: String = "",
+    val id: String = "",
+    val sentenceId: String = "",
 ) {
     val answer: String get() = gridForm(text)
     val gapSentence: String get() = sentence.replace(GAP, "_____")
     val fullSentence: String get() = sentence.replace("[", "").replace("]", "")
-    fun translation(l: ClueLanguage) = when (l) { ClueLanguage.EN -> en; ClueLanguage.AR -> ar; ClueLanguage.UK -> uk.ifEmpty { en } }
-    fun sentenceIn(l: ClueLanguage) = when (l) { ClueLanguage.EN -> sentenceEn; ClueLanguage.AR -> sentenceAr; ClueLanguage.UK -> sentenceUk.ifEmpty { sentenceEn } }
+    fun translation(l: ClueLanguage) = when (l) { ClueLanguage.EN -> en; ClueLanguage.AR -> ar; ClueLanguage.UK -> uk.ifEmpty { en }; ClueLanguage.ID -> id.ifEmpty { en } }
+    fun sentenceIn(l: ClueLanguage) = when (l) { ClueLanguage.EN -> sentenceEn; ClueLanguage.AR -> sentenceAr; ClueLanguage.UK -> sentenceUk.ifEmpty { sentenceEn }; ClueLanguage.ID -> sentenceId.ifEmpty { sentenceEn } }
 
     companion object {
         private val GAP = Regex("\\[[^\\]]*]")
@@ -40,8 +42,9 @@ data class Word(
 
 /**
  * Pipe-separated format shared by the bundled words and the daily trend feed:
- * word|level|kind|article|form|theme|en|ar|definition|sentence|sentenceEn|sentenceAr|synonyms|topic|url|uk|sentenceUk
- * Topic and url are empty for bundled words. Older rows end after synonyms or url.
+ * word|level|kind|article|form|theme|en|ar|definition|sentence|sentenceEn|sentenceAr|synonyms|topic|url|uk|sentenceUk|id|sentenceId
+ * Topic and url are empty for bundled words. Older rows end after synonyms, url or sentenceUk. Newer ones may have more
+ * columns, which are ignored, so that a new language does not stop this version from getting news words.
  */
 object WordFile {
     private val ANSWER = Regex("[A-ZÄÖÜẞ]{2,10}")
@@ -62,12 +65,12 @@ object WordFile {
     /** Inverse of [parseLine]; used to keep learned trend words after the feed moves on. */
     fun encode(w: Word): String = listOf(
         w.text, w.level.name, w.kind, w.article.orEmpty(), w.form, w.theme, w.en, w.ar, w.definition, w.sentence,
-        w.sentenceEn, w.sentenceAr, w.synonyms.joinToString(", "), w.trendTopic.orEmpty(), w.trendUrl.orEmpty(), w.uk, w.sentenceUk,
+        w.sentenceEn, w.sentenceAr, w.synonyms.joinToString(", "), w.trendTopic.orEmpty(), w.trendUrl.orEmpty(), w.uk, w.sentenceUk, w.id, w.sentenceId,
     ).joinToString("|")
 
     fun parseLine(line: String): Word {
         val c = line.split("|").map { it.trim() }
-        require(c.size in setOf(13, 15, 17)) { "Expected 13, 15 or 17 columns, got ${c.size}: $line" }
+        require(c.size in setOf(13, 15, 17) || c.size >= 19) { "Expected 13, 15, 17 or at least 19 columns, got ${c.size}: $line" }
         val w = Word(
             text = c[0], level = Level.valueOf(c[1]), kind = c[2], article = c[3].ifEmpty { null },
             form = c[4], theme = c[5], en = c[6], ar = c[7], definition = c[8], sentence = c[9],
@@ -76,6 +79,7 @@ object WordFile {
             trendTopic = c.getOrNull(13)?.ifEmpty { null },
             trendUrl = c.getOrNull(14)?.takeIf { it.startsWith("https://") },
             uk = c.getOrElse(15) { "" }, sentenceUk = c.getOrElse(16) { "" },
+            id = c.getOrElse(17) { "" }, sentenceId = c.getOrElse(18) { "" },
         )
         require(ANSWER.matches(w.answer)) { "Not usable in a grid: ${w.text}" }
         require(w.kind in setOf("noun", "verb", "adj", "other")) { "Unknown kind: $line" }

@@ -96,9 +96,13 @@ class CoreTest {
     @Test fun everyWordIsExplainedInEveryLanguage() {
         val cyrillic = Regex("[а-щьюяєіїґ’]+", RegexOption.IGNORE_CASE)
         words.forEach { assertTrue(cyrillic.containsMatchIn(it.uk) && cyrillic.containsMatchIn(it.sentenceUk), it.text) }
-        // Rows saved by older versions have no Ukrainian; English is shown instead.
+        words.forEach { assertTrue(it.id.isNotEmpty() && it.sentenceId !in setOf("", it.sentenceEn) && !cyrillic.containsMatchIn(it.id + it.sentenceId), it.text) }
+        // Rows saved by older versions lack the newer languages; English is shown instead. Rows from newer versions still work.
         val w = words[0]; val old = WordFile.parseLine(WordFile.encode(w).split("|").take(15).joinToString("|"))
         assertEquals(w.en, old.translation(ClueLanguage.UK)); assertEquals(w.sentenceEn, old.sentenceIn(ClueLanguage.UK))
+        val from06 = WordFile.parseLine(WordFile.encode(w).split("|").take(17).joinToString("|"))
+        assertEquals(w.uk, from06.uk); assertEquals(w.en, from06.translation(ClueLanguage.ID)); assertEquals(w.sentenceEn, from06.sentenceIn(ClueLanguage.ID))
+        assertEquals("roti", w.translation(ClueLanguage.ID)); assertEquals(w, WordFile.parseLine(WordFile.encode(w) + "|neu|Neu."))
         assertEquals(w, WordFile.parseLine(WordFile.encode(w)))
     }
 
