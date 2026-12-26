@@ -26,6 +26,9 @@ class FakeBackend : Backend {
         check()
         return users[email]?.takeIf { it.password == password }?.account ?: throw CloudException(CloudError.WRONG_LOGIN, "")
     }
+    val confirmations = mutableListOf<String>(); val confirmed = mutableSetOf<String>(); var mailError: CloudError? = null
+    override fun sendConfirmation(a: Account, language: String) { check(); mailError?.let { throw CloudException(it, "") }; confirmations += "${a.email} $language" }
+    override fun isConfirmed(a: Account): Boolean { check(); return a.email in confirmed }
     override fun sendPasswordReset(email: String, language: String) = check()
     override fun deleteAccount(account: Account, password: String, weeks: List<String>) { signIn(account.email, password); users.remove(account.email) }
     override fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult {

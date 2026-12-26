@@ -323,9 +323,29 @@ class GameViewModel(
         changed = changed.filter { games[it] != sent[it] && games[it] != r.games[it] }.toSet()
         accountPrefs.edit { putString("cursor", r.cursor) }
         ranking = withContext(io) { b.ranking(a, Stats.week(System.currentTimeMillis())) }
+        if (!a.confirmed && withContext(io) { b.isConfirmed(a) } && account?.uid == a.uid) storeAccount(a.copy(confirmed = true))
     }
 
-    fun signUp(email: String, password: String) = cloud { b -> begin(b, withContext(io) { b.signUp(email, password) }) }
+    fun signUp(email: String, password: String) = cloud { b ->
+        val a = withContext(io) {
+            b.signUp(email, password).also {
+                // The account exists either way; the email can be sent again from the profile.
+                try { b.sendConfirmation(it, mailLanguage) } catch (_: CloudException) {}
+            }
+        }
+        begin(b, a)
+    }
+
+    private val mailLanguage get() = if (language == ClueLanguage.AR) "ar" else "en"
+
+    fun resendConfirmation(done: () -> Unit) = cloud { b ->
+        val a = account ?: return@cloud
+        withContext(io) { b.sendConfirmation(a, mailLanguage) }
+        done()
+    }
+
+    /** The link is opened in a browser, so look again when the learner comes back to the app. */
+    fun checkConfirmation() { if (account?.confirmed == false) sync() }
 
     fun signIn(email: String, password: String) = cloud { b ->
         val a = withContext(io) { b.signIn(email, password) }
@@ -345,7 +365,7 @@ class GameViewModel(
     }
 
     fun sendPasswordReset(email: String, done: () -> Unit) = cloud { b ->
-        withContext(io) { b.sendPasswordReset(email, if (language == ClueLanguage.AR) "ar" else "en") }
+        withContext(io) { b.sendPasswordReset(email, mailLanguage) }
         done()
     }
 

@@ -1,5 +1,6 @@
 package at.wortgitter.core
 
+import kotlinx.serialization.json.*
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
@@ -33,6 +34,21 @@ class CloudTest {
         assertEquals(a.uid, c.signIn(mail, "geheim123").uid)
         c.sendPasswordReset(mail, "de")
         fails(CloudError.OFFLINE) { Cloud("k", "p", authUrl = "http://127.0.0.1:1").signIn(mail, "x") }
+    }
+
+    @Test fun confirmationEmail() {
+        live()
+        val c = cloud(); val mail = email(); val a = c.signUp(mail, "geheim123")
+        assertFalse(c.isConfirmed(a))
+        c.sendConfirmation(a, "ar")
+        val codes = raw("GET", "http://$authHost/emulator/v1/projects/demo-wortgitter/oobCodes", null, null).second
+        val sent = kotlinx.serialization.json.Json.parseToJsonElement(codes).jsonObject.getValue("oobCodes").jsonArray.map { it.jsonObject }
+            .single { it.getValue("email").jsonPrimitive.content == mail }
+        assertEquals("VERIFY_EMAIL", sent.getValue("requestType").jsonPrimitive.content)
+        assertEquals(200, raw("GET", sent.getValue("oobLink").jsonPrimitive.content, null, null).first)
+        assertTrue(c.isConfirmed(a)); assertTrue(cloud().isConfirmed(a))  // also with only the refresh token
+        c.deleteAccount(a, "geheim123", emptyList())
+        fails(CloudError.SIGNED_OUT) { c.isConfirmed(a) }
     }
 
     @Test fun twoDevicesEndUpEqual() {

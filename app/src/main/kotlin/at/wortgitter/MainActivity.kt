@@ -25,6 +25,8 @@ class MainActivity : ComponentActivity() {
         setContent { WortgitterApp(vm) { text -> if (canSpeak) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "word") } }
     }
 
+    override fun onStart() { super.onStart(); vm.checkConfirmation() }
+
     override fun onStop() { super.onStop(); vm.sync() }
 
     override fun onDestroy() { tts?.shutdown(); super.onDestroy() }

@@ -10,7 +10,7 @@ enum class CloudError { OFFLINE, WRONG_LOGIN, EMAIL_TAKEN, BAD_EMAIL, WEAK_PASSW
 class CloudException(val error: CloudError, detail: String) : Exception("$error: $detail")
 
 @Serializable
-data class Account(val uid: String, val email: String, val refreshToken: String)
+data class Account(val uid: String, val email: String, val refreshToken: String, val confirmed: Boolean = false)
 data class Rank(val uid: String, val name: String, val points: Int)
 
 class SyncResult(val profile: Profile, val games: Map<String, Game>, val cursor: String)
@@ -19,6 +19,9 @@ interface Backend {
     fun signUp(email: String, password: String): Account
     fun signIn(email: String, password: String): Account
     fun sendPasswordReset(email: String, language: String)
+    fun sendConfirmation(a: Account, language: String)
+    /** Whether the learner has opened the link in the confirmation email. */
+    fun isConfirmed(a: Account): Boolean
     fun deleteAccount(account: Account, password: String, weeks: List<String>)
     fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult
     fun ranking(a: Account, week: String): List<Rank>
@@ -48,6 +51,13 @@ class Cloud(
     override fun sendPasswordReset(email: String, language: String) {
         auth("sendOobCode", language) { put("requestType", "PASSWORD_RESET"); put("email", email.trim()) }
     }
+
+    override fun sendConfirmation(a: Account, language: String) {
+        withToken(a) { t -> auth("sendOobCode", language) { put("requestType", "VERIFY_EMAIL"); put("idToken", t) } }
+    }
+
+    override fun isConfirmed(a: Account): Boolean = withToken(a) { t -> auth("lookup") { put("idToken", t) } }
+        .getValue("users").jsonArray[0].jsonObject["emailVerified"]?.jsonPrimitive?.booleanOrNull == true
 
     /** Deletes all stored data and then the account. The password is needed because Firebase wants a recent login. */
     override fun deleteAccount(account: Account, password: String, weeks: List<String>) {
@@ -200,13 +210,15 @@ class Cloud(
     }
 
     private fun call(a: Account, method: String, url: String, body: String?, missingOk: Boolean = false): JsonElement? {
-        fun once() = http(method, url, body, token(a), missingOk = missingOk).takeIf { it !is JsonNull }
-        return try { once() } catch (e: CloudException) {
+        return withToken(a) { http(method, url, body, it, missingOk = missingOk).takeIf { r -> r !is JsonNull } }
+    }
+
+    private fun <T> withToken(a: Account, block: (String) -> T): T =
+        try { block(token(a)) } catch (e: CloudException) {
             if (e.error != CloudError.SIGNED_OUT) throw e
             idToken = null  // ID tokens expire after an hour; get a new one and try again
-            once()
+            block(token(a))
         }
-    }
 
     private fun http(
         method: String, url: String, body: String?, bearer: String?, language: String? = null,
@@ -238,7 +250,7 @@ class Cloud(
         "INVALID_EMAIL" in text || "MISSING_EMAIL" in text -> CloudError.BAD_EMAIL
         "WEAK_PASSWORD" in text || "MISSING_PASSWORD" in text || "PASSWORD_DOES_NOT_MEET" in text -> CloudError.WEAK_PASSWORD
         "TOO_MANY_ATTEMPTS" in text -> CloudError.TOO_MANY_TRIES
-        code == 401 || "TOKEN_EXPIRED" in text || "INVALID_REFRESH_TOKEN" in text || "USER_NOT_FOUND" in text || "USER_DISABLED" in text -> CloudError.SIGNED_OUT
+        code == 401 || "TOKEN_EXPIRED" in text || "INVALID_ID_TOKEN" in text || "INVALID_REFRESH_TOKEN" in text || "USER_NOT_FOUND" in text || "USER_DISABLED" in text -> CloudError.SIGNED_OUT
         code == 409 || "FAILED_PRECONDITION" in text || "ABORTED" in text -> CloudError.CONFLICT
         else -> CloudError.OTHER
     }

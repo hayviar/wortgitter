@@ -71,6 +71,15 @@ private fun SignedIn(vm: GameViewModel, a: Account, s: Strings) {
     var deleting by remember { mutableStateOf(false) }
     Full(s.signedInAs, MaterialTheme.typography.labelMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Full(a.email, MaterialTheme.typography.titleMedium)
+    if (!a.confirmed) {
+        var sent by remember { mutableStateOf(false) }
+        Column(Modifier.fillMaxWidth().background(SignalYellow, RoundedCornerShape(8.dp)).padding(start = 14.dp, end = 14.dp, top = 12.dp), Arrangement.spacedBy(4.dp)) {
+            Full(s.confirmTitle, MaterialTheme.typography.titleSmall, Ink)
+            Full(if (sent) s.confirmSent else s.confirmText, MaterialTheme.typography.bodyMedium, Ink)
+            TextButton({ sent = false; vm.resendConfirmation { sent = true } }, Modifier.offset(x = (-12).dp), enabled = !vm.busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = Ink, disabledContentColor = Ink.copy(alpha = .5f))) { Text(s.confirmAgain) }
+        }
+    }
     Status(vm, s)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(vm::sync, enabled = !vm.busy) { Text(s.syncNow) }

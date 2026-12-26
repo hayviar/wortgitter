@@ -39,10 +39,32 @@ class AccountTest {
         rule.onNodeWithText("a@example.com").assertExists()
         rule.onNodeWithText(s.nickname).performScrollTo().performTextInput("Lena")
         rule.onNodeWithText(s.join).performScrollTo().performClick()
+        assertEquals(listOf("a@example.com en"), cloud.confirmations)
         idle(); assertEquals(listOf("Lena", "Jörg"), vm.ranking!!.map { it.name })
         rule.onNodeWithText(s.leave).performScrollTo()
         screenshot("account-2-ranking")
         assertEquals(1, cloud.games("a@example.com").size)
+    }
+
+    @Test fun confirmationEmail() {
+        val vm = played()
+        cloud.mailError = CloudError.TOO_MANY_TRIES  // a failed email must not spoil the sign-up
+        vm.signUp("a@example.com", "geheim123"); idle()
+        assertNotNull(vm.account); assertNull(vm.cloudError); assertEquals(1, cloud.games("a@example.com").size)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNode(hasText(s.profile) and isSelectable()).performClick()
+        rule.onNodeWithText(s.confirmAgain).performClick()
+        rule.onNodeWithText(s.errors.getValue(CloudError.TOO_MANY_TRIES)).assertExists(); rule.onNodeWithText(s.confirmText).assertExists()
+        cloud.mailError = null
+        idle(); screenshot("account-3-confirm")
+        rule.onNodeWithText(s.confirmAgain).performClick()
+        rule.onNodeWithText(s.confirmSent).assertExists(); assertEquals(listOf("a@example.com en"), cloud.confirmations)
+        vm.configure(language = ClueLanguage.AR); idle(); screenshot("account-4-confirm-ar"); vm.configure(language = ClueLanguage.EN)
+        vm.checkConfirmation(); idle(); assertFalse(vm.account!!.confirmed)
+        cloud.confirmed += "a@example.com"
+        vm.checkConfirmation(); idle(); assertTrue(vm.account!!.confirmed)
+        rule.onNodeWithText(s.confirmTitle).assertDoesNotExist()
+        assertTrue(newModel(cloud).account!!.confirmed)
     }
 
     @Test fun secondDeviceGetsEverything() {
