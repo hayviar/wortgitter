@@ -53,7 +53,7 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
   assert.equal((await json(AUTH + "signInWithPassword?key=k", { email: users[1].email, password: "geheim123" })).status, 200);
   await page.fill("#email", users[1].email); await page.click("#forgot"); await page.getByText("ist eine E-Mail unterwegs").waitFor();
   await page.click("text=English"); await page.getByText("If this address has an account").waitFor(); await shot("delete-en");
-  for (const p of ["", "datenschutz.html"]) {
+  for (const p of ["", "datenschutz.html", "impressum.html"]) {
     await page.goto(base + p); await shot("page-" + (p || "index"));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const h of await page.$$eval("a[href]", as => as.map(a => a.getAttribute("href")).filter(h => !h.startsWith("http"))))

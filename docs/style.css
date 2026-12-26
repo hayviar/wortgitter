@@ -19,3 +19,4 @@ input[type=checkbox] { width:22px; height:22px; margin-top:2px; flex:none }
 #status { font-weight:600; margin:0 } #status.bad { color:var(--bad) }
 html[data-lang=de] [lang=en]:not(html), html[data-lang=en] [lang=de]:not(html) { display:none }
 .langs button { font-size:.9rem; padding:6px 12px }
+footer { margin-top:48px; padding-top:14px; border-top:1px solid var(--line) } footer a { display:inline-block; margin-right:16px; padding:8px 0 }

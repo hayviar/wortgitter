@@ -57,7 +57,7 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 - Have fluent German, Arabic and Ukrainian speakers check `content/words.txt`.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
-- Google Play requires a privacy policy and a web page for deleting an account. Both are drafted in `docs/`: replace the marked
+- Google Play requires a privacy policy and a web page for deleting an account, and Austrian law an Impressum. All are drafted in `docs/`: replace the marked
   placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`).
 
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
