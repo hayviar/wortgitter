@@ -4,18 +4,18 @@ const KEY = "AIzaSyBkSAfnfxQtWCNiYdEhS1xc9wnidBd6Hww";
 const ROOT = "projects/wortgitter-c64ab/databases/(default)/documents";
 const STORE = "https://firestore.googleapis.com/v1/" + ROOT;
 const TEXT = {
-  working: ["Wird gelöscht …", "Deleting …"],
-  done: ["Dein Konto und alle Daten wurden gelöscht.", "Your account and all its data have been deleted."],
-  login: ["E-Mail oder Passwort ist falsch. Es wurde nichts gelöscht.", "Email or password is wrong. Nothing was deleted."],
-  tries: ["Zu viele Versuche. Bitte versuch es später noch einmal.", "Too many attempts. Please try again later."],
-  failed: ["Das Löschen ist nicht vollständig gelungen. Bitte versuch es noch einmal oder schreib uns.", "Deletion was not completed. Please try again or write to us."],
-  needEmail: ["Gib zuerst deine E-Mail-Adresse ein.", "Enter your email address first."],
-  resetSent: ["Wenn es zu dieser Adresse ein Konto gibt, ist eine E-Mail unterwegs.", "If this address has an account, an email is on its way."],
+  working: ["Wird gelöscht …", "Deleting …", "Sedang dihapus …"],
+  done: ["Dein Konto und alle Daten wurden gelöscht.", "Your account and all its data have been deleted.", "Akunmu dan semua datanya sudah dihapus."],
+  login: ["E-Mail oder Passwort ist falsch. Es wurde nichts gelöscht.", "Email or password is wrong. Nothing was deleted.", "Email atau kata sandi salah. Tidak ada yang dihapus."],
+  tries: ["Zu viele Versuche. Bitte versuch es später noch einmal.", "Too many attempts. Please try again later.", "Terlalu banyak percobaan. Coba lagi nanti."],
+  failed: ["Das Löschen ist nicht vollständig gelungen. Bitte versuch es noch einmal oder schreib uns.", "Deletion was not completed. Please try again or write to us.", "Penghapusan belum selesai. Coba lagi atau hubungi kami."],
+  needEmail: ["Gib zuerst deine E-Mail-Adresse ein.", "Enter your email address first.", "Masukkan alamat emailmu terlebih dahulu."],
+  resetSent: ["Wenn es zu dieser Adresse ein Konto gibt, ist eine E-Mail unterwegs.", "If this address has an account, an email is on its way.", "Jika ada akun dengan alamat ini, email sedang dikirim."],
 };
 const $ = id => document.getElementById(id);
 
 function say(key, bad = false) {
-  const spans = ["de", "en"].map((l, i) => Object.assign(document.createElement("span"), { lang: l, textContent: TEXT[key][i] }));
+  const spans = ["de", "en", "id"].map((l, i) => Object.assign(document.createElement("span"), { lang: l, textContent: TEXT[key][i] }));
   $("status").replaceChildren(...spans);
   $("status").className = bad ? "bad" : "";
 }

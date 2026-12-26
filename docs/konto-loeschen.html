@@ -10,7 +10,7 @@
 </head>
 <body>
 <main>
-<div class="langs"><button value="de">Deutsch</button><button value="en">English</button></div>
+<div class="langs"><button value="de">Deutsch</button><button value="en">English</button><button value="id">Indonesia</button></div>
 <a class="sign" href="./"><span>Wortgitter</span></a>
 <div lang="de">
 <h1>Wortgitter-Konto löschen</h1>
@@ -28,21 +28,29 @@
 <h2>Without the app</h2>
 <p>First close or uninstall Wortgitter on all your devices, so that nothing is uploaded again. Then sign in here:</p>
 </div>
+<div lang="id">
+<h1>Hapus akun Wortgitter</h1>
+<p>Di sini kamu bisa menghapus akunmu untuk aplikasi Wortgitter, meskipun kamu sudah tidak punya aplikasinya.</p>
+<h2>Di aplikasi</h2>
+<ol><li>Buka “Profil”.</li><li>Ketuk “Hapus akun”.</li><li>Masukkan kata sandimu dan konfirmasi.</li></ol>
+<h2>Tanpa aplikasi</h2>
+<p>Tutup atau copot Wortgitter terlebih dahulu di semua perangkatmu, agar tidak ada data yang diunggah lagi. Lalu masuk di sini:</p>
+</div>
 <form id="form">
-<label><span><span lang="de">E-Mail</span><span lang="en">Email</span></span><input type="email" id="email" autocomplete="username" required></label>
-<label><span><span lang="de">Passwort</span><span lang="en">Password</span></span><input type="password" id="password" autocomplete="current-password" required></label>
-<label class="check"><input type="checkbox" id="sure" required><span><span lang="de">Ja, mein Konto und alle Daten endgültig löschen. Das lässt sich nicht rückgängig machen.</span><span lang="en">Yes, permanently delete my account and all data. This cannot be undone.</span></span></label>
+<label><span><span lang="de">E-Mail</span><span lang="en">Email</span><span lang="id">Email</span></span><input type="email" id="email" autocomplete="username" required></label>
+<label><span><span lang="de">Passwort</span><span lang="en">Password</span><span lang="id">Kata sandi</span></span><input type="password" id="password" autocomplete="current-password" required></label>
+<label class="check"><input type="checkbox" id="sure" required><span><span lang="de">Ja, mein Konto und alle Daten endgültig löschen. Das lässt sich nicht rückgängig machen.</span><span lang="en">Yes, permanently delete my account and all data. This cannot be undone.</span><span lang="id">Ya, hapus akun dan semua dataku secara permanen. Tindakan ini tidak bisa dibatalkan.</span></span></label>
 <p id="status" role="status"></p>
-<button class="danger" id="delete"><span lang="de">Konto endgültig löschen</span><span lang="en">Permanently delete account</span></button>
-<button type="button" id="forgot"><span lang="de">Passwort vergessen?</span><span lang="en">Forgot password?</span></button>
-<noscript>Diese Funktion braucht JavaScript. Schreib uns sonst eine E-Mail. / This needs JavaScript. Otherwise, send us an email.</noscript>
+<button class="danger" id="delete"><span lang="de">Konto endgültig löschen</span><span lang="en">Permanently delete account</span><span lang="id">Hapus akun secara permanen</span></button>
+<button type="button" id="forgot"><span lang="de">Passwort vergessen?</span><span lang="en">Forgot password?</span><span lang="id">Lupa kata sandi?</span></button>
+<noscript>Diese Funktion braucht JavaScript. Schreib uns sonst eine E-Mail. / This needs JavaScript. Otherwise, send us an email. / Fitur ini memerlukan JavaScript. Jika tidak bisa, kirim email kepada kami.</noscript>
 </form>
 <div lang="de">
 <h2>Was wird gelöscht?</h2>
 <ul><li>dein Konto mit E-Mail-Adresse und Passwort</li><li>alle gespeicherten Rätsel und dein Lernfortschritt</li><li>deine Einstellungen, dein Spitzname und alle Einträge in der Rangliste</li></ul>
 <p>Die Löschung beginnt sofort. Google entfernt die Daten innerhalb von 180 Tagen auch aus Sicherungen und bewahrt IP-Adressen von Anmeldungen einige Wochen auf. Wir behalten sonst nichts. Daten auf deinem Gerät entfernst du, indem du die App deinstallierst.</p>
 <h2>Es klappt nicht?</h2>
-<p>Schreib uns von der E-Mail-Adresse deines Kontos an <mark>[Kontakt-E-Mail]</mark>. Wir löschen das Konto innerhalb eines Monats. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+<p>Schreib uns von der E-Mail-Adresse deines Kontos an <mark>[Kontakt-E-Mail]</mark>. Wir löschen das Konto innerhalb eines Monats. Mehr in der <a href="datenschutz.html#de">Datenschutzerklärung</a>.</p>
 </div>
 <div lang="en">
 <h2>What is deleted?</h2>
@@ -51,9 +59,17 @@
 <h2>It doesn't work?</h2>
 <p>Write to us from your account's email address at <mark>[contact email]</mark>. We will delete the account within one month. More in the <a href="datenschutz.html#en">privacy policy</a>.</p>
 </div>
+<div lang="id">
+<h2>Apa yang dihapus?</h2>
+<ul><li>akunmu beserta alamat email dan kata sandinya</li><li>semua teka-teki yang tersimpan dan kemajuan belajarmu</li><li>pengaturan, nama panggilan, dan semua datamu di peringkat</li></ul>
+<p>Penghapusan langsung dimulai. Google juga menghapus data dari cadangan dalam waktu 180 hari dan menyimpan alamat IP dari proses masuk selama beberapa minggu. Selain itu, kami tidak menyimpan apa pun. Untuk menghapus data di perangkatmu, copot aplikasinya.</p>
+<h2>Tidak berhasil?</h2>
+<p>Kirim email dari alamat email akunmu ke <mark>[email kontak]</mark>. Kami akan menghapus akun itu dalam waktu satu bulan. Selengkapnya di <a href="datenschutz.html#id">kebijakan privasi</a>.</p>
+</div>
 <footer>
-<nav lang="de"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <a href="konto-loeschen.html">Konto löschen</a></nav>
+<nav lang="de"><a href="impressum.html#de">Impressum</a> <a href="datenschutz.html#de">Datenschutz</a> <a href="konto-loeschen.html#de">Konto löschen</a></nav>
 <nav lang="en"><a href="impressum.html#en">Legal notice</a> <a href="datenschutz.html#en">Privacy</a> <a href="konto-loeschen.html#en">Delete account</a></nav>
+<nav lang="id"><a href="impressum.html#id">Info hukum</a> <a href="datenschutz.html#id">Privasi</a> <a href="konto-loeschen.html#id">Hapus akun</a></nav>
 </footer>
 </main>
 <script src="lang.js"></script><script src="konto-loeschen.js"></script>

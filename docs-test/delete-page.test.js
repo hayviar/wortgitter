@@ -53,11 +53,25 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
   assert.equal((await json(AUTH + "signInWithPassword?key=k", { email: users[1].email, password: "geheim123" })).status, 200);
   await page.fill("#email", users[1].email); await page.click("#forgot"); await page.getByText("ist eine E-Mail unterwegs").waitFor();
   await page.click("text=English"); await page.getByText("If this address has an account").waitFor(); await shot("delete-en");
+  await page.click("text=Indonesia"); await page.getByText("Jika ada akun dengan alamat ini").waitFor(); await shot("delete-id");
   for (const p of ["", "datenschutz.html", "impressum.html"]) {
     await page.goto(base + p); await shot("page-" + (p || "index"));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const h of await page.$$eval("a[href]", as => as.map(a => a.getAttribute("href")).filter(h => !h.startsWith("http"))))
-      assert.equal((await fetch(new URL(h, base + p))).status, 200, h);
+      assert.equal((await fetch(new URL(h.split("#")[0], base + p))).status, 200, h);
+  }
+  // Every page has the same sections in every language, and shows only the chosen one.
+  for (const p of ["index.html", "datenschutz.html", "impressum.html", "konto-loeschen.html"]) {
+    const tags = {};
+    for (const l of ["de", "en", "id"]) {
+      await page.goto("about:blank"); await page.goto(base + p + "#" + l); await shot(`${l}-${p}`);
+      assert.deepEqual(await page.$$eval("main [lang]", es => [...new Set(es.filter(e => e.offsetParent).map(e => e.lang))]), [l]);
+      assert.equal(await page.getAttribute(`.langs button[value=${l}]`, "aria-pressed"), "true");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p + l);
+      tags[l] = await page.$$eval(`main [lang=${l}] *`, es => es.map(e => e.tagName).join());
+      for (const h of await page.$$eval(`main [lang=${l}] a[href$=".html"], main [lang=${l}] a[href*=".html#"]`, as => as.map(a => a.getAttribute("href")))) assert.ok(h.endsWith("#" + l), h);
+    }
+    assert.equal(tags.en, tags.de, p); assert.equal(tags.id, tags.de, p);
   }
   assert.deepEqual(errors, []);
   await browser.close(); server.close(); console.log("delete page OK");

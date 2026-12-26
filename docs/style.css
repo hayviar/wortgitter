@@ -8,7 +8,7 @@ main { max-width:44rem; margin:0 auto; padding:24px 20px 64px }
 h1 { font-size:1.7rem; line-height:1.25; margin:28px 0 8px } h2 { font-size:1.2rem; margin:32px 0 6px }
 a { color:var(--link) } p, ul, ol { margin:8px 0 } li { margin:4px 0 }
 mark { background:#ffc83d; color:#14203a; padding:0 4px; border-radius:3px }
-.langs { float:right; display:flex; gap:6px }
+.langs { display:flex; gap:6px; margin-bottom:18px }
 button { font:inherit; font-weight:600; border-radius:24px; border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:8px 16px; min-height:44px; cursor:pointer }
 button[aria-pressed=true], button.main { background:#17408b; color:#fff; border-color:#17408b }
 button.danger { background:#b3282d; color:#fff; border-color:#b3282d } button:disabled { opacity:.5; cursor:default }
@@ -17,6 +17,6 @@ label { display:grid; gap:4px; font-weight:600 } label.check { display:flex; gap
 input[type=email], input[type=password] { font:inherit; padding:10px 12px; border:1px solid var(--quiet); border-radius:6px; background:var(--bg); color:var(--ink); width:100% }
 input[type=checkbox] { width:22px; height:22px; margin-top:2px; flex:none }
 #status { font-weight:600; margin:0 } #status.bad { color:var(--bad) }
-html[data-lang=de] [lang=en]:not(html), html[data-lang=en] [lang=de]:not(html) { display:none }
+html[data-lang=de] main [lang]:not([lang=de]), html[data-lang=en] main [lang]:not([lang=en]), html[data-lang=id] main [lang]:not([lang=id]) { display:none }
 .langs button { font-size:.9rem; padding:6px 12px }
 footer { margin-top:48px; padding-top:14px; border-top:1px solid var(--line) } footer a { display:inline-block; margin-right:16px; padding:8px 0 }
