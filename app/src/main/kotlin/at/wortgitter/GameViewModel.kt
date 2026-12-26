@@ -377,9 +377,7 @@ class GameViewModel(
 
     fun deleteAccount(password: String) = cloud { b ->
         val a = account ?: return@cloud
-        val now = System.currentTimeMillis()
-        val weeks = (games.values.map { Stats.week(it.startedAt) } + games.values.map { Stats.week(it.updatedAt) } + Stats.week(now)).distinct().sorted().takeLast(400)
-        withContext(io) { b.deleteAccount(a, password, weeks) }
+        withContext(io) { b.deleteAccount(a, password, Stats.allWeeks(System.currentTimeMillis())) }
         storeAccount(null); wipe()
     }
 

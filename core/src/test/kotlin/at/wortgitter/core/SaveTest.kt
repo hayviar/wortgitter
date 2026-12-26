@@ -44,6 +44,10 @@ class SaveTest {
         assertEquals(g, SaveJson.decodeFromString(SaveJson.encodeToString(g)))
     }
 
+    @Test fun allWeeks() {
+        assertEquals(listOf("2026-W52"), Stats.allWeeks(1797811200000)); assertEquals(listOf("2026-W52", "2026-W53", "2027-W01"), Stats.allWeeks(1799193600000))
+    }
+
     @Test fun nicknames() {
         listOf("Ana", "Jörg 7", "ليلى", "a.b-c_d").forEach { assertTrue(Nickname.isValid(it), it) }
         listOf("ab", " Ana", "Ana ", "<b>x</b>", "a\nb", "x".repeat(21)).forEach { assertFalse(Nickname.isValid(it), it) }

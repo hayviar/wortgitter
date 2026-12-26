@@ -95,11 +95,15 @@ class CloudTest {
         c2.sync(b, Profile(nickname = "ليلى"), mapOf("g" to game("g"), "h" to game("h")), setOf("g", "h"), "", now)
         fun mine(l: List<Rank>) = l.filter { it.uid in setOf(a.uid, b.uid) }.map { it.name to it.points }
         assertEquals(listOf("ليلى" to 20, "Jörg" to 10), mine(c1.ranking(a, week)))
-        c2.sync(b, Profile(nickname = "", settingsAt = 9), emptyMap(), emptySet(), "", now)
-        assertEquals(listOf("Jörg" to 10), mine(c1.ranking(a, week)))
+        // A later week without any grid also gets an entry; leaving or deleting must remove both.
+        val later = now + 8 * 86_400_000L; val laterWeek = Stats.week(later)
+        c1.sync(a, Profile(nickname = "Jörg"), emptyMap(), emptySet(), "", later); c2.sync(b, Profile(nickname = "ليلى"), emptyMap(), emptySet(), "", later)
+        assertEquals(2, mine(c1.ranking(a, laterWeek)).size)
+        c2.sync(b, Profile(nickname = "", settingsAt = 9), emptyMap(), emptySet(), "", later)
+        assertEquals(listOf("Jörg" to 10), mine(c1.ranking(a, week))); assertEquals(1, mine(c1.ranking(a, laterWeek)).size)
         fails(CloudError.WRONG_LOGIN) { c1.deleteAccount(a, "falsch123", listOf(week)) }
-        c1.deleteAccount(a, "geheim123", listOf(week))
-        assertEquals(emptyList(), mine(c2.ranking(b, week)))
+        c1.deleteAccount(a, "geheim123", Stats.allWeeks(later))
+        assertEquals(emptyList(), mine(c2.ranking(b, week))); assertEquals(emptyList(), mine(c2.ranking(b, laterWeek)))
         fails(CloudError.WRONG_LOGIN) { c1.signIn(m1, "geheim123") }
         // The same address starts empty again.
         val again = c1.signUp(m1, "geheim123")

@@ -81,6 +81,10 @@ object Stats {
         "%d-W%02d".format(java.util.Locale.ROOT, it.get(IsoFields.WEEK_BASED_YEAR), it.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
     }
 
+    /** Every week in which a ranking entry can exist: from the first version with accounts until now. */
+    fun allWeeks(now: Long): List<String> =
+        generateSequence(1797811200000L) { it + 7 * 86_400_000L }.takeWhile { it <= now }.map(::week).toList()
+
     fun weekPoints(games: Collection<Game>, now: Long): Int = games.filter { week(it.startedAt) == week(now) }.sumOf { it.points }
 }
 

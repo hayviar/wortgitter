@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://identitytoolkit.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Konto löschen – Wortgitter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="langs"><button value="de">Deutsch</button><button value="en">English</button></div>
+<a class="sign" href="./"><span>Wortgitter</span></a>
+<div lang="de">
+<h1>Wortgitter-Konto löschen</h1>
+<p>Hier löschst du dein Konto der App Wortgitter, auch wenn du die App nicht mehr hast.</p>
+<h2>In der App</h2>
+<ol><li>Öffne „Profil“.</li><li>Tippe auf „Konto löschen“.</li><li>Gib dein Passwort ein und bestätige.</li></ol>
+<h2>Ohne die App</h2>
+<p>Schließe oder deinstalliere Wortgitter zuerst auf allen Geräten, damit nichts neu hochgeladen wird. Melde dich dann hier an:</p>
+</div>
+<div lang="en">
+<h1>Delete your Wortgitter account</h1>
+<p>Here you can delete your account for the Wortgitter app, even if you no longer have the app.</p>
+<h2>In the app</h2>
+<ol><li>Open “Profile”.</li><li>Tap “Delete account”.</li><li>Enter your password and confirm.</li></ol>
+<h2>Without the app</h2>
+<p>First close or uninstall Wortgitter on all your devices, so that nothing is uploaded again. Then sign in here:</p>
+</div>
+<form id="form">
+<label><span><span lang="de">E-Mail</span><span lang="en">Email</span></span><input type="email" id="email" autocomplete="username" required></label>
+<label><span><span lang="de">Passwort</span><span lang="en">Password</span></span><input type="password" id="password" autocomplete="current-password" required></label>
+<label class="check"><input type="checkbox" id="sure" required><span><span lang="de">Ja, mein Konto und alle Daten endgültig löschen. Das lässt sich nicht rückgängig machen.</span><span lang="en">Yes, permanently delete my account and all data. This cannot be undone.</span></span></label>
+<p id="status" role="status"></p>
+<button class="danger" id="delete"><span lang="de">Konto endgültig löschen</span><span lang="en">Permanently delete account</span></button>
+<button type="button" id="forgot"><span lang="de">Passwort vergessen?</span><span lang="en">Forgot password?</span></button>
+<noscript>Diese Funktion braucht JavaScript. Schreib uns sonst eine E-Mail. / This needs JavaScript. Otherwise, send us an email.</noscript>
+</form>
+<div lang="de">
+<h2>Was wird gelöscht?</h2>
+<ul><li>dein Konto mit E-Mail-Adresse und Passwort</li><li>alle gespeicherten Rätsel und dein Lernfortschritt</li><li>deine Einstellungen, dein Spitzname und alle Einträge in der Rangliste</li></ul>
+<p>Die Löschung beginnt sofort. Google entfernt die Daten innerhalb von 180 Tagen auch aus Sicherungen und bewahrt IP-Adressen von Anmeldungen einige Wochen auf. Wir behalten sonst nichts. Daten auf deinem Gerät entfernst du, indem du die App deinstallierst.</p>
+<h2>Es klappt nicht?</h2>
+<p>Schreib uns von der E-Mail-Adresse deines Kontos an <mark>[Kontakt-E-Mail]</mark>. Wir löschen das Konto innerhalb eines Monats. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+</div>
+<div lang="en">
+<h2>What is deleted?</h2>
+<ul><li>your account with email address and password</li><li>all saved grids and your learning progress</li><li>your settings, your nickname and all ranking entries</li></ul>
+<p>Deletion starts immediately. Google removes the data from backups too within 180 days, and keeps IP addresses from sign-ins for a few weeks. We keep nothing else. To remove the data on your device, uninstall the app.</p>
+<h2>It doesn't work?</h2>
+<p>Write to us from your account's email address at <mark>[contact email]</mark>. We will delete the account within one month. More in the <a href="datenschutz.html#en">privacy policy</a>.</p>
+</div>
+</main>
+<script src="lang.js"></script><script src="konto-loeschen.js"></script>
+</body>
+</html>

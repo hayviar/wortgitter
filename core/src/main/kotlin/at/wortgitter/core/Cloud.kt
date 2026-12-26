@@ -67,8 +67,8 @@ class Cloud(
             if (games.isEmpty()) break
             commit(fresh, games.map { buildJsonObject { put("delete", it) } })
         }
-        commit(fresh, (weeks.map { "ranking/$it/players/${fresh.uid}" } + "users/${fresh.uid}")
-            .map { buildJsonObject { put("delete", "$root/$it") } })
+        (weeks.map { "ranking/$it/players/${fresh.uid}" } + "users/${fresh.uid}")
+            .map { buildJsonObject { put("delete", "$root/$it") } }.chunked(BATCH).forEach { commit(fresh, it) }
         auth("delete") { put("idToken", token(fresh)) }
     }
 
@@ -144,7 +144,10 @@ class Cloud(
                 }
             }
         }
-        (listOfNotNull(profileWrite) + gameWrites).chunked(BATCH).forEach { commit(a, it) }
+        // Leaving the ranking removes the entries of all weeks, not only the current one.
+        val left = remote != null && remote.nickname.isNotEmpty() && profileNow.nickname.isEmpty()
+        val rankDeletes = if (left) Stats.allWeeks(now).map { buildJsonObject { put("delete", "$root/ranking/$it/players/${a.uid}") } } else emptyList()
+        (rankDeletes + listOfNotNull(profileWrite) + gameWrites).chunked(BATCH).forEach { commit(a, it) }
         updateRanking(a, profileNow, Stats.weekPoints(merged.values, now), Stats.week(now))
         return SyncResult(profileNow, merged, newest)
     }
@@ -160,11 +163,12 @@ class Cloud(
     private var lastRank: Pair<String, Pair<String, Int>>? = null
 
     private fun updateRanking(a: Account, p: Profile, points: Int, week: String) {
+        if (p.nickname.isEmpty()) { lastRank = null; return }
         val key = "$week/${a.uid}" to (p.nickname to points)
         if (lastRank == key) return
         val name = "$root/ranking/$week/players/${a.uid}"
         commit(a, listOf(buildJsonObject {
-            if (p.nickname.isEmpty()) put("delete", name) else putJsonObject("update") {
+            putJsonObject("update") {
                 put("name", name)
                 putJsonObject("fields") {
                     putJsonObject("name") { put("stringValue", p.nickname) }

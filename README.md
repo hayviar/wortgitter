@@ -29,6 +29,8 @@ The account tests need the Firebase emulators and are skipped without them:
     cd firebase
     firebase emulators:exec --project demo-wortgitter --only auth,firestore "cd .. && ./gradlew :core:test"
 
+The deletion page has its own browser test, see `docs-test/`.
+
 ## Accounts
 
 Learners can play without an account. With one, grids and progress sync across devices. To turn accounts on:
@@ -55,6 +57,7 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 - Have fluent German, Arabic and Ukrainian speakers check `content/words.txt`.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
-- With accounts on, publish a privacy policy and a web page for deleting an account (Google Play requires both).
+- Google Play requires a privacy policy and a web page for deleting an account. Both are drafted in `docs/`: replace the marked
+  placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`).
 
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
