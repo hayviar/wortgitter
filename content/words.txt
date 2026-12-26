@@ -105,3 +105,23 @@ beliebt|B1|adj||beliebter, am beliebtesten|culture|popular|محبوب، رائج
 wichtig|B1|adj||wichtiger, am wichtigsten|media|important|مهم|Es hat große Bedeutung.|Schlaf ist [wichtig] für die Gesundheit.|Sleep is important for health.|النوم مهم للصحة.|bedeutend
 öffentlich|B1|adj||öffentlicher, am öffentlichsten|politics|public|عام|Für alle Menschen offen.|Die Sitzung ist [öffentlich].|The meeting is public.|الجلسة علنية.|
 nachhaltig|B1|adj||nachhaltiger, am nachhaltigsten|nature|sustainable|مستدام|Gut für die Natur und für die Zukunft.|Holz aus der Region ist [nachhaltig].|Wood from the region is sustainable.|الخشب المحلي مستدام.|
+Bank|A1|noun|die|die Banken; die Bänke|economy|bank; bench|بنك؛ مقعد|Dort hat man ein Konto. Oder: Man sitzt darauf im Park.|Die [Bank] öffnet um acht Uhr.|The bank opens at eight o'clock.|يفتح البنك في الثامنة.|
+Konto|A1|noun|das|die Konten|economy|account|حساب|Dort liegt das Geld bei der Bank.|Ich möchte ein [Konto] eröffnen.|I would like to open an account.|أريد أن أفتح حسابًا.|
+Post|A1|noun|die|kein Plural üblich|media|post office; mail|بريد|Dort kann man Pakete abgeben.|Ich bringe das Paket zur [Post].|I am taking the parcel to the post office.|آخذ الطرد إلى البريد.|
+Brief|A1|noun|der|die Briefe|media|letter|رسالة|Ein Text auf Papier in einem Kuvert.|Sie schreibt ihrer Oma einen [Brief].|She is writing her grandma a letter.|تكتب رسالة إلى جدتها.|
+Paket|A1|noun|das|die Pakete|media|parcel|طرد|Eine Schachtel, die man mit der Post schickt.|Das [Paket] kommt morgen an.|The parcel arrives tomorrow.|يصل الطرد غدًا.|Sendung
+Formular|A1|noun|das|die Formulare|work|form|استمارة|Ein Papier, auf das man Name und Adresse schreibt.|Bitte füllen Sie das [Formular] aus.|Please fill in the form.|املأ الاستمارة من فضلك.|
+Beruf|A1|noun|der|die Berufe|work|profession, occupation|مهنة|Zum Beispiel Koch, Lehrerin oder Arzt.|Was sind Sie von [Beruf]?|What do you do for a living?|ما مهنتك؟|
+Koch|A1|noun|der|die Köche|work|cook, chef|طباخ|Er arbeitet in der Küche von einem Restaurant.|Der [Koch] macht heute Gulasch.|The cook is making goulash today.|يحضّر الطباخ الغولاش اليوم.|
+Pause|A1|noun|die|die Pausen|work|break|استراحة|In dieser Zeit arbeitet man kurz nicht.|Wir machen um zwölf Uhr [Pause].|We take a break at twelve o'clock.|نأخذ استراحة في الثانية عشرة.|
+glücklich|A1|adj||glücklicher, am glücklichsten|people|happy|سعيد|So fühlt man sich, wenn alles gut ist.|Die Kinder sind heute [glücklich].|The children are happy today.|الأطفال سعداء اليوم.|froh
+traurig|A1|adj||trauriger, am traurigsten|people|sad|حزين|So fühlt man sich, wenn man weinen möchte.|Warum bist du so [traurig]?|Why are you so sad?|لماذا أنت حزين هكذا؟|
+Angst|A1|noun|die|die Ängste|people|fear|خوف|Das fühlt man, wenn etwas gefährlich ist.|Mein Bruder hat [Angst] vor Hunden.|My brother is afraid of dogs.|أخي يخاف من الكلاب.|
+krank|A1|adj||kränker, am kränksten|health|ill, sick|مريض|Das Gegenteil von gesund.|Meine Kollegin ist heute [krank].|My colleague is ill today.|زميلتي مريضة اليوم.|
+Apotheke|A1|noun|die|die Apotheken|health|pharmacy|صيدلية|Dort bekommt man Medikamente.|Die [Apotheke] ist neben dem Supermarkt.|The pharmacy is next to the supermarket.|الصيدلية بجانب السوبرماركت.|
+Fahrrad|A1|noun|das|die Fahrräder|travel|bicycle|دراجة|Es hat zwei Räder und keinen Motor.|Ich fahre mit dem [Fahrrad] zur Arbeit.|I cycle to work.|أذهب إلى العمل بالدراجة.|Rad
+Ampel|A1|noun|die|die Ampeln|travel|traffic light|إشارة مرور|Sie zeigt Rot, Gelb oder Grün.|Die [Ampel] ist rot, wir müssen warten.|The traffic light is red, we have to wait.|الإشارة حمراء، علينا أن ننتظر.|
+Fahrkarte|A1|noun|die|die Fahrkarten|travel|ticket (train, bus)|تذكرة سفر|Man braucht sie im Zug oder im Bus.|Haben Sie eine [Fahrkarte] nach Linz?|Do you have a ticket to Linz?|هل لديك تذكرة إلى لينتس؟|Ticket
+Sonne|A1|noun|die|die Sonnen|weather|sun|شمس|Sie scheint am Tag und ist warm.|Heute scheint die [Sonne].|The sun is shining today.|الشمس ساطعة اليوم.|
+Wolke|A1|noun|die|die Wolken|weather|cloud|غيمة|Sie ist weiß oder grau und steht am Himmel.|Am Himmel ist keine [Wolke].|There is not a cloud in the sky.|لا توجد غيمة في السماء.|
+Wind|A1|noun|der|die Winde|weather|wind|ريح|Luft, die sich bewegt.|Am Neusiedler See gibt es viel [Wind].|There is a lot of wind at Lake Neusiedl.|توجد رياح كثيرة عند بحيرة نويزيدل.|
