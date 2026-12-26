@@ -1,0 +1,38 @@
+import json, types, unittest
+import trends
+
+LEX = [l for l in (trends.ROOT / "content/words.txt").read_text("utf-8").splitlines() if l and l[0] != "#"]
+RSS = """<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>beispiel</title>
+<ht:news_item><ht:news_item_title>Zwei Lawinen nach Schnee</ht:news_item_title><ht:news_item_url>https://example.at/a|b</ht:news_item_url></ht:news_item>
+</item></channel></rss>"""
+
+
+class Tests(unittest.TestCase):
+    def test_every_bundled_word_passes_the_pipeline_rules(self):
+        self.assertEqual({}, {l: p for l in LEX if (p := trends.problem(l.split("|")))})
+
+    def test_merge_and_match(self):
+        x = trends.parse_x('{"data":[{"trend_name":"#Beispiel","tweet_count":5},{"trend_name":"Nur X"}]}')
+        topics = trends.merge(x, trends.parse_google(RSS))
+        self.assertEqual(["beispiel", "Nur X"], [t["topic"] for t in topics])
+        rows = [r.split("|") for r in trends.match_lexicon(topics, LEX)]
+        self.assertEqual({"Lawine"}, {r[0] for r in rows})  # Schnee is A1
+        self.assertTrue(all(len(r) == 15 and r[14] == "https://example.at/a%7Cb" for r in rows))
+
+    def test_claude_entries_are_checked(self):
+        good = dict(word="Piste", level="A2", kind="noun", article="die", form="die Pisten", theme="sport", en="ski slope",
+                    ar="منحدر تزلج", definition="Dort fährt man Ski.", sentence="Die [Piste] ist offen.",
+                    sentence_en="The slope is open.", sentence_ar="المنحدر مفتوح.", synonyms=["Abfahrt"], topic=0, topic_label="Wintersport")
+        bad = [good, {**good, "word": "Schnee"}, {**good, "word": "Skigebiete"}, {**good, "word": "Lift", "topic": 9}]
+        reply = types.SimpleNamespace(stop_reason="end_turn", content=[types.SimpleNamespace(type="text", text=json.dumps({"entries": bad}))])
+        sent = {}
+        create = lambda **k: sent.update(k) or reply
+        client = types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(create=create)))
+        rows = trends.write_with_claude(trends.parse_google(RSS), LEX, client)
+        self.assertEqual(["Piste"], [r.split("|")[0] for r in rows])
+        self.assertEqual("Wintersport", rows[0].split("|")[13])
+        self.assertIn("0. beispiel: Zwei Lawinen", sent["messages"][0]["content"])
+
+
+if __name__ == "__main__":
+    unittest.main()

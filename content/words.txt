@@ -1,0 +1,107 @@
+# word|level|kind|article|form|theme|en|ar|definition|sentence|sentenceEn|sentenceAr|synonyms
+Brot|A1|noun|das|die Brote|food|bread|خبز|Man backt es aus Mehl und isst es oft zum Frühstück.|Ich kaufe das [Brot] beim Bäcker.|I buy the bread at the bakery.|أشتري الخبز من المخبز.|
+Wasser|A1|noun|das|die Wasser|food|water|ماء|Man trinkt es, wenn man Durst hat.|Möchten Sie ein Glas [Wasser]?|Would you like a glass of water?|هل تريد كوبًا من الماء؟|
+Apfel|A1|noun|der|die Äpfel|food|apple|تفاحة|Ein rundes Obst, rot, grün oder gelb.|Sie isst jeden Tag einen [Apfel].|She eats an apple every day.|تأكل تفاحة كل يوم.|
+Käse|A1|noun|der|die Käse|food|cheese|جبن|Man macht ihn aus Milch.|Auf dem Brot ist [Käse].|There is cheese on the bread.|يوجد جبن على الخبز.|
+Suppe|A1|noun|die|die Suppen|food|soup|حساء|Ein warmes Essen, das man mit dem Löffel isst.|Die [Suppe] ist noch sehr heiß.|The soup is still very hot.|الحساء ما زال ساخنًا جدًا.|
+Schule|A1|noun|die|die Schulen|education|school|مدرسة|Ein Ort, an dem Kinder lernen.|Meine Tochter geht gern in die [Schule].|My daughter likes going to school.|ابنتي تحب الذهاب إلى المدرسة.|
+Lehrer|A1|noun|der|die Lehrer|education|teacher|معلم|Er unterrichtet Kinder in einer Klasse.|Der [Lehrer] erklärt die Aufgabe.|The teacher explains the exercise.|يشرح المعلم التمرين.|
+Buch|A1|noun|das|die Bücher|education|book|كتاب|Es hat viele Seiten und man liest es.|Ich lese gerade ein gutes [Buch].|I am reading a good book at the moment.|أقرأ كتابًا جيدًا الآن.|
+Haus|A1|noun|das|die Häuser|home|house|بيت|Ein Gebäude, in dem Menschen wohnen.|Das [Haus] hat einen Garten.|The house has a garden.|للبيت حديقة.|Gebäude
+Tür|A1|noun|die|die Türen|home|door|باب|Man öffnet sie, um in ein Zimmer zu gehen.|Bitte mach die [Tür] zu!|Please close the door!|أغلق الباب من فضلك!|
+Tisch|A1|noun|der|die Tische|home|table|طاولة|Ein Möbel, an dem man isst oder arbeitet.|Das Essen steht auf dem [Tisch].|The food is on the table.|الطعام على الطاولة.|
+Küche|A1|noun|die|die Küchen|home|kitchen|مطبخ|Das Zimmer, in dem man kocht.|Mein Vater kocht in der [Küche].|My father is cooking in the kitchen.|أبي يطبخ في المطبخ.|
+Zug|A1|noun|der|die Züge|travel|train|قطار|Er fährt auf Schienen von Stadt zu Stadt.|Der [Zug] nach Graz fährt um neun Uhr ab.|The train to Graz leaves at nine o'clock.|يغادر القطار إلى غراتس في التاسعة.|Bahn
+Straße|A1|noun|die|die Straßen|travel|street, road|شارع|Dort fahren Autos und Busse.|Die [Straße] ist heute sehr laut.|The street is very noisy today.|الشارع صاخب جدًا اليوم.|
+Stadt|A1|noun|die|die Städte|travel|city, town|مدينة|Ein großer Ort mit vielen Häusern und Menschen.|Salzburg ist eine schöne [Stadt].|Salzburg is a beautiful city.|سالزبورغ مدينة جميلة.|
+Berg|A1|noun|der|die Berge|nature|mountain|جبل|Er ist sehr hoch, zum Beispiel der Großglockner.|Wir wandern heute auf den [Berg].|We are hiking up the mountain today.|سنصعد الجبل اليوم مشيًا.|
+Schnee|A1|noun|der|kein Plural|weather|snow|ثلج|Er ist weiß und kalt und fällt im Winter.|In Tirol liegt viel [Schnee].|There is a lot of snow in Tyrol.|يوجد ثلج كثير في تيرول.|
+Regen|A1|noun|der|kein Plural|weather|rain|مطر|Wasser, das aus den Wolken fällt.|Bei [Regen] bleiben wir zu Hause.|When it rains, we stay at home.|عندما تمطر نبقى في البيت.|
+Arzt|A1|noun|der|die Ärzte|health|doctor|طبيب|Er hilft Menschen, die krank sind.|Ich habe Fieber und gehe zum [Arzt].|I have a fever and am going to the doctor.|عندي حمى وسأذهب إلى الطبيب.|Doktor
+Kopf|A1|noun|der|die Köpfe|health|head|رأس|Der Teil des Körpers mit Augen, Nase und Mund.|Mir tut der [Kopf] weh.|My head hurts.|رأسي يؤلمني.|
+Freund|A1|noun|der|die Freunde|people|friend|صديق|Eine Person, die man gut kennt und sehr mag.|Mein [Freund] wohnt in Linz.|My friend lives in Linz.|صديقي يسكن في لينتس.|
+Kind|A1|noun|das|die Kinder|people|child|طفل|Ein junger Mensch, noch nicht erwachsen.|Das [Kind] spielt im Park.|The child is playing in the park.|الطفل يلعب في الحديقة.|
+Geld|A1|noun|das|die Gelder|economy|money|مال|Man braucht es, um etwas zu kaufen.|Ich habe kein [Geld] dabei.|I have no money with me.|ليس معي مال.|
+Arbeit|A1|noun|die|die Arbeiten|work|work, job|عمل|Man macht sie, um Geld zu verdienen.|Nach der [Arbeit] gehe ich einkaufen.|After work I go shopping.|بعد العمل أذهب للتسوق.|Job
+gehen|A1|verb||geht, ging, ist gegangen|travel|to go, to walk|يذهب، يمشي|Sich zu Fuß bewegen.|Wollen wir ins Kino [gehen]?|Shall we go to the cinema?|هل نذهب إلى السينما؟|laufen
+essen|A1|verb||isst, aß, hat gegessen|food|to eat|يأكل|Man macht es, wenn man Hunger hat.|Wir [essen] heute im Garten.|We are eating in the garden today.|نأكل اليوم في الحديقة.|
+kaufen|A1|verb||kauft, kaufte, hat gekauft|economy|to buy|يشتري|Etwas für Geld bekommen.|Ich möchte neue Schuhe [kaufen].|I would like to buy new shoes.|أريد أن أشتري حذاءً جديدًا.|besorgen
+helfen|A1|verb||hilft, half, hat geholfen (+ Dativ)|people|to help|يساعد|Etwas für eine andere Person tun.|Können Sie mir bitte [helfen]?|Can you help me, please?|هل يمكنك مساعدتي من فضلك؟|unterstützen
+warten|A1|verb||wartet, wartete, hat gewartet (auf + Akkusativ)|travel|to wait|ينتظر|An einem Ort bleiben, bis etwas passiert.|Wir [warten] auf den Bus.|We are waiting for the bus.|ننتظر الحافلة.|
+klein|A1|adj||kleiner, am kleinsten|home|small|صغير|Das Gegenteil von groß.|Meine Wohnung ist sehr [klein].|My flat is very small.|شقتي صغيرة جدًا.|winzig
+schnell|A1|adj||schneller, am schnellsten|travel|fast, quick|سريع|Das Gegenteil von langsam.|Das Auto fährt zu [schnell].|The car is driving too fast.|السيارة تسير بسرعة كبيرة.|rasch
+müde|A1|adj||müder, am müdesten|health|tired|متعب|So ist man, wenn man schlafen möchte.|Am Abend bin ich oft [müde].|I am often tired in the evening.|أكون متعبًا غالبًا في المساء.|
+heute|A1|other||Adverb|time|today|اليوم|Der Tag, der jetzt ist.|Das Geschäft ist [heute] geschlossen.|The shop is closed today.|المتجر مغلق اليوم.|
+Wohnung|A2|noun|die|die Wohnungen|home|flat, apartment|شقة|Mehrere Zimmer in einem Gebäude, in denen man lebt.|Unsere [Wohnung] liegt im dritten Stock.|Our flat is on the third floor.|تقع شقتنا في الطابق الثالث.|
+Miete|A2|noun|die|die Mieten|home|rent|إيجار|Das Geld, das man jeden Monat für die Wohnung zahlt.|Die [Miete] ist in Wien gestiegen.|The rent has gone up in Vienna.|ارتفع الإيجار في فيينا.|
+Schlüssel|A2|noun|der|die Schlüssel|home|key|مفتاح|Damit öffnet man ein Schloss.|Ich habe meinen [Schlüssel] verloren.|I have lost my key.|فقدت مفتاحي.|
+Nachbar|A2|noun|der|die Nachbarn|people|neighbour|جار|Eine Person, die nebenan wohnt.|Unser [Nachbar] hat einen Hund.|Our neighbour has a dog.|جارنا لديه كلب.|
+Preis|A2|noun|der|die Preise|economy|price; prize|سعر؛ جائزة|So viel kostet etwas.|Der [Preis] für Benzin ist hoch.|The price of petrol is high.|سعر البنزين مرتفع.|Kosten
+Rechnung|A2|noun|die|die Rechnungen|economy|bill, invoice|فاتورة|Ein Papier, auf dem steht, was man bezahlen muss.|Herr Ober, die [Rechnung] bitte!|Waiter, the bill please!|الفاتورة من فضلك!|
+Gehalt|A2|noun|das|die Gehälter|work|salary|راتب|Das Geld, das Angestellte jeden Monat bekommen.|Das [Gehalt] kommt am Ende des Monats.|The salary arrives at the end of the month.|يصل الراتب في نهاية الشهر.|Lohn, Verdienst
+Firma|A2|noun|die|die Firmen|work|company|شركة|Dort arbeiten Menschen und verkaufen Produkte oder Dienste.|Die [Firma] sucht neue Mitarbeiter.|The company is looking for new staff.|تبحث الشركة عن موظفين جدد.|Unternehmen, Betrieb
+Termin|A2|noun|der|die Termine|work|appointment|موعد|Eine feste Zeit für ein Treffen.|Ich habe morgen einen [Termin] beim Zahnarzt.|I have an appointment at the dentist tomorrow.|عندي موعد غدًا عند طبيب الأسنان.|Verabredung
+Bewerbung|A2|noun|die|die Bewerbungen|work|job application|طلب توظيف|Man schickt sie, wenn man eine neue Stelle möchte.|Sie schreibt eine [Bewerbung] an das Hotel.|She is writing an application to the hotel.|تكتب طلب توظيف إلى الفندق.|
+Zeitung|A2|noun|die|die Zeitungen|media|newspaper|جريدة|Papier mit Nachrichten, das jeden Tag erscheint.|Mein Opa liest jeden Morgen die [Zeitung].|My grandpa reads the newspaper every morning.|يقرأ جدي الجريدة كل صباح.|Blatt
+Nachricht|A2|noun|die|die Nachrichten|media|news item; message|خبر؛ رسالة|Eine neue Information.|Diese [Nachricht] hat alle überrascht.|This news surprised everyone.|فاجأ هذا الخبر الجميع.|Meldung, Mitteilung
+Wetter|A2|noun|das|kein Plural|weather|weather|طقس|Sonne, Regen, Wind und Temperatur.|Das [Wetter] wird am Wochenende besser.|The weather will improve at the weekend.|سيتحسن الطقس في عطلة نهاية الأسبوع.|
+Sturm|A2|noun|der|die Stürme|weather|storm|عاصفة|Sehr starker Wind.|Der [Sturm] hat viele Bäume umgeworfen.|The storm blew over many trees.|أسقطت العاصفة أشجارًا كثيرة.|Unwetter, Orkan
+Lawine|A2|noun|die|die Lawinen|weather|avalanche|انهيار ثلجي|Viel Schnee, der schnell vom Berg fällt.|Eine [Lawine] hat die Straße blockiert.|An avalanche has blocked the road.|سدّ انهيار ثلجي الطريق.|
+Unfall|A2|noun|der|die Unfälle|news|accident|حادث|Etwas Schlimmes, das plötzlich passiert, zum Beispiel im Verkehr.|Auf der Autobahn gab es einen [Unfall].|There was an accident on the motorway.|وقع حادث على الطريق السريع.|Unglück
+Polizei|A2|noun|die|kein Plural üblich|news|police|شرطة|Man ruft sie in Österreich unter der Nummer 133.|Die [Polizei] sucht Zeugen.|The police are looking for witnesses.|تبحث الشرطة عن شهود.|
+Feuerwehr|A2|noun|die|die Feuerwehren|news|fire brigade|إطفاء|Sie kommt, wenn es brennt.|Die [Feuerwehr] war nach fünf Minuten da.|The fire brigade was there after five minutes.|وصلت فرقة الإطفاء بعد خمس دقائق.|
+Verkehr|A2|noun|der|kein Plural üblich|travel|traffic|حركة المرور|Alle Autos, Busse und Räder auf der Straße.|Am Freitag ist der [Verkehr] besonders stark.|Traffic is especially heavy on Fridays.|تكون حركة المرور كثيفة جدًا يوم الجمعة.|
+Flughafen|A2|noun|der|die Flughäfen|travel|airport|مطار|Dort starten und landen Flugzeuge.|Der [Flughafen] liegt in Schwechat.|The airport is in Schwechat.|يقع المطار في شفيشات.|
+Urlaub|A2|noun|der|die Urlaube|travel|holiday, vacation|إجازة|Die freie Zeit, in der man nicht arbeiten muss.|Im Sommer machen wir [Urlaub] in Kärnten.|In summer we go on holiday in Carinthia.|في الصيف نقضي إجازتنا في كيرنتن.|Ferien
+Gemüse|A2|noun|das|kein Plural üblich|food|vegetables|خضار|Karotten, Tomaten und Gurken gehören dazu.|Auf dem Markt gibt es frisches [Gemüse].|There are fresh vegetables at the market.|توجد خضار طازجة في السوق.|
+Erdapfel|A2|noun|der|die Erdäpfel|food|potato (Austrian German)|بطاطس (نمساوية)|So sagt man in Österreich zur Kartoffel.|Zum Schnitzel isst sie einen [Erdapfel].|She eats a potato with the schnitzel.|تأكل حبة بطاطس مع الشنيتزل.|Kartoffel
+Spiel|A2|noun|das|die Spiele|sport|game, match|مباراة، لعبة|Zwei Mannschaften treffen sich und eine gewinnt.|Das [Spiel] endet zwei zu eins.|The match ends two to one.|تنتهي المباراة بنتيجة اثنين لواحد.|Match, Partie
+Sieg|A2|noun|der|die Siege|sport|victory, win|فوز|Man hat gewonnen.|Das Team feiert den [Sieg].|The team is celebrating the win.|يحتفل الفريق بالفوز.|Erfolg, Triumph
+gewinnen|A2|verb||gewinnt, gewann, hat gewonnen|sport|to win|يفوز|In einem Spiel der Beste sein.|Wir wollen das Finale [gewinnen].|We want to win the final.|نريد أن نفوز بالنهائي.|siegen
+verlieren|A2|verb||verliert, verlor, hat verloren|sport|to lose|يخسر، يفقد|Das Gegenteil von gewinnen.|Niemand möchte gern [verlieren].|Nobody likes to lose.|لا أحد يحب أن يخسر.|
+bezahlen|A2|verb||bezahlt, bezahlte, hat bezahlt|economy|to pay|يدفع|Geld für etwas geben.|Kann ich mit Karte [bezahlen]?|Can I pay by card?|هل يمكنني الدفع بالبطاقة؟|zahlen
+erklären|A2|verb||erklärt, erklärte, hat erklärt|education|to explain|يشرح|Etwas so sagen, dass andere es verstehen.|Kannst du mir das [erklären]?|Can you explain that to me?|هل يمكنك أن تشرح لي ذلك؟|erläutern
+umziehen|A2|verb||zieht um, zog um, ist umgezogen|home|to move house|ينتقل إلى سكن جديد|In eine andere Wohnung wechseln.|Im Mai werden wir [umziehen].|We will move house in May.|سننتقل إلى سكن جديد في مايو.|übersiedeln
+teuer|A2|adj||teurer, am teuersten|economy|expensive|غالٍ|Es kostet viel Geld.|Strom ist zurzeit sehr [teuer].|Electricity is very expensive at the moment.|الكهرباء غالية جدًا حاليًا.|kostspielig
+gesund|A2|adj||gesünder, am gesündesten|health|healthy|صحي، سليم|Das Gegenteil von krank.|Obst ist [gesund].|Fruit is healthy.|الفاكهة صحية.|fit
+gefährlich|A2|adj||gefährlicher, am gefährlichsten|news|dangerous|خطير|Es kann etwas Schlimmes passieren.|Eis auf der Straße ist [gefährlich].|Ice on the road is dangerous.|الجليد على الطريق خطير.|riskant
+pünktlich|A2|adj||pünktlicher, am pünktlichsten|travel|punctual, on time|في الموعد|Genau zur richtigen Zeit.|Der Zug war heute [pünktlich].|The train was on time today.|كان القطار في موعده اليوم.|rechtzeitig
+Regierung|B1|noun|die|die Regierungen|politics|government|حكومة|Die Gruppe von Ministern, die ein Land führt.|Die [Regierung] plant ein neues Gesetz.|The government is planning a new law.|تخطط الحكومة لقانون جديد.|Kabinett
+Wahl|B1|noun|die|die Wahlen|politics|election; choice|انتخاب؛ اختيار|Die Bürger geben ihre Stimme ab.|Die [Wahl] findet im Herbst statt.|The election takes place in autumn.|تجري الانتخابات في الخريف.|Abstimmung
+Gesetz|B1|noun|das|die Gesetze|politics|law|قانون|Eine Regel des Staates, die für alle gilt.|Das neue [Gesetz] gilt ab Jänner.|The new law applies from January.|يسري القانون الجديد ابتداءً من يناير.|Vorschrift
+Partei|B1|noun|die|die Parteien|politics|political party|حزب|Eine Gruppe von Menschen mit gleichen politischen Zielen.|Die [Partei] stellt ihr Programm vor.|The party is presenting its programme.|يعرض الحزب برنامجه.|
+Bürger|B1|noun|der|die Bürger|politics|citizen|مواطن|Er lebt in einem Staat und hat dort Rechte.|Jeder [Bürger] darf seine Meinung sagen.|Every citizen may state their opinion.|يحق لكل مواطن أن يعبر عن رأيه.|Einwohner
+Minister|B1|noun|der|die Minister|politics|minister|وزير|Er leitet einen Bereich der Regierung.|Der [Minister] beantwortet Fragen der Presse.|The minister is answering questions from the press.|يجيب الوزير عن أسئلة الصحافة.|
+Steuer|B1|noun|die|die Steuern|economy|tax|ضريبة|Geld, das man an den Staat zahlen muss.|Die [Steuer] auf Lebensmittel ist niedriger.|The tax on food is lower.|الضريبة على المواد الغذائية أقل.|Abgabe
+Teuerung|B1|noun|die|die Teuerungen|economy|rising prices, inflation (Austrian)|غلاء، تضخم|Alles kostet mehr als früher.|Viele Familien spüren die [Teuerung].|Many families are feeling the rising prices.|تشعر عائلات كثيرة بالغلاء.|Inflation
+Wirtschaft|B1|noun|die|die Wirtschaften|economy|economy|اقتصاد|Alle Firmen, Banken und Geschäfte eines Landes.|Die [Wirtschaft] wächst nur langsam.|The economy is growing only slowly.|ينمو الاقتصاد ببطء.|
+Umwelt|B1|noun|die|kein Plural üblich|nature|environment|بيئة|Luft, Wasser, Pflanzen und Tiere um uns.|Radfahren ist gut für die [Umwelt].|Cycling is good for the environment.|ركوب الدراجة مفيد للبيئة.|Natur
+Strom|B1|noun|der|die Ströme|nature|electricity; large river|كهرباء؛ نهر كبير|Lampen und Computer brauchen ihn.|In der Nacht ist der [Strom] ausgefallen.|The electricity went off during the night.|انقطعت الكهرباء في الليل.|Elektrizität
+Gletscher|B1|noun|der|die Gletscher|nature|glacier|نهر جليدي|Eine große Masse Eis hoch in den Alpen.|Der [Gletscher] wird jedes Jahr kleiner.|The glacier gets smaller every year.|يصغر النهر الجليدي كل عام.|
+Hochwasser|B1|noun|das|die Hochwasser|weather|flood|فيضان|Ein Fluss steigt so stark, dass Orte unter Wasser stehen.|Nach dem [Hochwasser] halfen viele Freiwillige.|After the flood, many volunteers helped.|بعد الفيضان ساعد متطوعون كثيرون.|Flut
+Studie|B1|noun|die|die Studien|science|study|دراسة|Forscher untersuchen darin eine Frage genau.|Eine neue [Studie] zeigt den Trend.|A new study shows the trend.|تُظهر دراسة جديدة هذا الاتجاه.|Untersuchung
+Forschung|B1|noun|die|die Forschungen|science|research|بحث علمي|Die Arbeit von Wissenschaftlern.|Die Universität investiert in die [Forschung].|The university is investing in research.|تستثمر الجامعة في البحث العلمي.|
+Gericht|B1|noun|das|die Gerichte|news|court; dish|محكمة؛ طبق طعام|Dort arbeiten Richter. Das Wort bedeutet auch: eine Speise.|Das [Gericht] entscheidet nächste Woche.|The court will decide next week.|ستصدر المحكمة قرارها الأسبوع المقبل.|
+Urteil|B1|noun|das|die Urteile|news|verdict, judgement|حكم|Die Entscheidung eines Richters.|Das [Urteil] ist noch nicht endgültig.|The verdict is not final yet.|الحكم ليس نهائيًا بعد.|Entscheidung
+Zeuge|B1|noun|der|die Zeugen (n-Deklination)|news|witness|شاهد|Er hat etwas gesehen und erzählt es der Polizei.|Ein [Zeuge] hat das Auto erkannt.|A witness recognised the car.|تعرّف شاهد على السيارة.|
+Streik|B1|noun|der|die Streiks|work|strike|إضراب|Mitarbeiter hören auf zu arbeiten, um mehr Lohn zu bekommen.|Bei einem [Streik] fahren keine Züge.|During a strike there are no trains.|لا تسير القطارات أثناء الإضراب.|Arbeitskampf
+Vertrag|B1|noun|der|die Verträge|work|contract|عقد|Beide Seiten unterschreiben ihn.|Lies den [Vertrag] genau, bevor du unterschreibst.|Read the contract carefully before you sign.|اقرأ العقد جيدًا قبل أن توقّع.|Vereinbarung
+Erfahrung|B1|noun|die|die Erfahrungen|work|experience|خبرة|Wissen, das man durch die Praxis bekommt.|Sie hat viel [Erfahrung] in der Pflege.|She has a lot of experience in nursing care.|لديها خبرة كبيرة في الرعاية.|Routine
+Meinung|B1|noun|die|die Meinungen|media|opinion|رأي|Das, was man über ein Thema denkt.|Meiner [Meinung] nach ist das falsch.|In my opinion, that is wrong.|في رأيي هذا خطأ.|Ansicht
+Bericht|B1|noun|der|die Berichte|media|report|تقرير|Ein Text, der sagt, was passiert ist.|Der [Bericht] erscheint morgen.|The report comes out tomorrow.|يصدر التقرير غدًا.|Reportage
+Aufführung|B1|noun|die|die Aufführungen|culture|performance|عرض (مسرحي)|Schauspieler zeigen ein Stück vor Publikum.|Die [Aufführung] im Burgtheater war ausverkauft.|The performance at the Burgtheater was sold out.|نفدت تذاكر العرض في مسرح بورغ.|Vorstellung
+Konzert|B1|noun|das|die Konzerte|culture|concert|حفل موسيقي|Musiker spielen vor Publikum.|Das [Konzert] beginnt um acht Uhr.|The concert starts at eight o'clock.|يبدأ الحفل الموسيقي في الثامنة.|
+Gift|B1|noun|das|die Gifte|health|poison (not a present!)|سم|Es macht krank oder tötet.|Vorsicht, dieser Pilz enthält [Gift]!|Careful, this mushroom contains poison!|احذر، هذا الفطر يحتوي على سم!|
+Pflege|B1|noun|die|kein Plural üblich|health|care, nursing|رعاية|Die Hilfe für alte oder kranke Menschen.|In der [Pflege] fehlt Personal.|There is a shortage of staff in nursing care.|هناك نقص في العاملين في مجال الرعاية.|Betreuung
+Impfung|B1|noun|die|die Impfungen|health|vaccination|تطعيم|Sie schützt vor einer Krankheit.|Die [Impfung] schützt vor der Grippe.|The vaccination protects against the flu.|يحمي التطعيم من الإنفلونزا.|
+fordern|B1|verb||fordert, forderte, hat gefordert|politics|to demand|يطالب بـ|Mit Nachdruck sagen, dass man etwas haben will.|Die Mitarbeiter [fordern] mehr Lohn.|The employees are demanding higher pay.|يطالب الموظفون بأجور أعلى.|verlangen
+steigen|B1|verb||steigt, stieg, ist gestiegen|economy|to rise|يرتفع|Höher oder mehr werden.|Die Preise [steigen] weiter.|Prices continue to rise.|تستمر الأسعار في الارتفاع.|zunehmen
+sinken|B1|verb||sinkt, sank, ist gesunken|economy|to fall, to sink|ينخفض، يغرق|Niedriger oder weniger werden.|In der Nacht [sinken] die Temperaturen.|Temperatures drop at night.|تنخفض درجات الحرارة ليلًا.|fallen, abnehmen
+schützen|B1|verb||schützt, schützte, hat geschützt|nature|to protect|يحمي|Dafür sorgen, dass nichts Schlimmes passiert.|Wir müssen die Wälder [schützen].|We must protect the forests.|علينا أن نحمي الغابات.|bewahren
+warnen|B1|verb||warnt, warnte, hat gewarnt (vor + Dativ)|weather|to warn|يحذّر|Sagen, dass eine Gefahr kommt.|Experten [warnen] vor starkem Regen.|Experts are warning of heavy rain.|يحذّر الخبراء من أمطار غزيرة.|
+berichten|B1|verb||berichtet, berichtete, hat berichtet (über + Akkusativ)|media|to report|يُخبر، يُبلّغ|Erzählen, was passiert ist.|Alle Medien [berichten] über das Fest.|All media are reporting on the festival.|تتحدث كل وسائل الإعلام عن المهرجان.|erzählen, melden
+vermeiden|B1|verb||vermeidet, vermied, hat vermieden|nature|to avoid|يتجنب|Etwas mit Absicht nicht tun.|Wir wollen unnötigen Müll [vermeiden].|We want to avoid unnecessary waste.|نريد أن نتجنب النفايات غير الضرورية.|
+beliebt|B1|adj||beliebter, am beliebtesten|culture|popular|محبوب، رائج|Viele Menschen mögen es.|Der Christkindlmarkt ist sehr [beliebt].|The Christmas market is very popular.|سوق عيد الميلاد محبوب جدًا.|populär
+wichtig|B1|adj||wichtiger, am wichtigsten|media|important|مهم|Es hat große Bedeutung.|Schlaf ist [wichtig] für die Gesundheit.|Sleep is important for health.|النوم مهم للصحة.|bedeutend
+öffentlich|B1|adj||öffentlicher, am öffentlichsten|politics|public|عام|Für alle Menschen offen.|Die Sitzung ist [öffentlich].|The meeting is public.|الجلسة علنية.|
+nachhaltig|B1|adj||nachhaltiger, am nachhaltigsten|nature|sustainable|مستدام|Gut für die Natur und für die Zukunft.|Holz aus der Region ist [nachhaltig].|Wood from the region is sustainable.|الخشب المحلي مستدام.|

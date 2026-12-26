@@ -1,0 +1,83 @@
+package at.wortgitter.core
+
+enum class Level { A1, A2, B1 }
+enum class ClueLanguage { EN, AR }
+
+/** One vocabulary entry. [sentence] marks the answer in square brackets, in exactly the form of [text]. */
+data class Word(
+    val text: String,
+    val level: Level,
+    val kind: String,
+    val article: String?,
+    val form: String,
+    val theme: String,
+    val en: String,
+    val ar: String,
+    val definition: String,
+    val sentence: String,
+    val sentenceEn: String,
+    val sentenceAr: String,
+    val synonyms: List<String>,
+    val trendTopic: String? = null,
+    val trendUrl: String? = null,
+) {
+    val answer: String get() = gridForm(text)
+    val gapSentence: String get() = sentence.replace(GAP, "_____")
+    val fullSentence: String get() = sentence.replace("[", "").replace("]", "")
+    fun translation(l: ClueLanguage) = if (l == ClueLanguage.EN) en else ar
+    fun sentenceIn(l: ClueLanguage) = if (l == ClueLanguage.EN) sentenceEn else sentenceAr
+
+    companion object {
+        private val GAP = Regex("\\[[^\\]]*]")
+
+        /** Kotlin's uppercase() turns ß into SS, which would teach the wrong spelling. */
+        fun gridForm(s: String): String = s.replace('ß', 'ẞ').uppercase()
+    }
+}
+
+/**
+ * Pipe-separated format shared by the bundled words and the daily trend feed:
+ * word|level|kind|article|form|theme|en|ar|definition|sentence|sentenceEn|sentenceAr|synonyms[|topic|url]
+ */
+object WordFile {
+    private val ANSWER = Regex("[A-ZÄÖÜẞ]{2,10}")
+
+    fun parse(text: String): List<Word> = text.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .map(::parseLine)
+        .toList()
+
+    /** Skips broken rows. For the downloaded feed, where one bad row must not lose the rest. */
+    fun parseLenient(text: String): List<Word> = text.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .mapNotNull { runCatching { parseLine(it) }.getOrNull() }
+        .toList()
+
+    /** Inverse of [parseLine]; used to keep learned trend words after the feed moves on. */
+    fun encode(w: Word): String = listOf(
+        w.text, w.level.name, w.kind, w.article.orEmpty(), w.form, w.theme, w.en, w.ar, w.definition, w.sentence,
+        w.sentenceEn, w.sentenceAr, w.synonyms.joinToString(", "), w.trendTopic.orEmpty(), w.trendUrl.orEmpty(),
+    ).joinToString("|")
+
+    fun parseLine(line: String): Word {
+        val c = line.split("|").map { it.trim() }
+        require(c.size == 13 || c.size == 15) { "Expected 13 or 15 columns, got ${c.size}: $line" }
+        val w = Word(
+            text = c[0], level = Level.valueOf(c[1]), kind = c[2], article = c[3].ifEmpty { null },
+            form = c[4], theme = c[5], en = c[6], ar = c[7], definition = c[8], sentence = c[9],
+            sentenceEn = c[10], sentenceAr = c[11],
+            synonyms = c[12].split(",").map { it.trim() }.filter { it.isNotEmpty() },
+            trendTopic = c.getOrNull(13)?.ifEmpty { null },
+            trendUrl = c.getOrNull(14)?.takeIf { it.startsWith("https://") },
+        )
+        require(ANSWER.matches(w.answer)) { "Not usable in a grid: ${w.text}" }
+        require(w.kind in setOf("noun", "verb", "adj", "other")) { "Unknown kind: $line" }
+        require((w.kind == "noun") == (w.article in setOf("der", "die", "das"))) { "Bad article: $line" }
+        val marked = Regex("\\[([^\\]]*)]").findAll(w.sentence).map { it.groupValues[1] }.toList()
+        require(marked.size == 1 && Word.gridForm(marked[0]) == w.answer) { "Gap must equal the word: $line" }
+        require(listOf(w.en, w.ar, w.definition, w.sentenceEn, w.sentenceAr).none { it.isEmpty() }) { "Empty field: $line" }
+        return w
+    }
+}
