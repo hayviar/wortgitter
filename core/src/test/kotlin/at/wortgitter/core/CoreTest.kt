@@ -16,6 +16,12 @@ class CoreTest {
         }
     }
 
+    @Test fun currentTrendFileIsFullyReadable() {
+        val feed = WordFile.parse(File(System.getProperty("contentDir"), "trends.txt").readText())
+        println("trend words accepted: ${feed.size}")
+        assertTrue(feed.isNotEmpty() && feed.all { it.trendTopic != null && it.trendUrl != null })
+    }
+
     @Test fun sharpSStaysOneLetter() = assertEquals("STRAẞE", Word.gridForm("Straße"))
 
     /** Every run of 2+ letters on the finished board must be one of the placed words. */

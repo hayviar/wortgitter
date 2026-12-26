@@ -53,7 +53,9 @@ class PlayThroughTest {
         assertTrue("news words are used", vm.slots.any { it.word.trendTopic != null })
 
         // Three real taps on "Hint", then a wrong and a right attempt on the on-screen keyboard.
-        vm.select(vm.slots.indexOfFirst { it.word.trendTopic != null })
+        // The feed changes daily, so take any noun (it has the article quiz), preferably a news word.
+        val nouns = vm.slots.filter { it.word.article != null }
+        vm.select(vm.slots.indexOf(nouns.firstOrNull { it.word.trendTopic != null } ?: nouns.first()))
         rule.waitForIdle()
         repeat(3) { rule.onNodeWithText(s.hint, substring = true).performClick() }
         val target = vm.slots[vm.selected]
