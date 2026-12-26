@@ -1,0 +1,110 @@
+package at.wortgitter
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.*
+import androidx.compose.ui.unit.dp
+import at.wortgitter.core.*
+
+@Composable
+fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
+    Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(12.dp),
+) {
+    if (vm.accountsAvailable) {
+        Heading(s.account)
+        Panel { if (vm.account == null) AccountForm(vm, s, startWithSignIn = false) else SignedIn(vm, vm.account!!, s) }
+        vm.account?.let { a ->
+            Heading(s.ranking)
+            Panel { Ranking(vm, a, s) }
+        }
+    }
+    Heading(s.settings)
+    Panel {
+        LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) })
+        Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun Status(vm: GameViewModel, s: Strings) {
+    if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    vm.cloudError?.let { Text(s.errors.getValue(it), Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, MaterialTheme.colorScheme.error) }
+}
+
+@Composable
+private fun PasswordField(value: String, label: String, onChange: (String) -> Unit) = OutlinedTextField(
+    value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
+    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+
+@Composable
+fun AccountForm(vm: GameViewModel, s: Strings, startWithSignIn: Boolean) {
+    var signIn by rememberSaveable { mutableStateOf(startWithSignIn) }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }  // never written to saved state
+    var resetSent by remember { mutableStateOf(false) }
+    Full(s.accountText)
+    OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(s.email) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+    PasswordField(password, s.password) { password = it }
+    Status(vm, s)
+    if (resetSent) Full(s.resetSent)
+    Button({ resetSent = false; if (signIn) vm.signIn(email, password) else vm.signUp(email, password) }, Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        enabled = !vm.busy && email.isNotBlank() && password.isNotEmpty()) { Text(if (signIn) s.signIn else s.signUp) }
+    TextButton({ signIn = !signIn; vm.cloudError = null }) { Text(if (signIn) s.toSignUp else s.toSignIn) }
+    if (signIn) TextButton({ vm.sendPasswordReset(email) { resetSent = true } }, enabled = !vm.busy && email.isNotBlank()) { Text(s.forgot) }
+    else Full(s.privacy, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun SignedIn(vm: GameViewModel, a: Account, s: Strings) {
+    var deleting by remember { mutableStateOf(false) }
+    Full(s.signedInAs, MaterialTheme.typography.labelMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+    Full(a.email, MaterialTheme.typography.titleMedium)
+    Status(vm, s)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(vm::sync, enabled = !vm.busy) { Text(s.syncNow) }
+        OutlinedButton(vm::signOut, enabled = !vm.busy) { Text(s.signOut) }
+    }
+    TextButton({ deleting = true }) { Text(s.delete, color = MaterialTheme.colorScheme.error) }
+    if (deleting) {
+        var password by remember { mutableStateOf("") }
+        AlertDialog({ deleting = false }, title = { Text(s.delete) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(s.deleteText); PasswordField(password, s.password) { password = it } } },
+            confirmButton = { TextButton({ deleting = false; vm.deleteAccount(password) }, enabled = password.isNotEmpty()) { Text(s.delete, color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton({ deleting = false }) { Text(s.cancel) } })
+    }
+}
+
+@Composable
+private fun Ranking(vm: GameViewModel, a: Account, s: Strings) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    if (vm.profile.nickname.isEmpty()) {
+        var name by rememberSaveable { mutableStateOf("") }
+        Full(s.rankingText)
+        OutlinedTextField(name, { name = it.take(20) }, Modifier.fillMaxWidth(), label = { Text(s.nickname) }, supportingText = { Text(s.nicknameRule) }, singleLine = true)
+        Button({ vm.configure(nickname = name.trim()); vm.sync() }, enabled = Nickname.isValid(name.trim())) { Text(s.join) }
+    }
+    val rows = vm.ranking ?: return
+    if (rows.isEmpty()) Full(s.rankingEmpty, color = quiet)
+    rows.forEachIndexed { i, r ->
+        val me = r.uid == a.uid
+        Row(Modifier.fillMaxWidth().background(if (me) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("${i + 1}", Modifier.width(34.dp), style = MaterialTheme.typography.titleSmall)
+            Text(r.name, Modifier.weight(1f), style = if (me) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge)
+            Text(s.points(r.points), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+    if (vm.profile.nickname.isNotEmpty()) TextButton({ vm.configure(nickname = ""); vm.sync() }) { Text(s.leave) }
+}

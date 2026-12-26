@@ -8,7 +8,7 @@ class CoreTest {
 
     @Test fun bundledWordsAreValidAndUnique() {
         assertEquals(words.size, words.map { it.answer }.toSet().size)
-        Level.entries.forEach { l -> assertTrue(words.count { it.level == l } >= 30, "$l") }
+        Level.entries.forEach { l -> assertTrue(words.count { it.level == l } == 100, "$l") }
         // A definition must not give the answer away, and Arabic fields must contain Arabic.
         words.forEach { w ->
             assertFalse(Regex("\\b${w.text}\\b", RegexOption.IGNORE_CASE).containsMatchIn(w.definition), w.text)
@@ -48,7 +48,7 @@ class CoreTest {
             var progress = mapOf<String, Progress>()
             val sizes = mutableListOf<Int>(); var worst = 0L
             for (day in 20000L until 20090L) {
-                val pick = DailyPlanner.pick(words, emptyList(), progress, level, day)
+                val pick = Planner.pick(words, emptyList(), progress, level, day)
                 assertEquals(9, pick.size)
                 assertTrue(pick.all { it.level <= level })
                 val t = System.nanoTime()
@@ -70,19 +70,51 @@ class CoreTest {
         val a1 = words.filter { it.level == Level.A1 }
         val progress = a1.take(20).associate { it.text to Progress(1, 100, 1) }
         val trend = words.filter { it.level == Level.A2 }.take(2).map { it.copy(trendTopic = "x") }
-        val pick = DailyPlanner.pick(words, trend, progress, Level.A1, 101)
+        val pick = Planner.pick(words, trend, progress, Level.A1, 101)
         assertEquals(6, pick.count { it.text in progress })
         assertEquals(2, pick.count { it.trendTopic != null })
-        assertTrue(DailyPlanner.pick(words, words.filter { it.level == Level.B1 }, emptyMap(), Level.A1, 1).none { it.level == Level.B1 })
+        val b1 = words.filter { it.level == Level.B1 }.map { it.copy(trendTopic = "x") }
+        assertTrue(Planner.pick(words, b1, emptyMap(), Level.A1, 1).none { it.level == Level.B1 })
     }
 
-    @Test fun schedulerAndPersistence() {
+    @Test fun anyNumberOfGridsPerDay() {
+        for (level in Level.entries) {
+            var progress = mapOf<String, Progress>(); var last = emptySet<String>()
+            repeat(80) { round ->  // far more than there are new words
+                val pick = Planner.pick(words, emptyList(), progress, level, 20000, round, avoid = last)
+                val texts = pick.map { it.text }.toSet()
+                assertEquals(9, texts.size)
+                assertTrue(texts.none { it in last }, "the same word twice in a row: $level $round")
+                assertTrue(pick.all { it.level <= level })
+                pick.forEach { progress = progress + (it.text to Scheduler.review(progress[it.text], 0, false, 20000)) }
+                last = texts
+            }
+            assertTrue(progress.values.all { it.box == 1 }, "playing a lot on one day does not fake long-term knowledge")
+        }
+    }
+
+    @Test fun topics() = Topic.entries.forEach { t ->
+        Level.entries.forEach { l ->
+            val pick = Planner.pick(words, emptyList(), emptyMap(), l, 20000, topic = t)
+            val fitting = words.count { t.fits(it) && it.level <= l }
+            assertEquals(9, pick.map { it.answer }.toSet().size)
+            assertEquals(minOf(9, fitting), pick.count(t::fits).coerceAtMost(9), "$t $l")
+        }
+    }
+
+    @Test fun everyThemeBelongsToATopic() {
+        val known = Topic.entries.flatMap { it.themes }.toSet()
+        assertEquals(emptySet(), words.map { it.theme }.toSet() - known)
+    }
+
+    @Test fun scheduler() {
         val a = Scheduler.review(null, 0, false, 100)
         assertEquals(Progress(1, 102, 1), a)
-        assertEquals(0, Scheduler.review(a.copy(box = 5), 0, true, 100).box)
-        assertEquals(6, Scheduler.review(a.copy(box = 6), 0, false, 100).box)
-        val m = mapOf("Straße" to a)
-        assertEquals(m, Scheduler.decode(Scheduler.encode(m) + "\ngarbage\na|b|c|d"))
+        assertEquals(a.copy(seen = 2), Scheduler.review(a, 0, false, 100))
+        assertEquals(Progress(0, 101, 2), Scheduler.review(a, 0, true, 100))
+        assertEquals(Progress(2, 106, 2), Scheduler.review(a, 0, false, 102))
+        assertEquals(6, Scheduler.review(a.copy(box = 6), 0, false, 102).box)
+        assertEquals(mapOf("Straße" to a), Scheduler.decode("Straße|1|102|1\ngarbage\na|b|c|d"))
     }
 
     @Test fun hintsNeverRepeatTheClue() = words.forEach { w ->

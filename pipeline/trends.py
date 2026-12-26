@@ -160,7 +160,8 @@ def entries_model():
         kind: Literal["noun", "verb", "adj", "other"]
         article: Literal["der", "die", "das", ""]
         form: str
-        theme: str
+        theme: Literal["food", "home", "people", "work", "economy", "education", "travel", "health", "nature", "weather",
+                       "science", "culture", "sport", "news", "politics", "media"]
         en: str
         ar: str
         definition: str

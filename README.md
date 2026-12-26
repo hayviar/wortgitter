@@ -2,9 +2,10 @@
 
 Android crossword game for learning German (A1 to B1), with clues in English or Arabic and words from Austrian news.
 
-- `core/`: grid generator, spaced repetition, hints, word format (plain Kotlin)
+- `core/`: grid generator, spaced repetition, hints, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose)
 - `content/words.txt`: bundled words; `content/trends.txt`: today's trend words
+- `firebase/`: security rules for accounts and the weekly ranking
 - `pipeline/trends.py`: builds `trends.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test
@@ -14,6 +15,22 @@ Android crossword game for learning German (A1 to B1), with clues in English or 
     python pipeline/test_trends.py
 
 Screenshots from the app test are written to `app/build/shots/`.
+
+The account tests need the Firebase emulators and are skipped without them:
+
+    cd firebase
+    firebase emulators:exec --project demo-wortgitter --only auth,firestore "cd .. && ./gradlew :core:test"
+
+## Accounts
+
+Learners can play without an account. With one, grids and progress sync across devices. To turn accounts on:
+
+1. Create a project at https://console.firebase.google.com (free Spark plan).
+2. Authentication > Sign-in method: enable Email/Password.
+3. Firestore Database: create the default database in production mode, in an EU location. This cannot be changed later.
+4. Firestore Database > Rules: paste `firebase/firestore.rules` and publish.
+5. Project settings > General: add a web app if there is no web API key yet. Put the project ID and web API key into
+   `gradle.properties`, then build again.
 
 ## Daily trend words
 
@@ -30,3 +47,6 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 - Have fluent German and Arabic speakers check `content/words.txt`.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
+- With accounts on, publish a privacy policy and a web page for deleting an account (Google Play requires both).
+
+The font Sofia Sans is under the SIL Open Font License, see `licenses/`.

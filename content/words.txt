@@ -125,3 +125,177 @@ Fahrkarte|A1|noun|die|die Fahrkarten|travel|ticket (train, bus)|تذكرة سف�
 Sonne|A1|noun|die|die Sonnen|weather|sun|شمس|Sie scheint am Tag und ist warm.|Heute scheint die [Sonne].|The sun is shining today.|الشمس ساطعة اليوم.|
 Wolke|A1|noun|die|die Wolken|weather|cloud|غيمة|Sie ist weiß oder grau und steht am Himmel.|Am Himmel ist keine [Wolke].|There is not a cloud in the sky.|لا توجد غيمة في السماء.|
 Wind|A1|noun|der|die Winde|weather|wind|ريح|Luft, die sich bewegt.|Am Neusiedler See gibt es viel [Wind].|There is a lot of wind at Lake Neusiedl.|توجد رياح كثيرة عند بحيرة نويزيدل.|
+Milch|A1|noun|die|kein Plural üblich|food|milk|حليب|Sie ist weiß und kommt von der Kuh.|Ich trinke den Kaffee mit [Milch].|I drink coffee with milk.|أشرب القهوة مع الحليب.|
+Kaffee|A1|noun|der|die Kaffees|food|coffee|قهوة|Ein braunes, heißes Getränk. In Wien heißt eine Sorte Melange.|Am Morgen trinke ich einen [Kaffee].|In the morning I drink a coffee.|في الصباح أشرب القهوة.|
+Ei|A1|noun|das|die Eier|food|egg|بيضة|Es kommt vom Huhn.|Zum Frühstück esse ich ein [Ei].|I eat an egg for breakfast.|آكل بيضة في الفطور.|
+Fleisch|A1|noun|das|kein Plural üblich|food|meat|لحم|Es kommt von Tieren. Vegetarier essen es nicht.|Meine Schwester isst kein [Fleisch].|My sister does not eat meat.|أختي لا تأكل اللحم.|
+Fisch|A1|noun|der|die Fische|food|fish|سمك|Dieses Tier lebt im Wasser.|Am Freitag essen wir [Fisch].|On Friday we eat fish.|يوم الجمعة نأكل السمك.|
+Kuchen|A1|noun|der|die Kuchen|food|cake|كعكة|Er ist süß, und man isst ihn oft am Geburtstag.|Meine Tante bäckt einen [Kuchen].|My aunt is baking a cake.|خالتي تخبز كعكة.|Torte
+Semmel|A1|noun|die|die Semmeln|food|bread roll (Austrian)|خبز صغير (نمساوية)|Ein kleines, rundes Gebäck zum Frühstück. In Berlin sagt man Schrippe.|Ich hätte gern eine [Semmel] mit Käse.|I would like a roll with cheese.|أريد خبزًا صغيرًا مع الجبن.|Brötchen
+Frühstück|A1|noun|das|die Frühstücke|food|breakfast|فطور|Das erste Essen am Tag.|Das [Frühstück] gibt es ab sieben Uhr.|Breakfast is served from seven o'clock.|الفطور متاح من الساعة السابعة.|
+Mutter|A1|noun|die|die Mütter|people|mother|أم|Eine Frau, die ein Kind hat.|Meine [Mutter] arbeitet im Spital.|My mother works at the hospital.|أمي تعمل في المستشفى.|Mama
+Vater|A1|noun|der|die Väter|people|father|أب|Ein Mann, der ein Kind hat.|Sein [Vater] kommt aus Syrien.|His father comes from Syria.|أبوه من سوريا.|Papa
+Bruder|A1|noun|der|die Brüder|people|brother|أخ|Ein Junge oder Mann mit denselben Eltern.|Mein [Bruder] ist zehn Jahre alt.|My brother is ten years old.|عمر أخي عشر سنوات.|
+Schwester|A1|noun|die|die Schwestern|people|sister|أخت|Ein Mädchen oder eine Frau mit denselben Eltern.|Meine [Schwester] studiert in Graz.|My sister studies in Graz.|أختي تدرس في غراتس.|
+Familie|A1|noun|die|die Familien|people|family|عائلة|Eltern, Kinder, Großeltern und andere Verwandte.|Am Sonntag kommt die ganze [Familie].|The whole family is coming on Sunday.|تأتي العائلة كلها يوم الأحد.|
+Name|A1|noun|der|die Namen|people|name|اسم|So heißt eine Person.|Wie ist Ihr [Name]?|What is your name?|ما اسمك؟|
+Zimmer|A1|noun|das|die Zimmer|home|room|غرفة|Ein Teil einer Wohnung, zum Beispiel zum Schlafen.|Das [Zimmer] ist hell und ruhig.|The room is bright and quiet.|الغرفة مضيئة وهادئة.|Raum
+Bett|A1|noun|das|die Betten|home|bed|سرير|Darin schläft man.|Um zehn Uhr gehe ich ins [Bett].|I go to bed at ten o'clock.|أذهب إلى السرير في العاشرة.|
+Fenster|A1|noun|das|die Fenster|home|window|نافذة|Es ist aus Glas, und man sieht hinaus.|Mach bitte das [Fenster] auf!|Please open the window!|افتح النافذة من فضلك!|
+Garten|A1|noun|der|die Gärten|home|garden|حديقة|Dort wachsen Blumen und Gemüse beim Haus.|Im [Garten] blühen die Rosen.|The roses are blooming in the garden.|تزهر الورود في الحديقة.|
+Sessel|A1|noun|der|die Sessel|home|chair (Austrian); armchair (Germany)|كرسي|Ein Möbel, auf dem eine Person sitzt.|Der [Sessel] steht neben dem Tisch.|The chair is next to the table.|الكرسي بجانب الطاولة.|Stuhl
+Auto|A1|noun|das|die Autos|travel|car|سيارة|Es hat vier Räder und einen Motor.|Unser [Auto] ist in der Werkstatt.|Our car is at the garage.|سيارتنا في الورشة.|Wagen
+Bus|A1|noun|der|die Busse|travel|bus|حافلة|Viele Menschen fahren damit durch die Stadt.|Der [Bus] kommt in fünf Minuten.|The bus comes in five minutes.|تأتي الحافلة بعد خمس دقائق.|
+Bahnhof|A1|noun|der|die Bahnhöfe|travel|railway station|محطة قطار|Dort fahren die Züge ab.|Wir treffen uns am [Bahnhof].|We are meeting at the station.|نلتقي في محطة القطار.|
+Baum|A1|noun|der|die Bäume|nature|tree|شجرة|Eine große Pflanze aus Holz mit vielen Blättern.|Vor dem Haus steht ein alter [Baum].|There is an old tree in front of the house.|توجد شجرة قديمة أمام البيت.|
+Blume|A1|noun|die|die Blumen|nature|flower|زهرة|Eine schöne Pflanze, zum Beispiel eine Rose.|Diese [Blume] braucht viel Licht.|This flower needs a lot of light.|تحتاج هذه الزهرة إلى ضوء كثير.|
+Hund|A1|noun|der|die Hunde|nature|dog|كلب|Ein Tier, das bellt und gern spazieren geht.|Der [Hund] schläft unter dem Tisch.|The dog is sleeping under the table.|الكلب ينام تحت الطاولة.|
+Katze|A1|noun|die|die Katzen|nature|cat|قطة|Ein Tier, das miaut und Mäuse fängt.|Die [Katze] sitzt am Fenster.|The cat is sitting at the window.|تجلس القطة عند النافذة.|
+Winter|A1|noun|der|die Winter|weather|winter|شتاء|Die kalte Zeit von Dezember bis März.|Im [Winter] fahren viele Leute Ski.|In winter many people go skiing.|في الشتاء يتزلج كثير من الناس.|
+Sommer|A1|noun|der|die Sommer|weather|summer|صيف|Die warme Zeit von Juni bis September.|Im [Sommer] baden wir im See.|In summer we swim in the lake.|في الصيف نسبح في البحيرة.|
+Woche|A1|noun|die|die Wochen|time|week|أسبوع|Sieben Tage, von Montag bis Sonntag.|Nächste [Woche] habe ich frei.|I have next week off.|عندي عطلة الأسبوع القادم.|
+Monat|A1|noun|der|die Monate|time|month|شهر|Ein Jahr hat zwölf davon.|Der Kurs dauert einen [Monat].|The course lasts one month.|تستمر الدورة شهرًا واحدًا.|
+Uhr|A1|noun|die|die Uhren|time|clock, watch; o'clock|ساعة|Sie zeigt, wie spät es ist.|Die [Uhr] an der Wand geht falsch.|The clock on the wall is wrong.|الساعة على الحائط غير مضبوطة.|
+Hand|A1|noun|die|die Hände|health|hand|يد|Sie hat fünf Finger.|Er gibt mir die [Hand].|He shakes my hand.|يصافحني بيده.|
+Auge|A1|noun|das|die Augen|health|eye|عين|Damit sieht man.|Mein linkes [Auge] tut weh.|My left eye hurts.|عيني اليسرى تؤلمني.|
+groß|A1|adj||größer, am größten|home|big, tall|كبير، طويل|Das Gegenteil von klein.|Der Garten ist sehr [groß].|The garden is very big.|الحديقة كبيرة جدًا.|riesig
+alt|A1|adj||älter, am ältesten|people|old|قديم، كبير السن|Das Gegenteil von jung oder neu.|Wie [alt] ist dein Sohn?|How old is your son?|كم عمر ابنك؟|
+neu|A1|adj||neuer, am neuesten|home|new|جديد|Man hat es gerade erst gekauft oder gemacht.|Mein Handy ist ganz [neu].|My phone is brand new.|هاتفي جديد تمامًا.|
+kalt|A1|adj||kälter, am kältesten|weather|cold|بارد|Das Gegenteil von warm.|Im Jänner ist es oft sehr [kalt].|It is often very cold in January.|يكون الجو باردًا جدًا غالبًا في يناير.|eisig
+warm|A1|adj||wärmer, am wärmsten|weather|warm|دافئ|Das Gegenteil von kalt.|Zieh dich [warm] an!|Dress warmly!|ارتدِ ملابس دافئة!|
+trinken|A1|verb||trinkt, trank, hat getrunken|food|to drink|يشرب|Man macht es, wenn man Durst hat.|Was möchten Sie [trinken]?|What would you like to drink?|ماذا تريد أن تشرب؟|
+lesen|A1|verb||liest, las, hat gelesen|education|to read|يقرأ|Man macht es mit einem Buch oder einer Zeitung.|Meine Tochter kann schon [lesen].|My daughter can already read.|ابنتي تستطيع القراءة الآن.|
+schreiben|A1|verb||schreibt, schrieb, hat geschrieben|education|to write|يكتب|Man macht es mit einem Stift auf Papier.|Können Sie das bitte [schreiben]?|Can you write that, please?|هل يمكنك كتابة ذلك من فضلك؟|
+sprechen|A1|verb||spricht, sprach, hat gesprochen|education|to speak|يتكلم|Mit der Stimme etwas sagen.|Wir [sprechen] zu Hause Arabisch.|We speak Arabic at home.|نتكلم العربية في البيت.|reden
+lernen|A1|verb||lernt, lernte, hat gelernt|education|to learn|يتعلم|Üben, bis man etwas kann.|Ich möchte Deutsch [lernen].|I would like to learn German.|أريد أن أتعلم الألمانية.|üben
+schlafen|A1|verb||schläft, schlief, hat geschlafen|health|to sleep|ينام|Man macht es in der Nacht im Bett.|Die Kinder [schlafen] schon.|The children are already asleep.|الأطفال نائمون الآن.|
+wohnen|A1|verb||wohnt, wohnte, hat gewohnt|home|to live, to reside|يسكن|An einem Ort sein Zuhause haben.|Wir [wohnen] im zweiten Bezirk.|We live in the second district.|نسكن في الحي الثاني.|leben
+arbeiten|A1|verb||arbeitet, arbeitete, hat gearbeitet|work|to work|يعمل|Etwas tun, um Geld zu verdienen.|Am Samstag muss ich [arbeiten].|I have to work on Saturday.|يجب أن أعمل يوم السبت.|
+Markt|A1|noun|der|die Märkte|economy|market|سوق|Dort kauft man im Freien Obst und Gemüse, zum Beispiel am Brunnenmarkt in Wien.|Der [Markt] ist jeden Samstag offen.|The market is open every Saturday.|السوق مفتوح كل سبت.|
+Paradeiser|A2|noun|der|die Paradeiser|food|tomato (Austrian)|طماطم (نمساوية)|So sagt man in Österreich zur Tomate.|In den Salat kommt noch ein [Paradeiser].|Another tomato goes into the salad.|نضيف حبة طماطم أخرى إلى السلطة.|Tomate
+Topfen|A2|noun|der|kein Plural üblich|food|quark, curd cheese (Austrian)|جبن طري (نمساوية)|Ein weißes, weiches Produkt aus Milch. In Deutschland heißt es Quark.|Der Strudel ist mit [Topfen] gefüllt.|The strudel is filled with curd cheese.|الشترودل محشو بالجبن الطري.|Quark
+Marille|A2|noun|die|die Marillen|food|apricot (Austrian)|مشمش (نمساوية)|Eine kleine orange Frucht aus der Wachau.|Die [Marille] ist süß und saftig.|The apricot is sweet and juicy.|المشمشة حلوة وعصيرية.|Aprikose
+Kellner|A2|noun|der|die Kellner|food|waiter|نادل|Er bringt im Restaurant das Essen.|Der [Kellner] bringt die Speisekarte.|The waiter brings the menu.|يحضر النادل قائمة الطعام.|
+Rezept|A2|noun|das|die Rezepte|food|recipe; prescription|وصفة|Darin steht, wie man ein Gericht kocht. Auch der Arzt schreibt eines.|Das [Rezept] ist von meiner Oma.|The recipe is from my grandma.|هذه الوصفة من جدتي.|
+Hunger|A2|noun|der|kein Plural|food|hunger|جوع|Das fühlt man, wenn man lange nichts gegessen hat.|Nach dem Sport habe ich großen [Hunger].|After sport I am very hungry.|بعد الرياضة أكون جائعًا جدًا.|Appetit
+Stiege|A2|noun|die|die Stiegen|home|stairs, staircase (Austrian)|درج (نمساوية)|Darüber geht man in den ersten Stock. In Deutschland sagt man Treppe.|Die [Stiege] ist frisch geputzt.|The stairs have just been cleaned.|تم تنظيف الدرج للتو.|Treppe
+Kasten|A2|noun|der|die Kästen|home|cupboard, wardrobe (Austrian)|خزانة (نمساوية)|Ein großes Möbel für Kleidung.|Die Hemden hängen im [Kasten].|The shirts are hanging in the wardrobe.|القمصان معلقة في الخزانة.|Schrank
+Heizung|A2|noun|die|die Heizungen|home|heating|تدفئة|Sie macht im Winter die Zimmer warm.|Die [Heizung] funktioniert nicht.|The heating is not working.|التدفئة لا تعمل.|
+Lift|A2|noun|der|die Lifte|home|lift, elevator|مصعد|Damit fährt man in den fünften Stock.|Der [Lift] ist leider kaputt.|Unfortunately the lift is broken.|المصعد معطل للأسف.|Aufzug
+Müll|A2|noun|der|kein Plural|home|rubbish, waste|قمامة|Alles, was man wegwirft.|Kannst du bitte den [Müll] hinausbringen?|Can you take out the rubbish, please?|هل يمكنك إخراج القمامة من فضلك؟|Abfall, Mist
+Vermieter|A2|noun|der|die Vermieter|home|landlord|مؤجر|Ihm gehört die Wohnung, und er bekommt jeden Monat Geld.|Der [Vermieter] repariert das Dach.|The landlord is repairing the roof.|المؤجر يصلح السقف.|
+Kollege|A2|noun|der|die Kollegen (n-Deklination)|work|colleague|زميل|Er arbeitet in derselben Firma.|Mein [Kollege] hilft mir am Computer.|My colleague helps me on the computer.|زميلي يساعدني على الحاسوب.|Mitarbeiter
+Chefin|A2|noun|die|die Chefinnen|work|(female) boss|مديرة|Sie leitet eine Firma oder ein Team.|Die [Chefin] ist sehr freundlich.|The boss is very friendly.|المديرة لطيفة جدًا.|Leiterin
+Werkstatt|A2|noun|die|die Werkstätten|work|workshop, garage|ورشة|Dort repariert man Autos oder Möbel.|Das Auto steht in der [Werkstatt].|The car is at the garage.|السيارة في الورشة.|
+Lehre|A2|noun|die|die Lehren|work|apprenticeship|تدريب مهني|Eine Ausbildung in einem Betrieb und in der Berufsschule.|Er macht eine [Lehre] als Tischler.|He is doing an apprenticeship as a carpenter.|يقوم بتدريب مهني كنجار.|Ausbildung
+Zeugnis|A2|noun|das|die Zeugnisse|education|school report, certificate|شهادة|Darin stehen die Noten.|Am letzten Schultag bekommt sie ihr [Zeugnis].|On the last day of school she gets her report.|في آخر يوم دراسي تحصل على شهادتها.|
+Prüfung|A2|noun|die|die Prüfungen|education|exam|امتحان|Man zeigt dabei, was man gelernt hat.|Die [Prüfung] dauert zwei Stunden.|The exam lasts two hours.|يستمر الامتحان ساعتين.|Test
+Sprache|A2|noun|die|die Sprachen|education|language|لغة|Zum Beispiel Deutsch, Arabisch oder Türkisch.|Welche [Sprache] sprechen Sie zu Hause?|Which language do you speak at home?|أي لغة تتكلم في البيت؟|
+Aufgabe|A2|noun|die|die Aufgaben|education|task, exercise|مهمة، تمرين|Etwas, das man machen muss.|Diese [Aufgabe] ist zu schwer.|This exercise is too difficult.|هذا التمرين صعب جدًا.|Übung
+Spital|A2|noun|das|die Spitäler|health|hospital (Austrian)|مستشفى|Dort behandelt man kranke Menschen, auch in der Nacht.|Nach dem Unfall kam er ins [Spital].|After the accident he was taken to hospital.|بعد الحادث نُقل إلى المستشفى.|Krankenhaus
+Ordination|A2|noun|die|die Ordinationen|health|doctor's surgery (Austrian)|عيادة (نمساوية)|Dort arbeitet ein Arzt. In Deutschland sagt man Praxis.|Die [Ordination] ist am Mittwoch zu.|The surgery is closed on Wednesdays.|العيادة مغلقة يوم الأربعاء.|Praxis
+Schmerz|A2|noun|der|die Schmerzen|health|pain|ألم|Das fühlt man, wenn etwas wehtut.|Der [Schmerz] im Knie ist stark.|The pain in the knee is severe.|الألم في الركبة شديد.|
+Fieber|A2|noun|das|kein Plural üblich|health|fever|حمى|Der Körper ist zu heiß, zum Beispiel 39 Grad.|Das Kind hat hohes [Fieber].|The child has a high fever.|الطفل عنده حمى شديدة.|
+Medikament|A2|noun|das|die Medikamente|health|medicine|دواء|Man nimmt es, um gesund zu werden.|Dieses [Medikament] nimmt man nach dem Essen.|You take this medicine after eating.|يؤخذ هذا الدواء بعد الأكل.|Arznei
+Verspätung|A2|noun|die|die Verspätungen|travel|delay|تأخير|Der Zug kommt nicht zur richtigen Zeit.|Der Zug hat zehn Minuten [Verspätung].|The train is ten minutes late.|القطار متأخر عشر دقائق.|
+Bahnsteig|A2|noun|der|die Bahnsteige|travel|platform|رصيف القطار|Dort wartet man auf den Zug.|Der Zug fährt von [Bahnsteig] vier ab.|The train leaves from platform four.|يغادر القطار من الرصيف الرابع.|
+Gepäck|A2|noun|das|kein Plural|travel|luggage|أمتعة|Koffer und Taschen auf einer Reise.|Wo kann ich mein [Gepäck] abgeben?|Where can I drop off my luggage?|أين يمكنني تسليم أمتعتي؟|
+Reise|A2|noun|die|die Reisen|travel|journey, trip|رحلة|Man fährt an einen anderen Ort, oft im Urlaub.|Die [Reise] nach Italien war toll.|The trip to Italy was great.|كانت الرحلة إلى إيطاليا رائعة.|Fahrt
+Ausweis|A2|noun|der|die Ausweise|travel|identity card|بطاقة هوية|Darauf stehen Foto, Name und Geburtsdatum.|Bitte zeigen Sie Ihren [Ausweis].|Please show your identity card.|أظهر بطاقة هويتك من فضلك.|
+Unterkunft|A2|noun|die|die Unterkünfte|travel|accommodation|سكن، مكان إقامة|Dort schläft man auf einer Reise.|Wir suchen eine günstige [Unterkunft].|We are looking for cheap accommodation.|نبحث عن مكان إقامة رخيص.|Quartier
+See|A2|noun|der|die Seen|nature|lake|بحيرة|Viel Wasser mit Land rundherum, zum Beispiel in Kärnten.|Der [See] ist im August warm.|The lake is warm in August.|تكون البحيرة دافئة في أغسطس.|
+Wald|A2|noun|der|die Wälder|nature|forest|غابة|Dort stehen sehr viele Bäume.|Im [Wald] findet man Pilze.|You can find mushrooms in the forest.|يمكن العثور على الفطر في الغابة.|
+Kuh|A2|noun|die|die Kühe|nature|cow|بقرة|Ein großes Tier auf der Alm, das Milch gibt.|Die [Kuh] steht auf der Wiese.|The cow is standing in the meadow.|البقرة واقفة في المرج.|
+Gewitter|A2|noun|das|die Gewitter|weather|thunderstorm|عاصفة رعدية|Es blitzt und donnert.|Am Abend kommt ein [Gewitter].|A thunderstorm is coming in the evening.|ستأتي عاصفة رعدية في المساء.|
+Nebel|A2|noun|der|die Nebel|weather|fog|ضباب|Man kann fast nichts sehen, weil die Luft weiß ist.|Im November gibt es viel [Nebel].|There is a lot of fog in November.|يكثر الضباب في نوفمبر.|
+Himmel|A2|noun|der|die Himmel|weather|sky|سماء|Dort sieht man Sonne, Mond und Sterne.|Der [Himmel] ist heute ganz blau.|The sky is completely blue today.|السماء زرقاء تمامًا اليوم.|
+Sendung|A2|noun|die|die Sendungen|media|programme, broadcast; parcel|برنامج؛ طرد|Man sieht oder hört sie im Fernsehen oder Radio.|Die [Sendung] beginnt um acht.|The programme starts at eight.|يبدأ البرنامج في الثامنة.|Programm
+Bildschirm|A2|noun|der|die Bildschirme|media|screen|شاشة|Der Teil vom Computer, auf dem man etwas sieht.|Der [Bildschirm] ist zu dunkel.|The screen is too dark.|الشاشة مظلمة جدًا.|Monitor
+Mannschaft|A2|noun|die|die Mannschaften|sport|team|فريق|Elf Personen spielen zusammen Fußball.|Unsere [Mannschaft] spielt am Sonntag.|Our team is playing on Sunday.|يلعب فريقنا يوم الأحد.|Team
+Tor|A2|noun|das|die Tore|sport|goal; gate|هدف؛ بوابة|Der Ball muss hinein.|In der letzten Minute fällt das [Tor].|The goal comes in the last minute.|يأتي الهدف في الدقيقة الأخيرة.|Treffer
+Schifahren|A2|noun|das|kein Plural|sport|skiing|تزلج|Ein Wintersport auf der Piste.|In Tirol ist [Schifahren] sehr beliebt.|Skiing is very popular in Tyrol.|التزلج محبوب جدًا في تيرول.|
+Lied|A2|noun|das|die Lieder|culture|song|أغنية|Musik mit Text zum Singen.|Dieses [Lied] kennt jeder.|Everybody knows this song.|الجميع يعرف هذه الأغنية.|Song
+Fest|A2|noun|das|die Feste|culture|celebration, festival|احتفال|Viele Menschen feiern zusammen.|Das [Fest] findet im Park statt.|The celebration takes place in the park.|يقام الاحتفال في الحديقة.|Feier
+Geschenk|A2|noun|das|die Geschenke|culture|present, gift|هدية|Man bekommt es zum Geburtstag.|Das [Geschenk] ist für meine Mutter.|The present is for my mother.|الهدية لأمي.|
+Angebot|A2|noun|das|die Angebote|economy|offer|عرض|Etwas kostet im Geschäft weniger als sonst.|Das [Angebot] gilt nur diese Woche.|The offer is only valid this week.|العرض ساري هذا الأسبوع فقط.|Aktion
+Kunde|A2|noun|der|die Kunden (n-Deklination)|economy|customer|زبون|Er kauft in einem Geschäft ein.|Der [Kunde] bezahlt an der Kassa.|The customer pays at the till.|يدفع الزبون عند الصندوق.|Käufer
+Kassa|A2|noun|die|die Kassen|economy|till, checkout (Austrian)|صندوق الدفع|Dort bezahlt man im Supermarkt.|An der [Kassa] ist eine lange Schlange.|There is a long queue at the checkout.|يوجد طابور طويل عند الصندوق.|
+sparen|A2|verb||spart, sparte, hat gespart|economy|to save (money)|يوفّر|Weniger Geld ausgeben.|Wir [sparen] für ein neues Auto.|We are saving for a new car.|نوفّر لشراء سيارة جديدة.|
+reparieren|A2|verb||repariert, reparierte, hat repariert|work|to repair|يصلح|Etwas Kaputtes wieder ganz machen.|Kannst du mein Fahrrad [reparieren]?|Can you repair my bicycle?|هل يمكنك إصلاح دراجتي؟|
+kündigen|A2|verb||kündigt, kündigte, hat gekündigt|work|to give notice, to cancel|يستقيل، يلغي|Einen Vertrag oder eine Arbeit beenden.|Ich möchte meinen Vertrag [kündigen].|I would like to cancel my contract.|أريد أن ألغي عقدي.|
+einladen|A2|verb||lädt ein, lud ein, hat eingeladen|people|to invite|يدعو|Jemanden zu einem Fest oder Essen bitten.|Wir wollen alle Nachbarn [einladen].|We want to invite all the neighbours.|نريد أن ندعو كل الجيران.|
+vergessen|A2|verb||vergisst, vergaß, hat vergessen|people|to forget|ينسى|Nicht mehr an etwas denken.|Ich darf den Termin nicht [vergessen].|I must not forget the appointment.|يجب ألا أنسى الموعد.|
+anrufen|A2|verb||ruft an, rief an, hat angerufen|media|to phone, to call|يتصل هاتفيًا|Mit jemandem am Telefon sprechen.|Kann ich Sie morgen [anrufen]?|Can I call you tomorrow?|هل يمكنني الاتصال بك غدًا؟|telefonieren
+feiern|A2|verb||feiert, feierte, hat gefeiert|culture|to celebrate|يحتفل|Ein Fest machen, zum Beispiel am Geburtstag.|Heute [feiern] wir deinen Geburtstag.|Today we are celebrating your birthday.|نحتفل اليوم بعيد ميلادك.|
+günstig|A2|adj||günstiger, am günstigsten|economy|inexpensive, good value|رخيص، مناسب السعر|Es kostet nicht viel.|Im Winter sind Badehosen [günstig].|Swimming trunks are cheap in winter.|ملابس السباحة رخيصة في الشتاء.|billig, preiswert
+laut|A2|adj||lauter, am lautesten|home|loud, noisy|صاخب|Das Gegenteil von leise.|Die Musik ist zu [laut].|The music is too loud.|الموسيقى صاخبة جدًا.|
+sauber|A2|adj||sauberer, am saubersten|home|clean|نظيف|Das Gegenteil von schmutzig.|Die Küche ist wieder [sauber].|The kitchen is clean again.|المطبخ نظيف من جديد.|rein
+kaputt|A2|adj||keine Steigerung üblich|home|broken|معطل، مكسور|Es funktioniert nicht mehr.|Die Waschmaschine ist [kaputt].|The washing machine is broken.|الغسالة معطلة.|defekt
+höflich|A2|adj||höflicher, am höflichsten|people|polite|مهذب|So ist man, wenn man bitte und danke sagt.|Der junge Mann ist sehr [höflich].|The young man is very polite.|الشاب مهذب جدًا.|freundlich
+langweilig|A2|adj||langweiliger, am langweiligsten|culture|boring|ممل|Das Gegenteil von interessant.|Der Film war sehr [langweilig].|The film was very boring.|كان الفيلم مملًا جدًا.|fad
+Jänner|A2|noun|der|die Jänner|time|January (Austrian)|يناير (نمساوية)|Der erste Monat im Jahr. In Deutschland sagt man Januar.|Im [Jänner] beginnt das neue Jahr.|The new year begins in January.|تبدأ السنة الجديدة في يناير.|Januar
+Behörde|B1|noun|die|die Behörden|politics|public authority|سلطة، دائرة حكومية|Ein Amt des Staates, das zum Beispiel Anträge bearbeitet.|Die [Behörde] hat meinen Antrag genehmigt.|The authority has approved my application.|وافقت الدائرة الحكومية على طلبي.|Amt
+Antrag|B1|noun|der|die Anträge|politics|application, request|طلب|Mit diesem Formular bittet man ein Amt um etwas.|Der [Antrag] muss bis Freitag da sein.|The application must arrive by Friday.|يجب أن يصل الطلب حتى يوم الجمعة.|Ansuchen
+Parlament|B1|noun|das|die Parlamente|politics|parliament|برلمان|Dort beschließen gewählte Politiker die Gesetze.|Das [Parlament] stimmt heute ab.|Parliament is voting today.|يصوّت البرلمان اليوم.|
+Stimme|B1|noun|die|die Stimmen|politics|vote; voice|صوت|Man gibt sie bei einer Wahl ab. Man braucht sie auch zum Sprechen.|Jede [Stimme] zählt.|Every vote counts.|كل صوت مهم.|
+Verfassung|B1|noun|die|die Verfassungen|politics|constitution|دستور|Das wichtigste Gesetz eines Staates.|Die [Verfassung] schützt die Grundrechte.|The constitution protects basic rights.|يحمي الدستور الحقوق الأساسية.|
+Grenze|B1|noun|die|die Grenzen|politics|border|حدود|Dort endet ein Land und ein anderes beginnt.|An der [Grenze] gibt es Kontrollen.|There are checks at the border.|توجد عمليات تفتيش على الحدود.|
+Flüchtling|B1|noun|der|die Flüchtlinge|politics|refugee|لاجئ|Ein Mensch, der wegen Krieg oder Gefahr sein Land verlässt.|Der [Flüchtling] sucht Schutz.|The refugee is seeking protection.|يبحث اللاجئ عن حماية.|Geflüchteter
+Asyl|B1|noun|das|kein Plural üblich|politics|asylum|لجوء|Schutz, den ein Staat verfolgten Menschen gibt.|Die Familie hat [Asyl] bekommen.|The family has been granted asylum.|حصلت العائلة على اللجوء.|
+Demokratie|B1|noun|die|die Demokratien|politics|democracy|ديمقراطية|Ein System, in dem das Volk wählt und mitbestimmt.|In einer [Demokratie] ist die Presse frei.|In a democracy the press is free.|في الديمقراطية تكون الصحافة حرة.|
+Krise|B1|noun|die|die Krisen|politics|crisis|أزمة|Eine sehr schwierige Zeit.|Die Firma steckt in einer [Krise].|The company is in a crisis.|الشركة في أزمة.|
+Maßnahme|B1|noun|die|die Maßnahmen|politics|measure, action|إجراء|Etwas, das man tut, um ein Problem zu lösen.|Diese [Maßnahme] soll Energie sparen.|This measure is meant to save energy.|يهدف هذا الإجراء إلى توفير الطاقة.|Aktion
+Verdacht|B1|noun|der|die Verdachte|news|suspicion|شبهة|Man glaubt, dass jemand etwas Verbotenes getan hat.|Es gibt den [Verdacht] auf Betrug.|There is a suspicion of fraud.|هناك شبهة احتيال.|
+Dieb|B1|noun|der|die Diebe|news|thief|لص|Er stiehlt fremde Sachen.|Der [Dieb] hat eine Tasche gestohlen.|The thief stole a bag.|سرق اللص حقيبة.|
+Opfer|B1|noun|das|die Opfer|news|victim|ضحية|Eine Person, der etwas Schlimmes passiert ist.|Das [Opfer] bekommt Hilfe.|The victim is receiving help.|تحصل الضحية على المساعدة.|
+Strafe|B1|noun|die|die Strafen|news|punishment, fine|عقوبة، غرامة|Man bekommt sie, wenn man gegen eine Regel verstößt.|Falschparken kostet eine [Strafe].|Illegal parking costs you a fine.|الوقوف الخاطئ يكلف غرامة.|Buße
+Rettung|B1|noun|die|die Rettungen|news|ambulance (Austrian); rescue|إسعاف؛ إنقاذ|Man ruft sie in Österreich unter der Nummer 144.|Die [Rettung] war schnell da.|The ambulance was there quickly.|وصل الإسعاف بسرعة.|
+Ursache|B1|noun|die|die Ursachen|news|cause|سبب|Der Grund, warum etwas passiert.|Die [Ursache] des Feuers ist unklar.|The cause of the fire is unclear.|سبب الحريق غير واضح.|Grund
+Schaden|B1|noun|der|die Schäden|news|damage|ضرر|Etwas ist nach einem Unfall kaputt.|Der [Schaden] am Auto ist gering.|The damage to the car is minor.|الضرر في السيارة بسيط.|
+Umfrage|B1|noun|die|die Umfragen|media|survey, poll|استطلاع|Viele Menschen beantworten dieselben Fragen.|Laut [Umfrage] sind viele zufrieden.|According to the survey, many are satisfied.|بحسب الاستطلاع، كثيرون راضون.|
+Presse|B1|noun|die|kein Plural üblich|media|press|صحافة|Alle Zeitungen und Journalisten.|Die [Presse] stellt viele Fragen.|The press is asking many questions.|تطرح الصحافة أسئلة كثيرة.|
+Werbung|B1|noun|die|die Werbungen|media|advertising|إعلان|Sie soll Menschen zum Kaufen bringen.|Im Fernsehen kommt zu viel [Werbung].|There is too much advertising on television.|توجد إعلانات كثيرة جدًا في التلفاز.|Reklame
+Inhalt|B1|noun|der|die Inhalte|media|content|محتوى|Das, was in einem Text oder in einer Flasche ist.|Der [Inhalt] des Briefes ist geheim.|The content of the letter is secret.|محتوى الرسالة سري.|
+Quelle|B1|noun|die|die Quellen|media|source; spring|مصدر؛ نبع|Der Ort, von dem eine Information oder Wasser kommt.|Prüfen Sie immer die [Quelle] einer Nachricht.|Always check the source of a news item.|تحقق دائمًا من مصدر الخبر.|
+Haushalt|B1|noun|der|die Haushalte|economy|household; budget|أسرة؛ ميزانية|Alle Personen, die zusammen wohnen. Auch: das Budget des Staates.|In unserem [Haushalt] leben vier Personen.|Four people live in our household.|يعيش أربعة أشخاص في أسرتنا.|
+Schulden|B1|noun|die|nur Plural|economy|debts|ديون|Geld, das man zurückzahlen muss.|Er hat endlich keine [Schulden] mehr.|He finally has no more debts.|لم تعد عليه ديون أخيرًا.|
+Kredit|B1|noun|der|die Kredite|economy|loan|قرض|Geld, das man sich von der Bank leiht.|Für das Haus brauchen sie einen [Kredit].|They need a loan for the house.|يحتاجون إلى قرض من أجل البيت.|Darlehen
+Zinsen|B1|noun|die|meist Plural|economy|interest|فوائد|Man zahlt sie der Bank für geliehenes Geld.|Die [Zinsen] sind wieder gestiegen.|Interest rates have risen again.|ارتفعت الفوائد من جديد.|
+Handel|B1|noun|der|kein Plural üblich|economy|trade, retail|تجارة|Das Kaufen und Verkaufen von Waren.|Der [Handel] hofft auf gute Geschäfte.|Retailers are hoping for good business.|تأمل التجارة في مبيعات جيدة.|
+Industrie|B1|noun|die|die Industrien|economy|industry|صناعة|Fabriken, die viele Produkte herstellen.|Die [Industrie] braucht viel Energie.|Industry needs a lot of energy.|تحتاج الصناعة إلى طاقة كثيرة.|
+Verbrauch|B1|noun|der|die Verbräuche|economy|consumption|استهلاك|Die Menge, die man von etwas benutzt.|Der [Verbrauch] von Gas ist gesunken.|Gas consumption has fallen.|انخفض استهلاك الغاز.|Konsum
+Fachkraft|B1|noun|die|die Fachkräfte|work|skilled worker|عامل ماهر|Eine Person mit guter Ausbildung in ihrem Beruf.|Jede [Fachkraft] wird gebraucht.|Every skilled worker is needed.|كل عامل ماهر مطلوب.|
+Teilzeit|B1|noun|die|kein Plural|work|part-time|دوام جزئي|Man arbeitet zum Beispiel nur 20 Stunden pro Woche.|Nach der Karenz arbeitet sie in [Teilzeit].|After parental leave she works part-time.|تعمل بدوام جزئي بعد إجازة الأمومة.|
+Pension|B1|noun|die|die Pensionen|work|retirement, pension (Austrian)|تقاعد|Die Zeit nach dem Arbeitsleben. In Deutschland sagt man Rente.|Mein Vater geht nächstes Jahr in [Pension].|My father is retiring next year.|سيتقاعد أبي العام القادم.|Rente
+Karenz|B1|noun|die|die Karenzen|work|parental leave (Austrian)|إجازة والدية (نمساوية)|Man bleibt nach der Geburt eines Kindes zu Hause.|Er ist seit März in [Karenz].|He has been on parental leave since March.|هو في إجازة والدية منذ مارس.|Elternzeit
+Klima|B1|noun|das|die Klimata|nature|climate|مناخ|Das typische Wetter einer Region über viele Jahre.|Das [Klima] verändert sich.|The climate is changing.|المناخ يتغير.|
+Energie|B1|noun|die|die Energien|nature|energy|طاقة|Man braucht sie für Licht, Wärme und Maschinen.|Die Sonne liefert viel [Energie].|The sun supplies a lot of energy.|توفر الشمس طاقة كثيرة.|Kraft
+Dürre|B1|noun|die|die Dürren|weather|drought|جفاف|Es regnet sehr lange nicht.|Die [Dürre] schadet den Bauern.|The drought is harming the farmers.|يضر الجفاف بالمزارعين.|Trockenheit
+Hitze|B1|noun|die|kein Plural üblich|weather|heat|حر شديد|Es hat mehr als 30 Grad.|Bei großer [Hitze] soll man viel trinken.|In great heat you should drink a lot.|في الحر الشديد يجب شرب الكثير.|
+Ernte|B1|noun|die|die Ernten|nature|harvest|حصاد|Die Bauern holen Obst, Gemüse oder Getreide vom Feld.|Die [Ernte] war heuer sehr gut.|The harvest was very good this year.|كان الحصاد جيدًا جدًا هذا العام.|
+Ergebnis|B1|noun|das|die Ergebnisse|science|result|نتيجة|Das, was am Ende herauskommt.|Das [Ergebnis] überrascht die Forscher.|The result surprises the researchers.|تفاجئ النتيجة الباحثين.|Resultat
+Behandlung|B1|noun|die|die Behandlungen|health|treatment|علاج|Der Arzt tut etwas, damit man gesund wird.|Die [Behandlung] dauert drei Wochen.|The treatment lasts three weeks.|يستمر العلاج ثلاثة أسابيع.|Therapie
+Krankheit|B1|noun|die|die Krankheiten|health|illness, disease|مرض|Zum Beispiel Grippe oder Diabetes.|Diese [Krankheit] ist ansteckend.|This disease is contagious.|هذا المرض معدٍ.|
+Ernährung|B1|noun|die|kein Plural üblich|health|diet, nutrition|تغذية|Alles, was man isst und trinkt.|Gesunde [Ernährung] ist nicht schwer.|A healthy diet is not difficult.|التغذية الصحية ليست صعبة.|
+Künstlerin|B1|noun|die|die Künstlerinnen|culture|(female) artist|فنانة|Sie malt, singt oder macht Skulpturen.|Die [Künstlerin] zeigt neue Bilder.|The artist is showing new pictures.|تعرض الفنانة لوحات جديدة.|
+Tradition|B1|noun|die|die Traditionen|culture|tradition|تقليد|Etwas, das Familien oder Länder seit langer Zeit machen.|Der Perchtenlauf ist eine alte [Tradition].|The Perchten run is an old tradition.|مسيرة البيرشتن تقليد قديم.|Brauch
+Publikum|B1|noun|das|kein Plural üblich|culture|audience|جمهور|Die Menschen, die im Theater zuschauen.|Das [Publikum] klatscht lange.|The audience applauds for a long time.|يصفق الجمهور طويلًا.|Zuschauer
+Verletzung|B1|noun|die|die Verletzungen|sport|injury|إصابة|Zum Beispiel ein gebrochenes Bein.|Wegen einer [Verletzung] spielt er nicht.|He is not playing because of an injury.|لا يلعب بسبب إصابة.|
+Beziehung|B1|noun|die|die Beziehungen|people|relationship|علاقة|Die Verbindung zwischen zwei Menschen.|Sie führen eine glückliche [Beziehung].|They have a happy relationship.|علاقتهما سعيدة.|Partnerschaft
+Verhalten|B1|noun|das|kein Plural üblich|people|behaviour|سلوك|Die Art, wie jemand handelt.|Sein [Verhalten] war sehr nett.|His behaviour was very kind.|كان سلوكه لطيفًا جدًا.|Benehmen
+erreichen|B1|verb||erreicht, erreichte, hat erreicht|work|to achieve, to reach|يحقق، يصل إلى|An ein Ziel kommen.|Gemeinsam können wir viel [erreichen].|Together we can achieve a lot.|معًا يمكننا أن نحقق الكثير.|schaffen
+verbieten|B1|verb||verbietet, verbot, hat verboten|politics|to forbid, to ban|يمنع|Sagen, dass man etwas nicht machen darf.|Die Stadt will Autos im Zentrum [verbieten].|The city wants to ban cars in the centre.|تريد المدينة منع السيارات في المركز.|untersagen
+erlauben|B1|verb||erlaubt, erlaubte, hat erlaubt|politics|to allow|يسمح|Sagen, dass man etwas machen darf.|Viele Lokale [erlauben] Hunde.|Many restaurants allow dogs.|تسمح مطاعم كثيرة بدخول الكلاب.|gestatten
+verändern|B1|verb||verändert, veränderte, hat verändert|science|to change|يغيّر|Etwas anders machen als vorher.|Computer [verändern] unsere Arbeit.|Computers are changing our work.|تغيّر الحواسيب عملنا.|
+streiten|B1|verb||streitet, stritt, hat gestritten|people|to argue|يتشاجر|Laut verschiedener Meinung sein.|Die Geschwister [streiten] oft.|The siblings often argue.|يتشاجر الإخوة كثيرًا.|zanken
+gerecht|B1|adj||gerechter, am gerechtesten|politics|fair, just|عادل|Alle bekommen, was ihnen zusteht.|Die Lehrerin ist streng, aber [gerecht].|The teacher is strict but fair.|المعلمة صارمة لكنها عادلة.|fair
+schwierig|B1|adj||schwieriger, am schwierigsten|education|difficult|صعب|Das Gegenteil von einfach.|Die Lage ist sehr [schwierig].|The situation is very difficult.|الوضع صعب جدًا.|schwer
+Museum|A2|noun|das|die Museen|culture|museum|متحف|Dort sieht man Kunst oder alte Dinge.|Das [Museum] ist am Montag geschlossen.|The museum is closed on Mondays.|المتحف مغلق يوم الاثنين.|
+Computer|A2|noun|der|die Computer|science|computer|حاسوب|Ein Gerät zum Schreiben, Rechnen und Surfen.|Mein [Computer] ist sehr langsam.|My computer is very slow.|حاسوبي بطيء جدًا.|Rechner
+Verein|A2|noun|der|die Vereine|sport|club, association|نادٍ، جمعية|Menschen mit demselben Hobby treffen sich dort.|Er spielt in einem [Verein] Fußball.|He plays football in a club.|يلعب كرة القدم في نادٍ.|Klub
+Rätsel|A2|noun|das|die Rätsel|culture|puzzle, riddle|لغز|Eine Frage, bei der man die Lösung finden muss.|Dieses [Rätsel] ist nicht leicht.|This puzzle is not easy.|هذا اللغز ليس سهلًا.|
+Erfolg|B1|noun|der|die Erfolge|work|success|نجاح|Man hat sein Ziel erreicht.|Das neue Geschäft ist ein großer [Erfolg].|The new shop is a great success.|المتجر الجديد نجاح كبير.|
+Trainer|B1|noun|der|die Trainer|sport|coach|مدرب|Er bereitet ein Team auf Spiele vor.|Der [Trainer] ist mit dem Spiel zufrieden.|The coach is happy with the match.|المدرب راضٍ عن المباراة.|Coach
+Versuch|B1|noun|der|die Versuche|science|attempt; experiment|محاولة؛ تجربة|Man probiert etwas aus.|Der erste [Versuch] hat nicht geklappt.|The first attempt did not work.|لم تنجح المحاولة الأولى.|Experiment
+Wissen|B1|noun|das|kein Plural|science|knowledge|معرفة|Alles, was man gelernt hat.|Sie teilt ihr [Wissen] gern mit anderen.|She likes to share her knowledge with others.|تحب أن تشارك معرفتها مع الآخرين.|Kenntnisse
+Gerät|B1|noun|das|die Geräte|science|device, appliance|جهاز|Zum Beispiel ein Handy, ein Mixer oder ein Drucker.|Das [Gerät] braucht wenig Strom.|The device uses little electricity.|يستهلك الجهاز كهرباء قليلة.|Apparat

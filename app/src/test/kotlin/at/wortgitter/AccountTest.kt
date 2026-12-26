@@ -1,0 +1,103 @@
+package at.wortgitter
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.core.app.ApplicationProvider
+import at.wortgitter.core.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
+class AccountTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    private val s = English
+    private val cloud = FakeBackend()
+    private fun idle() = rule.waitForIdle()
+    private fun played(level: Level = Level.A1) = newModel(cloud).apply { configure(ClueLanguage.EN, level); newGame(Topic.MIXED); solveAll(); closeGame() }
+
+    @Test fun signUpAndRankingOnScreen() {
+        cloud.signUp("b@example.com", "geheim123").let { cloud.sync(it, Profile(nickname = "Jörg"), emptyMap(), emptySet(), "", 0) }
+        val vm = played()
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNode(hasText(s.profile) and isSelectable()).performClick()
+        idle(); screenshot("account-1-form")
+        rule.onNodeWithText(s.email).performTextInput("b@example.com")
+        rule.onNodeWithText(s.password).performTextInput("geheim123")
+        rule.onNode(hasText(s.signUp) and hasClickAction()).performScrollTo().performClick()
+        rule.onNodeWithText(s.errors.getValue(CloudError.EMAIL_TAKEN)).assertExists()
+        rule.onNodeWithText(s.email).performTextReplacement("a@example.com")
+        rule.onNode(hasText(s.signUp) and hasClickAction()).performScrollTo().performClick()
+        rule.onNodeWithText("a@example.com").assertExists()
+        rule.onNodeWithText(s.nickname).performScrollTo().performTextInput("Lena")
+        rule.onNodeWithText(s.join).performScrollTo().performClick()
+        idle(); assertEquals(listOf("Lena", "Jörg"), vm.ranking!!.map { it.name })
+        rule.onNodeWithText(s.leave).performScrollTo()
+        screenshot("account-2-ranking")
+        assertEquals(1, cloud.games("a@example.com").size)
+    }
+
+    @Test fun secondDeviceGetsEverything() {
+        val one = played(Level.B1); one.signUp("a@example.com", "geheim123"); idle()
+        wipeDevice()
+        val two = newModel(cloud); assertFalse(two.ready)
+        two.signIn("a@example.com", "falsch"); idle(); assertEquals(CloudError.WRONG_LOGIN, two.cloudError); assertNull(two.account)
+        two.signIn("a@example.com", "geheim123"); idle()
+        assertTrue(two.ready); assertEquals(Level.B1, two.profile.level)
+        assertEquals(one.games, two.games); assertEquals(one.profile.progress, two.profile.progress)
+        two.open(two.history.first()); assertTrue(two.finished)  // news words of that grid came along
+        assertNotNull(newModel(cloud).account)  // still signed in after a restart
+    }
+
+    @Test fun twoPeopleOnOnePhoneStaySeparate() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle()
+        val first = vm.games
+        vm.signOut(); idle()
+        assertNull(vm.account); assertTrue(vm.games.isEmpty()); assertTrue(vm.profile.progress.isEmpty())
+        vm.signUp("b@example.com", "geheim123"); idle()
+        assertTrue(vm.games.isEmpty()); assertTrue(cloud.games("b@example.com").isEmpty())
+        vm.signOut(); idle(); vm.signIn("a@example.com", "geheim123"); idle()
+        assertEquals(first, vm.games)
+    }
+
+    @Test fun offlineSignOutLosesNothing() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle()
+        cloud.error = CloudError.OFFLINE
+        vm.newGame(Topic.MIXED); vm.solveAll(); vm.closeGame(); idle()
+        vm.signOut(); idle()
+        assertNotNull(vm.account); assertEquals(2, vm.games.size); assertEquals(CloudError.OFFLINE, vm.cloudError)
+        cloud.error = null
+        vm.sync(); idle(); assertEquals(2, cloud.games("a@example.com").size)
+    }
+
+    @Test fun expiredLoginKeepsDataAndNeverLeaksIt() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle()
+        cloud.error = CloudError.SIGNED_OUT; vm.sync(); idle(); cloud.error = null
+        assertNull(vm.account); assertEquals(1, vm.games.size)
+        vm.signUp("b@example.com", "geheim123"); idle()  // someone else signs in instead
+        assertTrue(vm.games.isEmpty()); assertTrue(cloud.games("b@example.com").isEmpty()); assertEquals(1, cloud.games("a@example.com").size)
+    }
+
+    @Test fun deleteAccount() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle()
+        vm.deleteAccount("falsch"); idle(); assertNotNull(vm.account); assertEquals(1, vm.games.size)
+        vm.deleteAccount("geheim123"); idle()
+        assertNull(vm.account); assertTrue(vm.games.isEmpty()); assertTrue(cloud.emails.isEmpty())
+    }
+
+    @Test fun progressOfVersion01IsKept() {
+        ApplicationProvider.getApplicationContext<Application>().getSharedPreferences("wortgitter", 0).edit()
+            .putString("language", "AR").putString("level", "A2").putString("progress", "Brot|2|20000|3").commit()
+        val vm = newModel()
+        assertTrue(vm.ready); assertEquals(ClueLanguage.AR, vm.language); assertEquals(Level.A2, vm.profile.level)
+        assertEquals(mapOf("Brot" to Progress(2, 20000, 3)), vm.profile.progress); assertEquals(1, vm.dueCount)
+    }
+}

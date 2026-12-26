@@ -1,0 +1,270 @@
+package at.wortgitter
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import at.wortgitter.core.*
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle as DayStyle
+
+@Composable
+fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
+    val s = strings(vm.language)
+    CompositionLocalProvider(LocalLayoutDirection provides if (vm.language == ClueLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when {
+                !vm.ready -> Welcome(vm)
+                vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
+                else -> Tabs(vm, s)
+            }
+        }
+        vm.card?.let { WordSheet(vm, it, s, speak) }
+    }
+}
+
+@Composable
+private fun Tabs(vm: GameViewModel, s: Strings) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(tab != 0) { tab = 0 }
+    Scaffold(
+        containerColor = Color.Transparent,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                listOf(s.home to Icons.Filled.Home, s.history to Icons.Filled.DateRange, s.words to Icons.AutoMirrored.Filled.List, s.profile to Icons.Filled.Person)
+                    .forEachIndexed { i, (label, icon) -> NavigationBarItem(tab == i, { tab = i }, { Icon(icon, null) }, label = { Text(label) }) }
+            }
+        },
+    ) { pad ->
+        Box(Modifier.padding(pad)) {
+            when (tab) {
+                0 -> HomeScreen(vm, s)
+                1 -> HistoryScreen(vm, s)
+                2 -> WordsScreen(vm, s)
+                else -> ProfileScreen(vm, s)
+            }
+        }
+    }
+}
+
+@Composable
+fun Full(t: String, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = Color.Unspecified) =
+    Text(t, Modifier.fillMaxWidth(), color, style = style)
+
+/** A single German word or list in a row: placed at the start of the row, which is the right side in Arabic. */
+@Composable
+fun atStart() = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
+
+@Composable
+fun Heading(t: String) = Text(t, Modifier.fillMaxWidth().padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+
+@Composable
+fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).padding(16.dp), Arrangement.spacedBy(10.dp), content = content)
+
+/** The shape of a grid, with solved cells filled. */
+@Composable
+fun MiniGrid(g: Game, entries: List<Entry>, size: Dp) {
+    val open = entries.filter { !it.slot.solved }.flatMap { it.cells }.toSet()
+    val solved = entries.filter { it.slot.solved }.flatMap { it.cells }.toSet()
+    val rows = (open + solved).maxOf { it.first } + 1; val cols = (open + solved).maxOf { it.second } + 1
+    Canvas(Modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp)).padding(6.dp)) {
+        val u = minOf(this.size.width / cols, this.size.height / rows)
+        val left = (this.size.width - u * cols) / 2; val top = (this.size.height - u * rows) / 2
+        (open + solved).forEach { c ->
+            drawRoundRect(if (c in solved) (if (g.finishedAt != null) Color.White else SignalYellow) else Color.White.copy(alpha = .45f),
+                Offset(left + u * c.second, top + u * c.first), Size(u * .86f, u * .86f), CornerRadius(u * .15f))
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(vm: GameViewModel, s: Strings) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(14.dp)) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Sign(colors.primaryContainer) { Text("Wortgitter ${vm.profile.level}", style = MaterialTheme.typography.headlineMedium) }
+        }
+        WeekStrip(vm, s)
+        vm.history.firstOrNull { it.finishedAt == null && it.slots.all { x -> vm.word(x.word) != null } }?.let { g ->
+            Panel(Modifier.clip(RoundedCornerShape(12.dp)).clickable { vm.open(g) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MiniGrid(g, g.slots.map(vm::entry), 72.dp)
+                    Column(Modifier.weight(1f)) {
+                        Full(s.resume, MaterialTheme.typography.titleMedium)
+                        Full("${s.topics.getValue(g.topic)} · ${s.solved(g.solvedCount, g.slots.size)}", MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SignalYellow).clickable { vm.newGame(Topic.MIXED) }.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Full(s.newGrid, MaterialTheme.typography.headlineSmall, Ink)
+            Full(if (vm.dueCount > 0) s.due(vm.dueCount) else s.newGridText, MaterialTheme.typography.bodyMedium, Ink)
+        }
+        Heading(s.chooseTopic)
+        Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                pair.forEach { t ->
+                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.newGame(t) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {
+                        Full(s.topics.getValue(t), MaterialTheme.typography.titleSmall)
+                        val n = vm.newWords(t)
+                        Full(s.fresh(n), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        vm.feedDate?.let { Full(s.feed(it), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant) }
+    }
+}
+
+
+@Composable
+private fun WeekStrip(vm: GameViewModel, s: Strings) {
+    val colors = MaterialTheme.colorScheme
+    val today = LocalDate.now(); val active = vm.activeDays
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+        (6L downTo 0L).map(today::minusDays).forEach { d ->
+            val done = d in active
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(d.dayOfWeek.getDisplayName(DayStyle.SHORT, s.locale), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Box(Modifier.size(34.dp).clip(CircleShape).background(if (done) colors.primaryContainer else colors.surfaceContainer)
+                    .then(if (d == today) Modifier.border(2.dp, SignalYellow, CircleShape) else Modifier), Alignment.Center) {
+                    Text("${d.dayOfMonth}", style = MaterialTheme.typography.labelMedium, color = if (done) Color.White else colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    val streak = Stats.streak(active, today)
+    if (streak > 0) Full(s.streak(streak), MaterialTheme.typography.titleSmall)
+}
+
+@Composable
+private fun HistoryScreen(vm: GameViewModel, s: Strings) {
+    val colors = MaterialTheme.colorScheme
+    val zone = ZoneId.systemDefault()
+    val days = vm.history.filter { g -> g.slots.all { vm.word(it.word) != null } }.groupBy { Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate() }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Heading(s.history) }
+        if (days.isEmpty()) item { Full(s.noHistory, color = colors.onSurfaceVariant) }
+        days.forEach { (day, games) ->
+            item(key = day.toString()) {
+                Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(s.locale).format(day), Modifier.fillMaxWidth().padding(top = 8.dp),
+                    style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
+            }
+            items(games, key = { it.id }) { g ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.open(g) }.padding(12.dp),
+                    Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                    MiniGrid(g, g.slots.map(vm::entry), 60.dp)
+                    Column(Modifier.weight(1f)) {
+                        Full("${s.topics.getValue(g.topic)} · ${g.level}", MaterialTheme.typography.titleSmall)
+                        val time = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(g.startedAt).atZone(zone))
+                        Full(if (g.finishedAt != null) "$time · ${s.points(g.points)}" else "$time · ${s.openGrid} · ${s.solved(g.solvedCount, g.slots.size)}", MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                        Text(g.slots.filter { it.solved }.joinToString(", ") { it.word }, Modifier.fillMaxWidth(), textAlign = atStart(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordsScreen(vm: GameViewModel, s: Strings) {
+    val colors = MaterialTheme.colorScheme
+    var filter by rememberSaveable { mutableIntStateOf(0) }
+    val progress = vm.profile.progress
+    val met = vm.metWords.sortedWith(compareBy({ progress.getValue(it.text).dueDay }, { it.text }))
+    fun mastered(w: Word) = progress.getValue(w.text).box >= Scheduler.MASTERED_BOX
+    val shown = when (filter) { 1 -> met.filter { progress.getValue(it.text).dueDay <= vm.today }; 2 -> met.filter(::mastered); else -> met }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Heading(s.words)
+            Full(if (met.isEmpty()) s.noWords else s.mastered(met.count(::mastered), met.size), color = colors.onSurfaceVariant)
+            Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
+                listOf(s.all, s.dueFilter, s.masteredFilter).forEachIndexed { i, t -> FilterChip(filter == i, { filter = i }, { Text(t) }) }
+            }
+        }
+        items(shown, key = { it.answer }) { w ->
+            val p = progress.getValue(w.text)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.openCard(w) }.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(8.dp).fillMaxHeight().background(signColor(w.article)))
+                Column(Modifier.weight(1f).padding(12.dp)) {
+                    Text(listOfNotNull(w.article, w.text).joinToString(" "), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
+                    Full(w.translation(vm.language), MaterialTheme.typography.bodyMedium)
+                    Full(s.nextReview(p.dueDay - vm.today), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                }
+                Row(Modifier.padding(end = 14.dp), Arrangement.spacedBy(3.dp)) {
+                    repeat(Scheduler.MASTERED_BOX) { i ->
+                        Box(Modifier.size(9.dp).background(if (i < p.box) SignalYellow else colors.surfaceContainerHighest, RoundedCornerShape(2.dp)))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Welcome(vm: GameViewModel) {
+    var lang by remember { mutableStateOf(vm.language) }
+    var level by remember { mutableStateOf(vm.profile.level) }
+    var login by rememberSaveable { mutableStateOf(false) }
+    val s = strings(lang)
+    CompositionLocalProvider(LocalLayoutDirection provides if (lang == ClueLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(16.dp)) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Sign(MaterialTheme.colorScheme.primaryContainer, Modifier.padding(top = 24.dp, bottom = 8.dp)) { Text("Wortgitter $level", style = MaterialTheme.typography.headlineMedium) }
+            }
+            if (login) {
+                BackHandler { login = false }
+                AccountForm(vm, s, startWithSignIn = true)
+                TextButton({ login = false }) { Text(s.back) }
+                return@Column
+            }
+            Full(s.welcome, MaterialTheme.typography.headlineSmall)
+            Full(s.intro)
+            LanguageAndLevel(s, lang, level, { lang = it }, { level = it })
+            Button({ vm.configure(lang, level) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.start) }
+            if (vm.accountsAvailable) TextButton({ login = true }, Modifier.fillMaxWidth()) { Text(s.haveAccount) }
+        }
+    }
+}
+
+@Composable
+fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (ClueLanguage) -> Unit, onLevel: (Level) -> Unit) {
+    Full(s.clueLanguage, MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(lang == ClueLanguage.EN, { onLang(ClueLanguage.EN) }, { Text("English") })
+        FilterChip(lang == ClueLanguage.AR, { onLang(ClueLanguage.AR) }, { Text("العربية") })
+    }
+    Full(s.level, MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Level.entries.forEach { l -> FilterChip(level == l, { onLevel(l) }, { Text(l.name) }) } }
+}

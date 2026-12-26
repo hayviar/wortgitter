@@ -1,8 +1,10 @@
 package at.wortgitter.core
 
+import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 /** Spaced-repetition state. Days are counted since 1970-01-01. */
+@Serializable
 data class Progress(val box: Int, val dueDay: Long, val seen: Int)
 
 object Scheduler {
@@ -11,6 +13,8 @@ object Scheduler {
     const val MASTERED_BOX = 5
 
     fun review(old: Progress?, hintsUsed: Int, revealed: Boolean, today: Long): Progress {
+        // Extra practice before the due day must not push a word further away; only a failure counts.
+        if (old != null && today < old.dueDay && !revealed && hintsUsed <= 1) return old.copy(seen = old.seen + 1)
         val box = old?.box ?: 0
         val next = when {
             revealed -> 0
@@ -21,9 +25,7 @@ object Scheduler {
         return Progress(next, today + INTERVALS[next], (old?.seen ?: 0) + 1)
     }
 
-    fun encode(p: Map<String, Progress>): String =
-        p.entries.joinToString("\n") { (w, v) -> "$w|${v.box}|${v.dueDay}|${v.seen}" }
-
+    /** Reads the format of app version 0.1. */
     fun decode(s: String): Map<String, Progress> = s.lineSequence().mapNotNull { line ->
         val c = line.split("|")
         if (c.size != 4) null
@@ -32,29 +34,54 @@ object Scheduler {
     }.toMap()
 }
 
-object DailyPlanner {
+/** What a grid is about. A topic is a preference: missing words are filled up from the others. */
+enum class Topic(val themes: Set<String>) {
+    MIXED(emptySet()),
+    NEWS(setOf("news", "politics", "media")),
+    EVERYDAY(setOf("food", "home", "people", "time")),
+    WORK(setOf("work", "economy", "education")),
+    TRAVEL(setOf("travel")),
+    HEALTH(setOf("health")),
+    NATURE(setOf("nature", "weather", "science")),
+    CULTURE(setOf("culture", "sport"));
+
+    fun fits(w: Word) = this == MIXED || w.theme in themes || (this == NEWS && w.trendTopic != null)
+}
+
+object Planner {
     /**
-     * Words for one day: about 70 % due reviews (most overdue first) and 30 % new ones.
-     * Up to [maxTrending] new words come from the news feed. Gaps on either side are filled from the other.
+     * Words for one grid: about 70 % due reviews (most overdue first) and 30 % new ones, gaps filled from either side.
+     * When neither is left, already known words are practised again. [round] varies the choice between grids of one day;
+     * [avoid] holds the words of the previous grid.
      */
     fun pick(
-        lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>,
-        level: Level, today: Long, count: Int = 9, maxTrending: Int = 3,
+        lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long,
+        round: Int = 0, topic: Topic = Topic.MIXED, avoid: Set<String> = emptySet(), count: Int = 9,
     ): List<Word> {
-        val rnd = Random(today * 31 + level.ordinal)
-        val trendTexts = trending.map { it.text }.toSet()
-        val all = trending + lexicon.filter { it.text !in trendTexts }
+        val themed = choose(lexicon.filter(topic::fits), trending.filter(topic::fits), progress, level, today, round, avoid, count,
+            if (topic == Topic.NEWS) count else 3)
+        if (themed.size == count || topic == Topic.MIXED) return themed
+        val used = themed.map { it.answer }.toSet()
+        return themed + choose(lexicon.filter { it.answer !in used }, emptyList(), progress, level, today, round, avoid, count - themed.size, 0)
+    }
+
+    private fun choose(
+        lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long,
+        round: Int, avoid: Set<String>, count: Int, maxTrending: Int,
+    ): List<Word> {
+        val rnd = Random((today * 31 + round) * 31 + level.ordinal)
+        val trendTexts = trending.map { it.answer }.toSet()
+        val all = (trending + lexicon.filter { it.answer !in trendTexts }).distinctBy { it.answer }
+        // A trend word one level above the learner's is still fine; more than that is not.
+        fun allowed(w: Word) = w.level.ordinal <= level.ordinal + (if (w.trendTopic != null) 1 else 0)
         val due = all.filter { w -> progress[w.text]?.let { it.dueDay <= today } == true }
             .sortedBy { progress.getValue(it.text).dueDay }
-        // A trend word one level above the learner's is still fine; more than that is not.
-        val newTrend = trending.filter { it.text !in progress && it.level.ordinal <= level.ordinal + 1 }.take(maxTrending)
-        val newBase = lexicon.filter { it.text !in progress && it.text !in trendTexts && it.level <= level }
-            .shuffled(rnd).sortedByDescending { it.level }
-        val fresh = newTrend + newBase
+        val (newTrend, newBase) = all.filter { it.text !in progress && allowed(it) }.partition { it.answer in trendTexts }
+        val fresh = newTrend.take(maxTrending) + newBase.shuffled(rnd).sortedByDescending { it.level }
         val dueShare = minOf(due.size, maxOf(count * 7 / 10, count - fresh.size))
         val chosen = due.take(dueShare) + fresh.take(count - dueShare)
-        val early = all.filter { it.text in progress && it !in chosen }.sortedBy { progress.getValue(it.text).dueDay }
-        return (chosen + early.take(count - chosen.size)).distinctBy { it.answer }
+        val again = all.filter { it.text in progress && it !in chosen }.shuffled(rnd).sortedBy { it.text in avoid }
+        return chosen + again.take(count - chosen.size)
     }
 }
 

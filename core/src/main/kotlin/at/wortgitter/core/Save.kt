@@ -1,0 +1,87 @@
+package at.wortgitter.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.IsoFields
+
+val SaveJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+@Serializable
+data class GameSlot(
+    val word: String, val row: Int, val col: Int, val across: Boolean, val number: Int,
+    val stage: ClueStage, val hints: Int = 0, val revealed: Boolean = false, val solved: Boolean = false,
+)
+
+/** One grid, open or finished. It stores the layout, so later versions of the generator cannot change it. */
+@Serializable
+data class Game(
+    val id: String, val startedAt: Long, val updatedAt: Long, val level: Level, val topic: Topic, val slots: List<GameSlot>,
+    val finishedAt: Long? = null,
+    /** Typed letters of an open grid as "row,col,letter" joined by ";". */
+    val letters: String = "",
+    /** Full rows of the news words in this grid, because tomorrow's feed no longer has them. */
+    val newsWords: List<String> = emptyList(),
+) {
+    val solvedCount: Int get() = slots.count { it.solved }
+    /** 10 per word, 2 less per hint, nothing for a revealed word. */
+    val points: Int get() = slots.sumOf { if (!it.solved || it.revealed) 0 else (10 - 2 * it.hints).coerceAtLeast(2) }
+
+    companion object {
+        /** The better copy of the same grid. The result does not depend on the order of the arguments. */
+        fun merge(a: Game, b: Game): Game = maxOf(a, b, compareBy({ it.finishedAt != null }, { it.updatedAt }, { it.toString() }))
+    }
+}
+
+/** Everything about a learner except the grids. */
+@Serializable
+data class Profile(
+    val language: ClueLanguage = ClueLanguage.EN, val level: Level = Level.A1,
+    /** Name in the weekly ranking; empty = not taking part. */
+    val nickname: String = "",
+    val settingsAt: Long = 0,
+    val progress: Map<String, Progress> = emptyMap(),
+) {
+    companion object {
+        fun merge(a: Profile, b: Profile): Profile {
+            val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.language}${it.level}${it.nickname}" }))
+            val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box })
+            val words = (a.progress.keys + b.progress.keys).sorted().associateWith { w ->
+                listOfNotNull(a.progress[w], b.progress[w]).maxWith(best)
+            }
+            return settings.copy(progress = words)
+        }
+    }
+}
+
+object Stats {
+    private fun day(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+
+    fun activeDays(games: Collection<Game>, zone: ZoneId): Set<LocalDate> =
+        games.mapNotNull { g -> g.finishedAt?.let { day(it, zone) } }.toSet()
+
+    /** Days with a finished grid in a row. Missing a single day does not break the streak. */
+    fun streak(days: Set<LocalDate>, today: LocalDate): Int {
+        var n = 0
+        var last = today
+        for (d in days.filter { it <= today }.sortedDescending()) {
+            if (d < last.minusDays(2)) break
+            n++; last = d
+        }
+        return n
+    }
+
+    fun week(ms: Long): String = Instant.ofEpochMilli(ms).atZone(ZoneId.of("UTC")).let {
+        "%d-W%02d".format(java.util.Locale.ROOT, it.get(IsoFields.WEEK_BASED_YEAR), it.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+    }
+
+    fun weekPoints(games: Collection<Game>, now: Long): Int = games.filter { week(it.startedAt) == week(now) }.sumOf { it.points }
+}
+
+object Nickname {
+    private val OK = Regex("[\\p{L}0-9][\\p{L}0-9 ._-]{1,18}[\\p{L}0-9]")
+    /** Same rule as in firebase/firestore.rules. */
+    fun isValid(s: String) = OK.matches(s)
+}

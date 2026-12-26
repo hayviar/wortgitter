@@ -1,0 +1,249 @@
+package at.wortgitter.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.*
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+enum class CloudError { OFFLINE, WRONG_LOGIN, EMAIL_TAKEN, BAD_EMAIL, WEAK_PASSWORD, TOO_MANY_TRIES, SIGNED_OUT, CONFLICT, OTHER }
+class CloudException(val error: CloudError, detail: String) : Exception("$error: $detail")
+
+@Serializable
+data class Account(val uid: String, val email: String, val refreshToken: String)
+data class Rank(val uid: String, val name: String, val points: Int)
+
+class SyncResult(val profile: Profile, val games: Map<String, Game>, val cursor: String)
+
+interface Backend {
+    fun signUp(email: String, password: String): Account
+    fun signIn(email: String, password: String): Account
+    fun sendPasswordReset(email: String, language: String)
+    fun deleteAccount(account: Account, password: String, weeks: List<String>)
+    fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult
+    fun ranking(a: Account, week: String): List<Rank>
+}
+
+/** Accounts (Firebase Authentication) and storage (Cloud Firestore) over their REST interfaces. All calls block. */
+class Cloud(
+    private val apiKey: String, projectId: String,
+    private val authUrl: String = "https://identitytoolkit.googleapis.com/v1",
+    private val tokenUrl: String = "https://securetoken.googleapis.com/v1",
+    storeHost: String = "https://firestore.googleapis.com/v1",
+) : Backend {
+    private val root = "projects/$projectId/databases/(default)/documents"
+    private val store = "$storeHost/$root"
+    private var idToken: Pair<String, String>? = null  // refresh token to ID token
+
+    // --- Accounts ---
+
+    override fun signUp(email: String, password: String) = session("signUp", email, password)
+    override fun signIn(email: String, password: String) = session("signInWithPassword", email, password)
+
+    private fun session(action: String, email: String, password: String): Account {
+        val r = auth(action) { put("email", email.trim()); put("password", password); put("returnSecureToken", true) }
+        return Account(r.text("localId"), r.text("email"), r.text("refreshToken")).also { idToken = it.refreshToken to r.text("idToken") }
+    }
+
+    override fun sendPasswordReset(email: String, language: String) {
+        auth("sendOobCode", language) { put("requestType", "PASSWORD_RESET"); put("email", email.trim()) }
+    }
+
+    /** Deletes all stored data and then the account. The password is needed because Firebase wants a recent login. */
+    override fun deleteAccount(account: Account, password: String, weeks: List<String>) {
+        val fresh = signIn(account.email, password)
+        while (true) {
+            val games = query(fresh, "users/${fresh.uid}", "games", null, "__name__", "ASCENDING", 300).map { it.first }
+            if (games.isEmpty()) break
+            commit(fresh, games.map { buildJsonObject { put("delete", it) } })
+        }
+        commit(fresh, (weeks.map { "ranking/$it/players/${fresh.uid}" } + "users/${fresh.uid}")
+            .map { buildJsonObject { put("delete", "$root/$it") } })
+        auth("delete") { put("idToken", token(fresh)) }
+    }
+
+    private fun auth(action: String, language: String? = null, body: JsonObjectBuilder.() -> Unit): JsonObject =
+        http("POST", "$authUrl/accounts:$action?key=$apiKey", buildJsonObject(body).toString(), null, language).jsonObject
+
+    private fun token(a: Account): String {
+        idToken?.let { (refresh, id) -> if (refresh == a.refreshToken) return id }
+        val form = "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(a.refreshToken, "UTF-8")
+        val r = http("POST", "$tokenUrl/token?key=$apiKey", form, null, type = "application/x-www-form-urlencoded").jsonObject
+        return r.text("id_token").also { idToken = a.refreshToken to it }
+    }
+
+    // --- Syncing ---
+
+    /**
+     * Brings this device and the cloud to the same state. [changed] are the grids changed since the last sync and
+     * [cursor] is the value the last sync returned (empty = fetch everything).
+     */
+    override fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult {
+        repeat(4) { attempt ->
+            try {
+                return trySync(a, profile, games, changed, cursor, now)
+            } catch (e: CloudException) {
+                if (e.error != CloudError.CONFLICT || attempt == 3) throw e  // another device was faster: read again
+            }
+        }
+        error("unreachable")
+    }
+
+    private fun trySync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult {
+        val mine = "users/${a.uid}"
+        val remoteDoc = get(a, mine)
+        val remote = remoteDoc?.let { SaveJson.decodeFromString<Profile>(it.field("data")) }
+        val profileNow = if (remote == null) profile else Profile.merge(profile, remote)
+
+        val merged = games.toMutableMap()
+        val upload = changed.filter { it in games }.toMutableSet()
+        var newest = cursor
+        while (true) {
+            // An overlap of the cursor is harmless because merging twice changes nothing.
+            val page = query(a, mine, "games", newest.ifEmpty { null }, "syncedAt", "ASCENDING", PAGE)
+            for ((_, doc) in page) {
+                val g = SaveJson.decodeFromString<Game>(doc.field("data"))
+                val local = merged[g.id]
+                val best = if (local == null) g else Game.merge(local, g)
+                merged[g.id] = best
+                if (best == g) upload -= g.id else upload += g.id
+            }
+            val last = page.lastOrNull()?.second?.time("syncedAt")
+            if (last == null || last == newest) break
+            newest = last
+            if (page.size < PAGE) break
+        }
+
+        val profileWrite = if (profileNow == remote) null else buildJsonObject {
+            putJsonObject("update") {
+                put("name", "$root/$mine")
+                putJsonObject("fields") { putJsonObject("data") { put("stringValue", SaveJson.encodeToString(profileNow)) } }
+            }
+            putJsonObject("currentDocument") {
+                if (remoteDoc == null) put("exists", false) else put("updateTime", remoteDoc.text("updateTime"))
+            }
+        }
+        val gameWrites = upload.map { id ->
+            buildJsonObject {
+                putJsonObject("update") {
+                    put("name", "$root/$mine/games/$id")
+                    putJsonObject("fields") { putJsonObject("data") { put("stringValue", SaveJson.encodeToString(merged.getValue(id))) } }
+                }
+                putJsonArray("updateTransforms") {
+                    addJsonObject { put("fieldPath", "syncedAt"); put("setToServerValue", "REQUEST_TIME") }
+                }
+            }
+        }
+        (listOfNotNull(profileWrite) + gameWrites).chunked(BATCH).forEach { commit(a, it) }
+        updateRanking(a, profileNow, Stats.weekPoints(merged.values, now), Stats.week(now))
+        return SyncResult(profileNow, merged, newest)
+    }
+
+    private companion object {
+        /** Grids written together share one server time, so a page must be larger than a batch or paging gets stuck. */
+        const val BATCH = 100
+        const val PAGE = 250
+    }
+
+    // --- Weekly ranking ---
+
+    private var lastRank: Pair<String, Pair<String, Int>>? = null
+
+    private fun updateRanking(a: Account, p: Profile, points: Int, week: String) {
+        val key = "$week/${a.uid}" to (p.nickname to points)
+        if (lastRank == key) return
+        val name = "$root/ranking/$week/players/${a.uid}"
+        commit(a, listOf(buildJsonObject {
+            if (p.nickname.isEmpty()) put("delete", name) else putJsonObject("update") {
+                put("name", name)
+                putJsonObject("fields") {
+                    putJsonObject("name") { put("stringValue", p.nickname) }
+                    putJsonObject("points") { put("integerValue", points.toString()) }
+                }
+            }
+        }))
+        lastRank = key
+    }
+
+    override fun ranking(a: Account, week: String): List<Rank> =
+        query(a, "ranking/$week", "players", null, "points", "DESCENDING", 50).map { (name, d) ->
+            Rank(name.substringAfterLast('/'), d.field("name"),
+                d.getValue("fields").jsonObject.getValue("points").jsonObject.getValue("integerValue").jsonPrimitive.content.toInt())
+        }
+
+    // --- Firestore ---
+
+    private fun get(a: Account, path: String): JsonObject? = call(a, "GET", "$store/$path", null, missingOk = true)?.jsonObject
+
+    private fun commit(a: Account, writes: List<JsonObject>) {
+        if (writes.isEmpty()) return
+        call(a, "POST", "$store:commit", buildJsonObject { put("writes", JsonArray(writes)) }.toString())
+    }
+
+    private fun query(a: Account, parent: String, collection: String, from: String?, order: String, direction: String, limit: Int): List<Pair<String, JsonObject>> {
+        val body = buildJsonObject {
+            putJsonObject("structuredQuery") {
+                putJsonArray("from") { addJsonObject { put("collectionId", collection) } }
+                if (from != null) putJsonObject("where") {
+                    putJsonObject("fieldFilter") {
+                        putJsonObject("field") { put("fieldPath", order) }
+                        put("op", "GREATER_THAN_OR_EQUAL")
+                        putJsonObject("value") { put("timestampValue", from) }
+                    }
+                }
+                putJsonArray("orderBy") { addJsonObject { putJsonObject("field") { put("fieldPath", order) }; put("direction", direction) } }
+                put("limit", limit)
+            }
+        }
+        return call(a, "POST", "$store/$parent:runQuery", body.toString())!!.jsonArray
+            .mapNotNull { it.jsonObject["document"]?.jsonObject }.map { it.text("name") to it }
+    }
+
+    private fun call(a: Account, method: String, url: String, body: String?, missingOk: Boolean = false): JsonElement? {
+        fun once() = http(method, url, body, token(a), missingOk = missingOk).takeIf { it !is JsonNull }
+        return try { once() } catch (e: CloudException) {
+            if (e.error != CloudError.SIGNED_OUT) throw e
+            idToken = null  // ID tokens expire after an hour; get a new one and try again
+            once()
+        }
+    }
+
+    private fun http(
+        method: String, url: String, body: String?, bearer: String?, language: String? = null,
+        type: String = "application/json", missingOk: Boolean = false,
+    ): JsonElement {
+        val c = URL(url).openConnection() as HttpURLConnection
+        val (code, text) = try {
+            c.requestMethod = method
+            c.connectTimeout = 15_000; c.readTimeout = 20_000
+            bearer?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+            language?.let { c.setRequestProperty("X-Firebase-Locale", it) }
+            if (body != null) {
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", type)
+                c.outputStream.use { it.write(body.toByteArray()) }
+            }
+            c.responseCode to ((if (c.responseCode < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: "")
+        } catch (e: java.io.IOException) {
+            throw CloudException(CloudError.OFFLINE, e.toString())
+        } finally { c.disconnect() }
+        if (code < 400) return Json.parseToJsonElement(text)
+        if (code == 404 && missingOk) return JsonNull
+        throw CloudException(classify(code, text), "$code ${text.take(300)}")
+    }
+
+    private fun classify(code: Int, text: String) = when {
+        "EMAIL_EXISTS" in text -> CloudError.EMAIL_TAKEN
+        "INVALID_LOGIN_CREDENTIALS" in text || "EMAIL_NOT_FOUND" in text || "INVALID_PASSWORD" in text -> CloudError.WRONG_LOGIN
+        "INVALID_EMAIL" in text || "MISSING_EMAIL" in text -> CloudError.BAD_EMAIL
+        "WEAK_PASSWORD" in text || "MISSING_PASSWORD" in text || "PASSWORD_DOES_NOT_MEET" in text -> CloudError.WEAK_PASSWORD
+        "TOO_MANY_ATTEMPTS" in text -> CloudError.TOO_MANY_TRIES
+        code == 401 || "TOKEN_EXPIRED" in text || "INVALID_REFRESH_TOKEN" in text || "USER_NOT_FOUND" in text || "USER_DISABLED" in text -> CloudError.SIGNED_OUT
+        code == 409 || "FAILED_PRECONDITION" in text || "ABORTED" in text -> CloudError.CONFLICT
+        else -> CloudError.OTHER
+    }
+}
+
+private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
+private fun JsonObject.field(key: String) = getValue("fields").jsonObject.getValue(key).jsonObject.text("stringValue")
+private fun JsonObject.time(key: String) = getValue("fields").jsonObject.getValue(key).jsonObject.text("timestampValue")

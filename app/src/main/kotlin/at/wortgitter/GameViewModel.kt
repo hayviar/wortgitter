@@ -7,65 +7,94 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import at.wortgitter.core.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.ZoneId
 
 typealias Cell = Pair<Int, Int>
 
-/** One entry of today's grid with the learner's help so far. */
-data class Slot(val place: Placement, val word: Word, val stage: ClueStage, val hints: Int = 0, val revealed: Boolean = false, val solved: Boolean = false)
+/** A word in the open grid together with its cells. */
+data class Entry(val slot: GameSlot, val word: Word) {
+    val cells: List<Cell> = Placement(word.answer, slot.row, slot.col, slot.across).cells()
+}
 
-class GameViewModel(app: Application) : AndroidViewModel(app) {
+class GameViewModel(
+    app: Application,
+    private val backend: Backend? = defaultBackend(),
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    feedUrl: String = BuildConfig.TREND_FEED_URL,
+) : AndroidViewModel(app) {
+    @Suppress("unused") constructor(app: Application) : this(app, defaultBackend())
+
     private val prefs = app.getSharedPreferences("wortgitter", Context.MODE_PRIVATE)
+    private val accountPrefs = app.getSharedPreferences("account", Context.MODE_PRIVATE)
+    private val gameDir = File(app.filesDir, "games").apply { mkdirs() }
+    private val profileFile = File(app.filesDir, "profile.json")
     private fun asset(name: String) = getApplication<Application>().assets.open(name).bufferedReader().use { it.readText() }
 
+    private val lexicon = WordFile.parse(asset("words.txt"))
+    private var trending = emptyList<Word>()
+    private val dictionary = HashMap<String, Word>()
+
     var ready by mutableStateOf(prefs.contains("level")); private set
-    var language by mutableStateOf(ClueLanguage.valueOf(prefs.getString("language", "EN")!!)); private set
-    var level by mutableStateOf(Level.valueOf(prefs.getString("level", "A1")!!)); private set
-    var progress by mutableStateOf(Scheduler.decode(prefs.getString("progress", "")!!)); private set
-    var streak by mutableIntStateOf(prefs.getInt("streak", 0)); private set
+    var profile by mutableStateOf(loadProfile()); private set
+    var games by mutableStateOf<Map<String, Game>>(emptyMap()); private set
     var feedDate by mutableStateOf<String?>(null); private set
 
-    private val bundled = WordFile.parse(asset("words.txt"))
-    /** Trend words the learner has met; kept because tomorrow's feed no longer contains them. */
-    private var kept = WordFile.parseLenient(prefs.getString("kept", "")!!)
-    private var trending = emptyList<Word>()
-
-    var grid by mutableStateOf<Grid?>(null); private set
-    var slots by mutableStateOf<List<Slot>>(emptyList()); private set
+    var game by mutableStateOf<Game?>(null); private set
     var letters by mutableStateOf<Map<Cell, Char>>(emptyMap()); private set
     var selected by mutableIntStateOf(0); private set
     var cursor by mutableStateOf(0 to 0); private set
     /** The word whose card is shown. */
     var card by mutableStateOf<Word?>(null); private set
     var quiz by mutableStateOf(false); private set
-    private var day = 0L
+
+    val accountsAvailable get() = backend != null
+    var account by mutableStateOf(accountPrefs.getString("account", null)?.let { runCatching { SaveJson.decodeFromString<Account>(it) }.getOrNull() }); private set
+    var busy by mutableStateOf(false); private set
+    var cloudError by mutableStateOf<CloudError?>(null)
+    var ranking by mutableStateOf<List<Rank>?>(null); private set
+
+    val language get() = profile.language
+    val today: Long get() = LocalDate.now().toEpochDay()
+    val history: List<Game> get() = games.values.sortedByDescending { it.startedAt }
+    val activeDays get() = Stats.activeDays(games.values, ZoneId.systemDefault())
+    val dueCount get() = profile.progress.count { (w, p) -> p.dueDay <= today && w in dictionary }
+    fun word(text: String): Word? = dictionary[text]
+    val metWords: List<Word> get() = profile.progress.keys.mapNotNull(dictionary::get)
+    fun newWords(t: Topic) = (trending + lexicon).distinctBy { it.answer }
+        .count { t.fits(it) && it.text !in profile.progress && it.level.ordinal <= profile.level.ordinal + (if (it.trendTopic != null) 1 else 0) }
 
     init {
+        WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
-        if (ready) openToday()
-        if (BuildConfig.TREND_FEED_URL.startsWith("https://")) viewModelScope.launch {
-            val text = withContext(Dispatchers.IO) { runCatching { download(BuildConfig.TREND_FEED_URL) }.getOrNull() }
-            if (text != null && WordFile.parseLenient(text).isNotEmpty()) {
-                prefs.edit { putString("feed", text) }
-                useFeed(text)
-                if (ready && letters.isEmpty() && slots.none { it.hints > 0 || it.solved }) newGrid()
-            }
+        games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
+            .mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }.associateBy { it.id }
+        games.values.forEach(::learnNewsWords)
+        lexicon.forEach { dictionary[it.text] = it }
+        if (feedUrl.startsWith("https://")) viewModelScope.launch {
+            val text = withContext(io) { runCatching { download(feedUrl) }.getOrNull() }
+            if (text != null && WordFile.parseLenient(text).isNotEmpty()) { prefs.edit { putString("feed", text) }; useFeed(text) }
         }
+        sync()
     }
 
-    val lexicon: List<Word> get() = (bundled + kept).distinctBy { it.answer }
-    val finished: Boolean get() = slots.isNotEmpty() && slots.all { it.solved }
-    val today: Long get() = LocalDate.now().toEpochDay()
+    private fun loadProfile(): Profile = runCatching { SaveJson.decodeFromString<Profile>(profileFile.readText()) }.getOrElse {
+        Profile(
+            ClueLanguage.valueOf(prefs.getString("language", "EN")!!), Level.valueOf(prefs.getString("level", "A1")!!),
+            progress = Scheduler.decode(prefs.getString("progress", "")!!),
+        )
+    }
 
     private fun useFeed(text: String) {
         trending = WordFile.parseLenient(text)
         feedDate = text.lineSequence().firstOrNull()?.takeIf { it.startsWith("# ") && trending.isNotEmpty() }?.drop(2)
     }
+
+    private fun learnNewsWords(g: Game) = WordFile.parseLenient(g.newsWords.joinToString("\n")).forEach { dictionary.putIfAbsent(it.text, it) }
 
     private fun download(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -73,73 +102,87 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         return try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
     }
 
-    fun configure(lang: ClueLanguage, lvl: Level) {
-        val levelChanged = !ready || lvl != level
-        language = lang; level = lvl; ready = true
-        prefs.edit { putString("language", lang.name); putString("level", lvl.name) }
-        if (levelChanged) newGrid()
+    // --- Saving ---
+
+    private fun write(f: File, text: String) {
+        val tmp = File(f.path + ".tmp")
+        tmp.writeText(text)
+        tmp.renameTo(f)
     }
 
-    /** Called when the app comes to the front, so a new day brings a new grid. */
-    fun openToday() {
-        if (!ready || (day == today && grid != null)) return
-        if (prefs.getLong("planDay", -1) != today || !restore()) newGrid()
+    private fun saveProfile(p: Profile) { profile = p; write(profileFile, SaveJson.encodeToString(p)) }
+
+    private fun storeGame(g: Game) {
+        games = games + (g.id to g)
+        write(File(gameDir, "${g.id}.json"), SaveJson.encodeToString(g))
     }
 
-    fun newGrid() {
-        day = today
-        val words = DailyPlanner.pick(lexicon, trending, progress, level, day)
-        kept = (kept + words.filter { it.trendTopic != null }).associateBy { it.answer }.values.toList()
-        letters = emptyMap()
-        show(words, day + prefs.getInt("round", 0))
-        prefs.edit {
-            putString("kept", kept.joinToString("\n", transform = WordFile::encode))
-            putInt("round", prefs.getInt("round", 0) + 1)
-            putString("planWords", words.joinToString("\n", transform = WordFile::encode))
-            putLong("planSeed", day + prefs.getInt("round", 0))
-            putString("planStages", slots.joinToString(",") { it.stage.name })
+    private var changed: Set<String>
+        get() = accountPrefs.getStringSet("changed", emptySet())!!.toSet()
+        set(v) = accountPrefs.edit { putStringSet("changed", v) }
+
+    private fun saveGame(g: Game) {
+        val stamped = g.copy(updatedAt = maxOf(System.currentTimeMillis(), g.updatedAt + 1),
+            letters = if (g.finishedAt != null) "" else letters.entries.joinToString(";") { (c, l) -> "${c.first},${c.second},$l" })
+        game = stamped
+        storeGame(stamped)
+        if (stamped.id !in changed) changed = changed + stamped.id
+    }
+
+    fun configure(language: ClueLanguage = profile.language, level: Level = profile.level, nickname: String = profile.nickname) {
+        ready = true
+        prefs.edit { putString("language", language.name); putString("level", level.name) }
+        saveProfile(profile.copy(language = language, level = level, nickname = nickname, settingsAt = System.currentTimeMillis()))
+    }
+
+    // --- Grids ---
+
+    /** There is no daily limit: every call starts another grid. */
+    fun newGame(topic: Topic) {
+        val now = System.currentTimeMillis()
+        val round = games.values.count { it.startedAt.toDay() == today }
+        val avoid = history.firstOrNull()?.slots?.map { it.word }?.toSet().orEmpty()
+        val words = Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid)
+        val grid = GridGenerator.generate(words.map { it.answer }, now)
+        val slots = grid.placements.map { p ->
+            val w = words.first { it.answer == p.word }
+            GameSlot(w.text, p.row, p.col, p.across, p.number, Clues.stage(profile.progress[w.text]))
         }
-        save()
-    }
-
-    private fun show(words: List<Word>, seed: Long) {
-        val g = GridGenerator.generate(words.map { it.answer }, seed)
-        slots = g.placements.map { p -> words.first { it.answer == p.word }.let { Slot(p, it, Clues.stage(progress[it.text])) } }
-        grid = g
+        val news = words.filter { it.trendTopic != null && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
+        val g = Game("$now-${(1000..9999).random()}", now, now, profile.level, topic, slots, newsWords = news)
+        learnNewsWords(g)
+        letters = emptyMap()
+        saveGame(g)
         select(0)
     }
 
-    private fun save() = prefs.edit {
-        putLong("planDay", day)
-        putString("letters", letters.entries.joinToString(";") { (c, l) -> "${c.first},${c.second},$l" })
-        putString("slots", slots.joinToString(";") { "${it.hints},${it.revealed},${it.solved}" })
-        putString("progress", Scheduler.encode(progress))
-        putInt("streak", streak)
+    private fun Long.toDay() = java.time.Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+
+    fun open(g: Game) {
+        if (g.slots.any { it.word !in dictionary }) return
+        game = g
+        letters = if (g.finishedAt != null) solution(g) else g.letters.split(";").filter { it.isNotEmpty() }
+            .associate { it.split(",").let { (r, c, l) -> (r.toInt() to c.toInt()) to l[0] } }
+        select(g.slots.indexOfFirst { !it.solved }.coerceAtLeast(0))
     }
 
-    private fun restore(): Boolean = runCatching {
-        show(WordFile.parse(prefs.getString("planWords", "")!!), prefs.getLong("planSeed", 0))
-        val stages = prefs.getString("planStages", "")!!.split(",")
-        val saved = prefs.getString("slots", "")!!.split(";").map { it.split(",") }
-        check(saved.size == slots.size && stages.size == slots.size)
-        slots = slots.mapIndexed { i, s ->
-            s.copy(stage = ClueStage.valueOf(stages[i]), hints = saved[i][0].toInt(), revealed = saved[i][1].toBoolean(), solved = saved[i][2].toBoolean())
-        }
-        letters = prefs.getString("letters", "")!!.split(";").filter { it.isNotEmpty() }
-            .associate { it.split(",").let { (r, c, l) -> (r.toInt() to c.toInt()) to l[0] } }
-        day = today
-        select(slots.indexOfFirst { !it.solved }.coerceAtLeast(0))
-    }.isSuccess
+    private fun solution(g: Game) = g.slots.flatMap { s -> entry(s).let { it.cells.zip(it.word.answer.toList()) } }.toMap()
+
+    fun closeGame() { game = null; closeCard(); sync() }
+
+    fun entry(s: GameSlot) = Entry(s, dictionary.getValue(s.word))
+    val entries: List<Entry> by derivedStateOf { game?.slots.orEmpty().map(::entry) }
+    val finished: Boolean get() = game?.finishedAt != null
 
     fun select(index: Int) {
         selected = index
-        val cells = slots[index].place.cells()
+        val cells = entries[index].cells
         cursor = cells.firstOrNull { it !in letters } ?: cells[0]
     }
 
     /** Tapping the current cell again switches between across and down. */
     fun tap(cell: Cell) {
-        val here = slots.indices.filter { cell in slots[it].place.cells() }
+        val here = entries.indices.filter { cell in entries[it].cells }
         if (here.isEmpty()) return
         selected = when {
             cell == cursor -> here.firstOrNull { it != selected } ?: selected
@@ -147,77 +190,68 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             else -> here[0]
         }
         cursor = cell
+        if (finished) openCard(entries[selected].word)
     }
 
-    fun step(by: Int) = select((selected + by).mod(slots.size))
+    fun step(by: Int) = select((selected + by).mod(entries.size))
 
-    private fun locked(cell: Cell) = slots.any { it.solved && cell in it.place.cells() }
+    private fun locked(cell: Cell) = entries.any { it.slot.solved && cell in it.cells }
 
     fun type(ch: Char) {
-        if (slots[selected].solved) return
+        val e = entries.getOrNull(selected) ?: return
+        if (e.slot.solved) return
         if (!locked(cursor)) letters = letters + (cursor to ch)
-        val cells = slots[selected].place.cells()
-        val at = cells.indexOf(cursor)
-        cursor = cells.drop(at + 1).firstOrNull { !locked(it) } ?: cursor
+        cursor = e.cells.drop(e.cells.indexOf(cursor) + 1).firstOrNull { !locked(it) } ?: cursor
         checkSolved()
     }
 
     fun erase() {
-        if (slots[selected].solved) return
-        if (cursor !in letters || locked(cursor)) {
-            val cells = slots[selected].place.cells()
-            cursor = cells.take(cells.indexOf(cursor)).lastOrNull { !locked(it) } ?: cursor
-        }
+        val e = entries.getOrNull(selected) ?: return
+        if (e.slot.solved) return
+        if (cursor !in letters || locked(cursor)) cursor = e.cells.take(e.cells.indexOf(cursor)).lastOrNull { !locked(it) } ?: cursor
         if (!locked(cursor)) letters = letters - cursor
-        save()
+        saveGame(game!!)
     }
 
-    fun ladder(s: Slot) = Clues.ladder(s.word, s.stage)
+    private fun change(indices: Collection<Int>, f: (GameSlot) -> GameSlot): Game =
+        game!!.let { g -> g.copy(slots = g.slots.mapIndexed { i, s -> if (i in indices) f(s) else s }) }
+
+    fun ladder(e: Entry) = Clues.ladder(e.word, e.slot.stage)
 
     fun hint() {
-        val s = slots[selected]
-        if (s.solved || s.hints >= ladder(s).size) return
-        slots = slots.mapIndexed { i, o -> if (i == selected) o.copy(hints = o.hints + 1) else o }
-        save()
+        val e = entries.getOrNull(selected) ?: return
+        if (!e.slot.solved && e.slot.hints < ladder(e).size) saveGame(change(listOf(selected)) { it.copy(hints = it.hints + 1) })
     }
 
     fun reveal() {
-        val s = slots[selected]
-        if (s.solved) return
-        slots = slots.mapIndexed { i, o -> if (i == selected) o.copy(revealed = true) else o }
-        letters = letters + s.place.cells().zip(s.place.word.toList())
+        val e = entries.getOrNull(selected) ?: return
+        if (e.slot.solved) return
+        letters = letters + e.cells.zip(e.word.answer.toList())
+        game = change(listOf(selected)) { it.copy(revealed = true) }
         checkSolved()
     }
 
     /** A filled word with at least one wrong letter. */
-    fun isWrong(s: Slot): Boolean {
-        val typed = s.place.cells().map { letters[it] }
-        return null !in typed && typed.joinToString("") != s.place.word
+    fun isWrong(e: Entry): Boolean {
+        val typed = e.cells.map { letters[it] }
+        return null !in typed && typed.joinToString("") != e.word.answer
     }
 
     private fun checkSolved() {
-        val newly = slots.indices.filter { i ->
-            !slots[i].solved && slots[i].place.cells().map { letters[it] ?: ' ' }.joinToString("") == slots[i].place.word
+        val newly = entries.indices.filter { i ->
+            !entries[i].slot.solved && entries[i].cells.map { letters[it] ?: ' ' }.joinToString("") == entries[i].word.answer
         }
-        if (newly.isNotEmpty()) {
-            newly.forEach { i ->
-                val s = slots[i]
-                progress = progress + (s.word.text to Scheduler.review(progress[s.word.text], s.hints, s.revealed, today))
-            }
-            slots = slots.mapIndexed { i, o -> if (i in newly) o.copy(solved = true) else o }
-            card = slots[if (selected in newly) selected else newly[0]].word
-            quiz = card?.article != null
-            if (finished) countStreak()
+        if (newly.isEmpty()) return saveGame(game!!)
+        var progress = profile.progress
+        newly.map(entries::get).forEach { (s, w) ->
+            progress = progress + (w.text to Scheduler.review(progress[w.text], s.hints, s.revealed, today))
         }
-        save()
-    }
-
-    /** Missing a single day does not break the streak. */
-    private fun countStreak() {
-        val last = prefs.getLong("lastDone", -100)
-        if (last == today) return
-        streak = if (today - last <= 2) streak + 1 else 1
-        prefs.edit { putLong("lastDone", today) }
+        saveProfile(profile.copy(progress = progress))
+        val g = change(newly) { it.copy(solved = true) }
+        saveGame(if (g.slots.all { it.solved }) g.copy(finishedAt = System.currentTimeMillis()) else g)
+        card = entries[if (selected in newly) selected else newly[0]].word
+        quiz = card?.article != null
+        if (finished) sync()
     }
 
     /** Returns whether the article was right. A wrong one brings the word back tomorrow. */
@@ -225,9 +259,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val w = card ?: return false
         quiz = false
         val right = article == w.article
-        if (!right) progress[w.text]?.let {
-            progress = progress + (w.text to it.copy(box = (it.box - 1).coerceAtLeast(0), dueDay = today + 1))
-            save()
+        if (!right) profile.progress[w.text]?.let {
+            saveProfile(profile.copy(progress = profile.progress +
+                (w.text to it.copy(box = (it.box - 1).coerceAtLeast(0), dueDay = today + 1, seen = it.seen + 1))))
         }
         return right
     }
@@ -236,6 +270,106 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeCard() {
         card = null; quiz = false
-        if (slots.isNotEmpty() && slots[selected].solved) slots.indexOfFirst { !it.solved }.takeIf { it >= 0 }?.let(::select)
+        if (!finished && entries.getOrNull(selected)?.slot?.solved == true) entries.indexOfFirst { !it.slot.solved }.takeIf { it >= 0 }?.let(::select)
+    }
+
+    // --- Account ---
+
+    private fun cloud(block: suspend (Backend) -> Unit) {
+        val b = backend ?: return
+        if (busy) return
+        busy = true; cloudError = null
+        viewModelScope.launch {
+            try { block(b) } catch (e: CloudException) { fail(e) } finally { busy = false }
+            if (again) { again = false; sync() }
+        }
+    }
+
+    private fun fail(e: CloudException) {
+        cloudError = e.error
+        // The grids stay on the device and still belong to "owner", so signing in again continues where it stopped.
+        if (e.error == CloudError.SIGNED_OUT) storeAccount(null)
+    }
+
+    private fun storeAccount(a: Account?) {
+        account = a
+        accountPrefs.edit { putString("account", a?.let { SaveJson.encodeToString(it) }); if (a != null) putString("owner", a.uid) }
+        if (a == null) ranking = null
+    }
+
+    private var again = false
+
+    fun sync() {
+        if (account == null) return
+        if (busy) { again = true; return }
+        cloud { syncNow(it) }
+    }
+
+    private suspend fun syncNow(b: Backend) {
+        val a = account ?: return
+        val sent = games; val ids = changed
+        val r = withContext(io) { b.sync(a, profile, sent, ids, accountPrefs.getString("cursor", "")!!, System.currentTimeMillis()) }
+        if (account?.uid != a.uid) return
+        // The learner may have played on in the meantime, so merge instead of overwriting.
+        saveProfile(Profile.merge(profile, r.profile))
+        r.games.values.filter { games[it.id] != it }.forEach { g ->
+            learnNewsWords(g)
+            val best = games[g.id]?.let { Game.merge(it, g) } ?: g
+            if (best != games[g.id]) {
+                storeGame(best)
+                if (game?.id == best.id) open(best)
+            }
+        }
+        changed = changed.filter { games[it] != sent[it] && games[it] != r.games[it] }.toSet()
+        accountPrefs.edit { putString("cursor", r.cursor) }
+        ranking = withContext(io) { b.ranking(a, Stats.week(System.currentTimeMillis())) }
+    }
+
+    fun signUp(email: String, password: String) = cloud { b -> begin(b, withContext(io) { b.signUp(email, password) }) }
+
+    fun signIn(email: String, password: String) = cloud { b ->
+        val a = withContext(io) { b.signIn(email, password) }
+        saveProfile(profile.copy(settingsAt = 0))  // the settings stored in the account win over this device's
+        begin(b, a)
+    }
+
+    private suspend fun begin(b: Backend, a: Account) {
+        val owner = accountPrefs.getString("owner", null)
+        if (owner != null && owner != a.uid) wipe()  // never mix two people's learning data
+        storeAccount(a)
+        accountPrefs.edit { putString("cursor", "") }
+        changed = games.keys
+        ready = true
+        prefs.edit { putString("level", profile.level.name) }
+        syncNow(b)
+    }
+
+    fun sendPasswordReset(email: String, done: () -> Unit) = cloud { b ->
+        withContext(io) { b.sendPasswordReset(email, if (language == ClueLanguage.AR) "ar" else "en") }
+        done()
+    }
+
+    /** Uploads everything first; without a connection the learner stays signed in and loses nothing. */
+    fun signOut() = cloud { b -> syncNow(b); storeAccount(null); wipe() }
+
+    fun deleteAccount(password: String) = cloud { b ->
+        val a = account ?: return@cloud
+        val now = System.currentTimeMillis()
+        val weeks = (games.values.map { Stats.week(it.startedAt) } + games.values.map { Stats.week(it.updatedAt) } + Stats.week(now)).distinct().sorted().takeLast(400)
+        withContext(io) { b.deleteAccount(a, password, weeks) }
+        storeAccount(null); wipe()
+    }
+
+    private fun wipe() {
+        game = null; card = null; games = emptyMap()
+        gameDir.listFiles().orEmpty().forEach { it.delete() }
+        saveProfile(Profile(profile.language, profile.level))
+        accountPrefs.edit { clear() }
+    }
+
+    private companion object {
+        fun defaultBackend(): Backend? =
+            if (BuildConfig.FIREBASE_API_KEY.isEmpty() || BuildConfig.FIREBASE_PROJECT.isEmpty()) null
+            else Cloud(BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_PROJECT)
     }
 }
