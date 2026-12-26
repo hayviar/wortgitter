@@ -24,6 +24,9 @@ class SaveTest {
         }
     }
 
+    @Test fun dataFromANewerVersionStillLoads() = assertEquals(Profile(level = Level.B1),
+        SaveJson.decodeFromString("""{"app":"XX","language":"YY","level":"B1","future":1}"""))
+
     @Test fun streakForgivesOneDay() {
         val t = LocalDate.of(2027, 1, 10)
         fun s(vararg back: Long) = Stats.streak(back.map { t.minusDays(it) }.toSet(), t)

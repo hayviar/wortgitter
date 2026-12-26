@@ -263,8 +263,8 @@ private fun Welcome(vm: GameViewModel) {
 @Composable
 fun AppLanguageChoice(s: Strings, app: AppLanguage, onChange: (AppLanguage) -> Unit) {
     Full(s.appLanguage, MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(AppLanguage.DE to "Deutsch", AppLanguage.EN to "English", AppLanguage.AR to "العربية")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(AppLanguage.DE to "Deutsch", AppLanguage.EN to "English", AppLanguage.AR to "العربية", AppLanguage.UK to "Українська")
             .forEach { (l, name) -> FilterChip(app == l, { onChange(l) }, { Text(name) }) }
     }
 }
@@ -272,7 +272,7 @@ fun AppLanguageChoice(s: Strings, app: AppLanguage, onChange: (AppLanguage) -> U
 @Composable
 fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (ClueLanguage) -> Unit, onLevel: (Level) -> Unit) {
     Full(s.clueLanguage, MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(lang == ClueLanguage.EN, { onLang(ClueLanguage.EN) }, { Text("English") })
         FilterChip(lang == ClueLanguage.AR, { onLang(ClueLanguage.AR) }, { Text("العربية") })
         FilterChip(lang == ClueLanguage.UK, { onLang(ClueLanguage.UK) }, { Text("Українська") })

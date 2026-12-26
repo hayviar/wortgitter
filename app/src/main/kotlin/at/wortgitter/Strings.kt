@@ -137,4 +137,49 @@ val Arabic = Strings(
         CloudError.SIGNED_OUT to "يرجى تسجيل الدخول مرة أخرى.", CloudError.CONFLICT to "فشلت المزامنة. حاول مرة أخرى.", CloudError.OTHER to "حدث خطأ. حاول لاحقًا."),
 )
 
-fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic }
+/** Ukrainian has three plural forms: 1 слово, 2 слова, 5 слів, 11 слів, 21 слово. */
+internal fun plural(n: Int, one: String, few: String, many: String) = "$n " + when {
+    n % 10 == 1 && n % 100 != 11 -> one
+    n % 10 in 2..4 && n % 100 !in 12..14 -> few
+    else -> many
+}
+
+val Ukrainian = Strings(
+    Locale.forLanguageTag("uk"),
+    home = "Грати", history = "Історія", words = "Слова", profile = "Профіль",
+    across = "по горизонталі", down = "по вертикалі", hint = "Підказка", reveal = "Показати відповідь", moreHints = "Підказок більше немає",
+    whichArticle = "Який артикль?", correct = "Правильно!", wrongArticle = { "Правильно — «$it». Це слово знову з’явиться завтра." },
+    next = "Далі", listen = "Слухати", synonyms = "Синоніми", trending = "Актуально в Австрії", readMore = "Читати новину",
+    done = "Готово!", doneText = "Торкніться слова, щоб знову побачити його картку. Слова, з якими була потрібна допомога, повернуться найшвидше.",
+    another = "Наступний кросворд", toHome = "На початок", back = "Назад", previous = "Попереднє слово", following = "Наступне слово",
+    appLanguage = "Мова застосунку", clueLanguage = "Мова пояснень", level = "Рівень німецької", start = "Почати",
+    welcome = "Вивчайте німецьку з кросвордами", intro = "Кожен кросворд поєднує нові слова з тими, які ви от-от забудете. Грайте скільки завгодно.",
+    haveAccount = "У мене вже є обліковий запис",
+    streak = { plural(it, "день", "дні", "днів") + " поспіль" }, due = { plural(it, "слово", "слова", "слів") + " на повторення" }, nothingDue = "Немає слів на повторення",
+    resume = "Продовжити кросворд", newGrid = "Новий кросворд", newGridText = "Усі теми та ваші повторення", chooseTopic = "Або виберіть тему",
+    fresh = { plural(it, "нове слово", "нові слова", "нових слів") },
+    solved = { a, b -> "Слова: $a з $b" }, points = { plural(it, "бал", "бали", "балів") }, openGrid = "Не завершено", noHistory = "Тут зберігається кожен розпочатий кросворд. Його можна продовжити або переглянути ще раз.",
+    noWords = "Тут з’являться розгадані слова з датою наступного повторення.", mastered = { m, t -> "Вивчено слів: $m з $t" },
+    nextReview = { if (it <= 0) "Час повторити" else if (it == 1L) "Повторення завтра" else "Повторення через " + plural(it.toInt(), "день", "дні", "днів") },
+    all = "Усі", dueFilter = "Повторити", masteredFilter = "Вивчені", feed = { if (it == null) "Слова з новин не завантажено" else "Слова з новин за $it" },
+    account = "Обліковий запис", accountText = "Зберігайте кросворди й слова та продовжуйте на будь-якому пристрої.", email = "Електронна пошта", password = "Пароль (щонайменше 6 символів)",
+    signIn = "Увійти", signUp = "Створити обліковий запис", toSignIn = "У мене вже є обліковий запис", toSignUp = "Створити новий обліковий запис", forgot = "Забули пароль?",
+    resetSent = "Якщо для цієї адреси є обліковий запис, лист уже в дорозі.", privacy = "Ваша електронна адреса, кросворди та прогрес зберігаються в Google Firebase. Ви можете будь-коли видалити їх тут.",
+    signedInAs = "Ви ввійшли як",
+    confirmTitle = "Підтвердьте електронну адресу", confirmText = "Відкрийте посилання в листі, який ми вам надіслали, а потім торкніться «Синхронізувати». Перевірте також папку «Спам». Без правильної адреси ви не зможете відновити пароль.",
+    confirmSent = "Новий лист уже в дорозі. Перевірте також папку «Спам».", confirmAgain = "Надіслати лист ще раз", syncNow = "Синхронізувати", signOut = "Вийти", delete = "Видалити обліковий запис",
+    deleteText = "Буде видалено ваш обліковий запис, усі кросворди та весь прогрес на цьому пристрої й у хмарі. Скасувати це неможливо. Для підтвердження введіть пароль.", cancel = "Скасувати",
+    ranking = "Рейтинг тижня", rankingText = "Виберіть псевдонім, щоб узяти участь. Інші гравці бачитимуть його разом із вашими балами за тиждень. Не використовуйте справжнє ім’я.",
+    nickname = "Псевдонім", nicknameRule = "Від 3 до 20 літер або цифр", join = "Приєднатися", leave = "Вийти з рейтингу", rankingEmpty = "Цього тижня ще ніхто не набрав балів.",
+    settings = "Налаштування",
+    topics = mapOf(Topic.MIXED to "Різні теми", Topic.NEWS to "Новини та політика", Topic.EVERYDAY to "Повсякденне життя", Topic.WORK to "Робота та гроші",
+        Topic.TRAVEL to "У дорозі", Topic.HEALTH to "Здоров’я", Topic.NATURE to "Природа та погода", Topic.CULTURE to "Культура та спорт"),
+    hints = mapOf(HintKind.TRANSLATION to "Значення", HintKind.GAP to "У реченні", HintKind.DEFINITION to "Пояснення німецькою",
+        HintKind.SYNONYM to "Схоже слово", HintKind.FIRST_LETTER to "Перша літера"),
+    errors = mapOf(CloudError.OFFLINE to "Немає з’єднання. Ваші кросворди збережено на цьому пристрої.", CloudError.WRONG_LOGIN to "Неправильна адреса або пароль.",
+        CloudError.EMAIL_TAKEN to "Для цієї адреси вже є обліковий запис. Увійдіть.", CloudError.BAD_EMAIL to "Перевірте електронну адресу.",
+        CloudError.WEAK_PASSWORD to "Пароль має містити щонайменше 6 символів.", CloudError.TOO_MANY_TRIES to "Забагато спроб. Спробуйте пізніше.",
+        CloudError.SIGNED_OUT to "Увійдіть ще раз.", CloudError.CONFLICT to "Не вдалося синхронізувати. Спробуйте ще раз.", CloudError.OTHER to "Щось пішло не так. Спробуйте пізніше."),
+)
+
+fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic; AppLanguage.UK -> Ukrainian }

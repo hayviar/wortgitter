@@ -7,7 +7,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.IsoFields
 
-val SaveJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+/** Unknown fields and languages from a newer app version on another device are ignored instead of failing. */
+val SaveJson = Json { ignoreUnknownKeys = true; coerceInputValues = true; encodeDefaults = true }
 
 @Serializable
 data class GameSlot(
@@ -36,7 +37,7 @@ data class Game(
 }
 
 /** Language of buttons and texts. [ClueLanguage] is separate: it is the language words are explained in. */
-enum class AppLanguage { DE, EN, AR }
+enum class AppLanguage { DE, EN, AR, UK }
 
 /** Everything about a learner except the grids. */
 @Serializable

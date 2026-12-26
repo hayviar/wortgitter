@@ -1,6 +1,6 @@
 # Wortgitter
 
-Android crossword game for learning German (A1 to B1), with clues in English, Arabic or Ukrainian and words from Austrian news. The app itself is in German, or in English or Arabic if chosen.
+Android crossword game for learning German (A1 to B1), with clues in English, Arabic or Ukrainian and words from Austrian news. The app itself is in German, or in English, Arabic or Ukrainian if chosen.
 
 - `core/`: grid generator, spaced repetition, hints, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose)
