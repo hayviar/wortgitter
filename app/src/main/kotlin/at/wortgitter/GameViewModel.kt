@@ -84,7 +84,7 @@ class GameViewModel(
 
     private fun loadProfile(): Profile = runCatching { SaveJson.decodeFromString<Profile>(profileFile.readText()) }.getOrElse {
         Profile(
-            ClueLanguage.valueOf(prefs.getString("language", "EN")!!), Level.valueOf(prefs.getString("level", "A1")!!),
+            language = ClueLanguage.valueOf(prefs.getString("language", "EN")!!), level = Level.valueOf(prefs.getString("level", "A1")!!),
             progress = Scheduler.decode(prefs.getString("progress", "")!!),
         )
     }
@@ -129,10 +129,13 @@ class GameViewModel(
         if (stamped.id !in changed) changed = changed + stamped.id
     }
 
-    fun configure(language: ClueLanguage = profile.language, level: Level = profile.level, nickname: String = profile.nickname) {
-        ready = true
-        prefs.edit { putString("language", language.name); putString("level", level.name) }
-        saveProfile(profile.copy(language = language, level = level, nickname = nickname, settingsAt = System.currentTimeMillis()))
+    /** [start] = false keeps the choices of the welcome screen while the learner goes on to the login form. */
+    fun configure(
+        app: AppLanguage = profile.app, language: ClueLanguage = profile.language, level: Level = profile.level,
+        nickname: String = profile.nickname, start: Boolean = true,
+    ) {
+        if (start) { ready = true; prefs.edit { putString("level", level.name) } }
+        saveProfile(profile.copy(app = app, language = language, level = level, nickname = nickname, settingsAt = System.currentTimeMillis()))
     }
 
     // --- Grids ---
@@ -336,7 +339,7 @@ class GameViewModel(
         begin(b, a)
     }
 
-    private val mailLanguage get() = if (language == ClueLanguage.AR) "ar" else "en"
+    private val mailLanguage get() = profile.app.name.lowercase()
 
     fun resendConfirmation(done: () -> Unit) = cloud { b ->
         val a = account ?: return@cloud
@@ -383,7 +386,7 @@ class GameViewModel(
     private fun wipe() {
         game = null; card = null; games = emptyMap()
         gameDir.listFiles().orEmpty().forEach { it.delete() }
-        saveProfile(Profile(profile.language, profile.level))
+        saveProfile(Profile(profile.app, profile.language, profile.level))
         accountPrefs.edit { clear() }
     }
 

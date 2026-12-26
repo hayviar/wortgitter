@@ -1,6 +1,6 @@
 # Wortgitter
 
-Android crossword game for learning German (A1 to B1), with clues in English or Arabic and words from Austrian news.
+Android crossword game for learning German (A1 to B1), with clues in English, Arabic or Ukrainian and words from Austrian news. The app itself is in German, or in English or Arabic if chosen.
 
 - `core/`: grid generator, spaced repetition, hints, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose)
@@ -15,6 +15,14 @@ Android crossword game for learning German (A1 to B1), with clues in English or 
     python pipeline/test_trends.py
 
 Screenshots from the app test are written to `app/build/shots/`.
+
+For a version to share, build `./gradlew :app:assembleRelease` with the permanent signing key. Put these lines into
+`~/.gradle/gradle.properties` (never into this repository):
+
+    wortgitterKeyFile=/path/to/wortgitter.keystore
+    wortgitterKeyPassword=...
+
+Android installs an update only if it is signed with the same key as the installed app.
 
 The account tests need the Firebase emulators and are skipped without them:
 
@@ -45,7 +53,7 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 ## Before publishing
 
-- Have fluent German and Arabic speakers check `content/words.txt`.
+- Have fluent German, Arabic and Ukrainian speakers check `content/words.txt`.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
 - With accounts on, publish a privacy policy and a web page for deleting an account (Google Play requires both).
 

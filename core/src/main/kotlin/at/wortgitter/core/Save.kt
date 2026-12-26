@@ -35,10 +35,13 @@ data class Game(
     }
 }
 
+/** Language of buttons and texts. [ClueLanguage] is separate: it is the language words are explained in. */
+enum class AppLanguage { DE, EN, AR }
+
 /** Everything about a learner except the grids. */
 @Serializable
 data class Profile(
-    val language: ClueLanguage = ClueLanguage.EN, val level: Level = Level.A1,
+    val app: AppLanguage = AppLanguage.DE, val language: ClueLanguage = ClueLanguage.EN, val level: Level = Level.A1,
     /** Name in the weekly ranking; empty = not taking part. */
     val nickname: String = "",
     val settingsAt: Long = 0,
@@ -46,7 +49,7 @@ data class Profile(
 ) {
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
-            val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.language}${it.level}${it.nickname}" }))
+            val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}" }))
             val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box })
             val words = (a.progress.keys + b.progress.keys).sorted().associateWith { w ->
                 listOfNotNull(a.progress[w], b.progress[w]).maxWith(best)

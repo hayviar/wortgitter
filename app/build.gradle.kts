@@ -10,13 +10,21 @@ android {
         applicationId = "at.wortgitter"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
         // Where content/trends.txt is published daily, e.g. a raw.githubusercontent.com link. Empty = bundled copy only.
         buildConfigField("String", "TREND_FEED_URL", "\"${findProperty("trendFeedUrl") ?: ""}\"")
         // Firebase project for accounts. These values are public identifiers, not secrets. Empty = the app works without accounts.
         buildConfigField("String", "FIREBASE_API_KEY", "\"${findProperty("firebaseApiKey") ?: ""}\"")
         buildConfigField("String", "FIREBASE_PROJECT", "\"${findProperty("firebaseProject") ?: ""}\"")
+    }
+    // The permanent signing key is never in the repository. Its values belong in ~/.gradle/gradle.properties.
+    findProperty("wortgitterKeyFile")?.let { key ->
+        signingConfigs.create("release") {
+            storeFile = file(key); storePassword = findProperty("wortgitterKeyPassword") as String
+            keyAlias = "wortgitter"; keyPassword = storePassword
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

@@ -10,7 +10,7 @@ class Strings(
     val whichArticle: String, val correct: String, val wrongArticle: (String) -> String, val next: String,
     val listen: String, val synonyms: String, val trending: String, val readMore: String,
     val done: String, val doneText: String, val another: String, val toHome: String, val back: String, val previous: String, val following: String,
-    val clueLanguage: String, val level: String, val start: String, val welcome: String, val intro: String, val haveAccount: String,
+    val appLanguage: String, val clueLanguage: String, val level: String, val start: String, val welcome: String, val intro: String, val haveAccount: String,
     val streak: (Int) -> String, val due: (Int) -> String, val nothingDue: String,
     val resume: String, val newGrid: String, val newGridText: String, val chooseTopic: String, val fresh: (Int) -> String,
     val solved: (Int, Int) -> String, val points: (Int) -> String, val openGrid: String, val noHistory: String,
@@ -23,6 +23,44 @@ class Strings(
     val settings: String, val topics: Map<Topic, String>, val hints: Map<HintKind, String>, val errors: Map<CloudError, String>,
 )
 
+val German = Strings(
+    Locale.forLanguageTag("de-AT"),
+    home = "Spielen", history = "Verlauf", words = "Wörter", profile = "Profil",
+    across = "waagrecht", down = "senkrecht", hint = "Tipp", reveal = "Lösung zeigen", moreHints = "Keine Tipps mehr",
+    whichArticle = "Welcher Artikel?", correct = "Richtig!", wrongArticle = { "Richtig ist „$it“. Dieses Wort kommt morgen wieder." },
+    next = "Weiter", listen = "Anhören", synonyms = "Synonyme", trending = "Aktuell in Österreich", readMore = "Nachricht lesen",
+    done = "Geschafft!", doneText = "Tippe auf ein Wort, um seine Karte noch einmal zu sehen. Wörter, bei denen du Hilfe gebraucht hast, kommen am schnellsten wieder.",
+    another = "Nächstes Rätsel", toHome = "Zum Start", back = "Zurück", previous = "Voriges Wort", following = "Nächstes Wort",
+    appLanguage = "Sprache der App", clueLanguage = "Sprache der Erklärungen", level = "Deutschniveau", start = "Los geht’s",
+    welcome = "Deutsch lernen mit Kreuzworträtseln", intro = "Jedes Rätsel mischt neue Wörter mit Wörtern, die du bald vergessen würdest. Spiel, so viel du willst.",
+    haveAccount = "Ich habe schon ein Konto",
+    streak = { if (it == 1) "1 Tag in Folge" else "$it Tage in Folge" }, due = { if (it == 1) "1 Wort zum Wiederholen" else "$it Wörter zum Wiederholen" }, nothingDue = "Nichts zu wiederholen",
+    resume = "Rätsel fortsetzen", newGrid = "Neues Rätsel", newGridText = "Alle Themen und deine Wiederholungen", chooseTopic = "Oder wähle ein Thema",
+    fresh = { if (it == 1) "1 neues Wort" else "$it neue Wörter" },
+    solved = { a, b -> "$a von $b Wörtern" }, points = { if (it == 1) "1 Punkt" else "$it Punkte" }, openGrid = "Offen", noHistory = "Hier wird jedes Rätsel gespeichert, das du beginnst. Du kannst es fortsetzen oder noch einmal ansehen.",
+    noWords = "Hier erscheinen die Wörter, die du gelöst hast, mit dem Tag der nächsten Wiederholung.", mastered = { m, t -> "$m von $t Wörtern gelernt" },
+    nextReview = { if (it <= 0) "Jetzt wiederholen" else if (it == 1L) "Wiederholung morgen" else "Wiederholung in $it Tagen" },
+    all = "Alle", dueFilter = "Fällig", masteredFilter = "Gelernt", feed = { if (it == null) "Keine Wörter aus den Nachrichten geladen" else "Wörter aus den Nachrichten vom $it" },
+    account = "Konto", accountText = "Speichere deine Rätsel und Wörter und lerne auf jedem Gerät weiter.", email = "E-Mail", password = "Passwort (mindestens 6 Zeichen)",
+    signIn = "Anmelden", signUp = "Konto erstellen", toSignIn = "Ich habe schon ein Konto", toSignUp = "Neues Konto erstellen", forgot = "Passwort vergessen?",
+    resetSent = "Wenn es zu dieser Adresse ein Konto gibt, ist eine E-Mail unterwegs.", privacy = "Deine E-Mail-Adresse, deine Rätsel und dein Fortschritt werden bei Google Firebase gespeichert. Du kannst sie hier jederzeit löschen.",
+    signedInAs = "Angemeldet als",
+    confirmTitle = "Bestätige deine E-Mail-Adresse", confirmText = "Öffne den Link in der E-Mail, die wir dir geschickt haben, und tippe dann auf „Abgleichen“. Schau auch im Spam-Ordner nach. Nur mit einer richtigen Adresse kannst du dein Passwort zurücksetzen.",
+    confirmSent = "Eine neue E-Mail ist unterwegs. Schau auch im Spam-Ordner nach.", confirmAgain = "E-Mail noch einmal senden", syncNow = "Abgleichen", signOut = "Abmelden", delete = "Konto löschen",
+    deleteText = "Damit löschst du dein Konto, alle Rätsel und deinen ganzen Fortschritt, hier und in der Cloud. Das lässt sich nicht rückgängig machen. Gib zur Bestätigung dein Passwort ein.", cancel = "Abbrechen",
+    ranking = "Rangliste der Woche", rankingText = "Wähle einen Spitznamen, um mitzumachen. Andere sehen ihn mit deinen Punkten der Woche. Nimm nicht deinen echten Namen.",
+    nickname = "Spitzname", nicknameRule = "3 bis 20 Buchstaben oder Ziffern", join = "Mitmachen", leave = "Rangliste verlassen", rankingEmpty = "Diese Woche hat noch niemand Punkte.",
+    settings = "Einstellungen",
+    topics = mapOf(Topic.MIXED to "Gemischt", Topic.NEWS to "Nachrichten und Politik", Topic.EVERYDAY to "Alltag", Topic.WORK to "Arbeit und Geld",
+        Topic.TRAVEL to "Unterwegs", Topic.HEALTH to "Gesundheit", Topic.NATURE to "Natur und Wetter", Topic.CULTURE to "Kultur und Sport"),
+    hints = mapOf(HintKind.TRANSLATION to "Bedeutung", HintKind.GAP to "Im Satz", HintKind.DEFINITION to "Auf Deutsch erklärt",
+        HintKind.SYNONYM to "Ähnliches Wort", HintKind.FIRST_LETTER to "Erster Buchstabe"),
+    errors = mapOf(CloudError.OFFLINE to "Keine Verbindung. Deine Rätsel sind auf diesem Gerät gespeichert.", CloudError.WRONG_LOGIN to "E-Mail oder Passwort ist falsch.",
+        CloudError.EMAIL_TAKEN to "Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.", CloudError.BAD_EMAIL to "Prüfe die E-Mail-Adresse.",
+        CloudError.WEAK_PASSWORD to "Das Passwort braucht mindestens 6 Zeichen.", CloudError.TOO_MANY_TRIES to "Zu viele Versuche. Versuch es später noch einmal.",
+        CloudError.SIGNED_OUT to "Bitte melde dich noch einmal an.", CloudError.CONFLICT to "Der Abgleich hat nicht geklappt. Versuch es noch einmal.", CloudError.OTHER to "Etwas ist schiefgegangen. Versuch es später noch einmal."),
+)
+
 val English = Strings(
     Locale.ENGLISH,
     home = "Play", history = "History", words = "My words", profile = "Profile",
@@ -31,7 +69,7 @@ val English = Strings(
     next = "Continue", listen = "Listen", synonyms = "Synonyms", trending = "Trending in Austria", readMore = "Read the news story",
     done = "Grid complete!", doneText = "Tap a word to see its card again. Words you needed help with come back soonest.",
     another = "Next grid", toHome = "Back to start", back = "Back", previous = "Previous word", following = "Next word",
-    clueLanguage = "Clue language", level = "German level", start = "Start",
+    appLanguage = "App language", clueLanguage = "Clue language", level = "German level", start = "Start",
     welcome = "Learn German with crosswords", intro = "Every grid mixes new words with words you are about to forget. Play as many as you like.",
     haveAccount = "I already have an account",
     streak = { if (it == 1) "1 day in a row" else "$it days in a row" }, due = { if (it == 1) "1 word to review" else "$it words to review" }, nothingDue = "No reviews due",
@@ -69,7 +107,7 @@ val Arabic = Strings(
     next = "متابعة", listen = "استمع", synonyms = "مرادفات", trending = "رائج في النمسا", readMore = "اقرأ الخبر",
     done = "اكتملت الشبكة!", doneText = "اضغط على كلمة لترى بطاقتها من جديد. الكلمات التي احتجت فيها إلى مساعدة تعود أولًا.",
     another = "الشبكة التالية", toHome = "العودة إلى البداية", back = "رجوع", previous = "الكلمة السابقة", following = "الكلمة التالية",
-    clueLanguage = "لغة التلميحات", level = "مستوى الألمانية", start = "ابدأ",
+    appLanguage = "لغة التطبيق", clueLanguage = "لغة التلميحات", level = "مستوى الألمانية", start = "ابدأ",
     welcome = "تعلّم الألمانية بالكلمات المتقاطعة", intro = "تجمع كل شبكة بين كلمات جديدة وكلمات أوشكت على نسيانها. العب قدر ما تشاء.",
     haveAccount = "لدي حساب",
     streak = { "أيام متتالية: $it" }, due = { "كلمات للمراجعة: $it" }, nothingDue = "لا توجد مراجعات الآن",
@@ -99,4 +137,4 @@ val Arabic = Strings(
         CloudError.SIGNED_OUT to "يرجى تسجيل الدخول مرة أخرى.", CloudError.CONFLICT to "فشلت المزامنة. حاول مرة أخرى.", CloudError.OTHER to "حدث خطأ. حاول لاحقًا."),
 )
 
-fun strings(l: ClueLanguage) = if (l == ClueLanguage.EN) English else Arabic
+fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic }

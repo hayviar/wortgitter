@@ -21,16 +21,18 @@ class PlayThroughTest {
     private fun shot(name: String) { rule.waitForIdle(); screenshot(name) }
     private fun tab(name: String) = rule.onNode(hasText(name) and hasClickAction() and isSelectable()).performClick()
 
-    @Test fun english() = play("en", "English", "A2", English)
-    @Test fun arabic() = play("ar", "العربية", "A1", Arabic)
+    @Test fun german() = play("de", null, "English", "A2", German)
+    @Test fun ukrainian() = play("uk", null, "Українська", "A1", German)
+    @Test fun english() = play("en", "English", "English", "A2", English)
+    @Test fun arabic() = play("ar", "العربية", "العربية", "A1", Arabic)
 
     @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun smallDarkPhone() {
         val vm = newModel(FakeBackend())
-        vm.configure(ClueLanguage.EN, Level.B1)
+        vm.configure(language = ClueLanguage.AR, level = Level.B1)
         rule.setContent { WortgitterApp(vm) {} }
         shot("small-home")
         vm.newGame(Topic.MIXED); rule.waitForIdle()
-        repeat(2) { rule.onNodeWithText("Hint", substring = true).performClick() }
+        repeat(2) { rule.onNodeWithText(German.hint, substring = true).performClick() }
         shot("small-grid")
         // The first and last cell can both be brought on screen, at a tappable size.
         listOf(vm.entries.minBy { it.slot.row }.cells.first(), vm.entries.maxBy { it.cells.last().first }.cells.last()).forEach { c ->
@@ -39,16 +41,17 @@ class PlayThroughTest {
         }
         rule.onNodeWithContentDescription("Taste ẞ").assertIsDisplayed()
         vm.solveAll(); shot("small-done")
-        rule.onNodeWithText(English.another).assertIsDisplayed()
+        rule.onNodeWithText(German.another).assertIsDisplayed()
         vm.closeGame(); rule.waitForIdle()
-        tab(English.profile); shot("small-profile")
+        tab(German.profile); shot("small-profile")
     }
 
-    private fun play(name: String, language: String, level: String, s: Strings) {
+    private fun play(name: String, app: String?, clues: String, level: String, s: Strings) {
         val vm = newModel()
         val spoken = mutableListOf<String>()
         rule.setContent { WortgitterApp(vm) { spoken += it } }
-        rule.onNodeWithText(language).performClick()
+        app?.let { rule.onAllNodesWithText(it)[0].performClick() }  // German is preselected
+        rule.onAllNodesWithText(clues).onLast().performClick()
         rule.onNodeWithText(level).performClick()
         shot("$name-1-welcome")
         rule.onNodeWithText(s.start).performScrollTo().performClick()

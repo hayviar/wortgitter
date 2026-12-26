@@ -39,8 +39,8 @@ import java.time.format.TextStyle as DayStyle
 
 @Composable
 fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
-    val s = strings(vm.language)
-    CompositionLocalProvider(LocalLayoutDirection provides if (vm.language == ClueLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    val s = strings(vm.profile.app)
+    CompositionLocalProvider(LocalLayoutDirection provides if (vm.profile.app == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {
                 !vm.ready -> Welcome(vm)
@@ -234,11 +234,12 @@ private fun WordsScreen(vm: GameViewModel, s: Strings) {
 
 @Composable
 private fun Welcome(vm: GameViewModel) {
+    var app by remember { mutableStateOf(vm.profile.app) }
     var lang by remember { mutableStateOf(vm.language) }
     var level by remember { mutableStateOf(vm.profile.level) }
     var login by rememberSaveable { mutableStateOf(false) }
-    val s = strings(lang)
-    CompositionLocalProvider(LocalLayoutDirection provides if (lang == ClueLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    val s = strings(app)
+    CompositionLocalProvider(LocalLayoutDirection provides if (app == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(16.dp)) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Sign(MaterialTheme.colorScheme.primaryContainer, Modifier.padding(top = 24.dp, bottom = 8.dp)) { Text("Wortgitter $level", style = MaterialTheme.typography.headlineMedium) }
@@ -251,10 +252,20 @@ private fun Welcome(vm: GameViewModel) {
             }
             Full(s.welcome, MaterialTheme.typography.headlineSmall)
             Full(s.intro)
+            AppLanguageChoice(s, app) { app = it }
             LanguageAndLevel(s, lang, level, { lang = it }, { level = it })
-            Button({ vm.configure(lang, level) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.start) }
-            if (vm.accountsAvailable) TextButton({ login = true }, Modifier.fillMaxWidth()) { Text(s.haveAccount) }
+            Button({ vm.configure(app, lang, level) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.start) }
+            if (vm.accountsAvailable) TextButton({ vm.configure(app, lang, level, start = false); login = true }, Modifier.fillMaxWidth()) { Text(s.haveAccount) }
         }
+    }
+}
+
+@Composable
+fun AppLanguageChoice(s: Strings, app: AppLanguage, onChange: (AppLanguage) -> Unit) {
+    Full(s.appLanguage, MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(AppLanguage.DE to "Deutsch", AppLanguage.EN to "English", AppLanguage.AR to "العربية")
+            .forEach { (l, name) -> FilterChip(app == l, { onChange(l) }, { Text(name) }) }
     }
 }
 
@@ -264,6 +275,7 @@ fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (Clue
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(lang == ClueLanguage.EN, { onLang(ClueLanguage.EN) }, { Text("English") })
         FilterChip(lang == ClueLanguage.AR, { onLang(ClueLanguage.AR) }, { Text("العربية") })
+        FilterChip(lang == ClueLanguage.UK, { onLang(ClueLanguage.UK) }, { Text("Українська") })
     }
     Full(s.level, MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Level.entries.forEach { l -> FilterChip(level == l, { onLevel(l) }, { Text(l.name) }) } }

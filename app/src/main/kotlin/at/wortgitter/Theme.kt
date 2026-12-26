@@ -47,9 +47,12 @@ private val Dark = darkColorScheme(
 private fun sofia(w: FontWeight) = Font(R.font.sofia_sans, w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight)))
 val Sofia = FontFamily(sofia(FontWeight.Normal), sofia(FontWeight.Medium), sofia(FontWeight.Bold))
 
-/** German text inside the Arabic interface must still run left to right, so direction follows the content. */
+/**
+ * "ss01" gives Cyrillic its standard letter shapes; by default Sofia Sans draws the Bulgarian ones.
+ * German text inside the Arabic interface must still run left to right, so direction follows the content.
+ */
 private fun style(size: Int, line: Int, w: FontWeight) =
-    TextStyle(fontFamily = Sofia, fontWeight = w, fontSize = size.sp, lineHeight = line.sp, textDirection = TextDirection.Content)
+    TextStyle(fontFamily = Sofia, fontWeight = w, fontSize = size.sp, lineHeight = line.sp, textDirection = TextDirection.Content, fontFeatureSettings = "ss01")
 
 private val Type = Typography(
     headlineMedium = style(30, 36, FontWeight.Bold), headlineSmall = style(26, 32, FontWeight.Bold),

@@ -93,6 +93,15 @@ class CoreTest {
         }
     }
 
+    @Test fun everyWordIsExplainedInEveryLanguage() {
+        val cyrillic = Regex("[а-щьюяєіїґ’]+", RegexOption.IGNORE_CASE)
+        words.forEach { assertTrue(cyrillic.containsMatchIn(it.uk) && cyrillic.containsMatchIn(it.sentenceUk), it.text) }
+        // Rows saved by older versions have no Ukrainian; English is shown instead.
+        val w = words[0]; val old = WordFile.parseLine(WordFile.encode(w).split("|").take(15).joinToString("|"))
+        assertEquals(w.en, old.translation(ClueLanguage.UK)); assertEquals(w.sentenceEn, old.sentenceIn(ClueLanguage.UK))
+        assertEquals(w, WordFile.parseLine(WordFile.encode(w)))
+    }
+
     @Test fun topics() = Topic.entries.forEach { t ->
         Level.entries.forEach { l ->
             val pick = Planner.pick(words, emptyList(), emptyMap(), l, 20000, topic = t)
@@ -123,7 +132,7 @@ class CoreTest {
     }
 
     @Test fun badFeedRowsAreSkipped() {
-        val good = File(System.getProperty("contentDir"), "words.txt").readLines()[1] + "|Thema|https://example.at/x"
+        val good = WordFile.encode(words[0].copy(trendTopic = "Thema", trendUrl = "https://example.at/x"))
         val got = WordFile.parseLenient("# date\n$good\nbroken|row\n" + good.replace("https", "javascript"))
         assertEquals(listOf("https://example.at/x", null), got.map { it.trendUrl })
         assertEquals(got, got.map { WordFile.parseLine(WordFile.encode(it)) })

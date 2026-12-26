@@ -32,6 +32,7 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
     }
     Heading(s.settings)
     Panel {
+        AppLanguageChoice(s, vm.profile.app) { vm.configure(app = it) }
         LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) })
         Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
     }

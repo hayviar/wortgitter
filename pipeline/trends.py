@@ -18,6 +18,7 @@ ORF_URL = "https://rss.orf.at/news.xml"
 HT = "{https://trends.google.com/trending/rss}"
 FIELDS = ["word", "level", "kind", "article", "form", "theme", "en", "ar", "definition",
           "sentence", "sentence_en", "sentence_ar"]
+COLUMNS = 17  # FIELDS, synonyms, topic, url, uk, sentence_uk
 
 
 def get(url, headers=None):
@@ -84,6 +85,8 @@ def problem(cols):
     """Same rules as WordFile.parseLine in the app. Returns None if the row is fine."""
     if any("|" in c or "\n" in c for c in cols):
         return "separator inside a field"
+    if len(cols) != COLUMNS:
+        return "wrong number of columns"
     word, level, kind, article = cols[:4]
     if not re.fullmatch("[A-ZÄÖÜẞ]{2,10}", grid_form(word)):
         return "word does not fit the grid"
@@ -96,7 +99,7 @@ def problem(cols):
         return "gap is not the word"
     if re.search(rf"\b{re.escape(word)}\b", cols[8], re.I):
         return "definition contains the word"
-    if not all(cols[i].strip() for i in (6, 7, 8, 10, 11)):
+    if not all(cols[i].strip() for i in (6, 7, 8, 10, 11, 15, 16)):
         return "empty field"
 
 
@@ -111,7 +114,7 @@ def match_lexicon(topics, lexicon):
             # Nouns are matched with their capital letter, so "Wahl" does not match "wahl-".
             if any(re.search(rf"\b{re.escape(f)}\b", text) for f in forms(c)):
                 seen.add(c[0])
-                rows.append("|".join([*c, t["topic"].replace("|", " "), t["url"].replace("|", "%7C")]))
+                rows.append("|".join([*c[:13], t["topic"].replace("|", " "), t["url"].replace("|", "%7C"), *c[15:]]))
     return rows
 
 
@@ -136,7 +139,7 @@ help a learner understand these topics, spread over different topics and levels.
 - sentence: an original sentence at the word's level that contains the word once, in exactly the dictionary form, in \
 [square brackets]. It must be generally true or an everyday example. State nothing about real people or the event, and \
 do not copy headlines.
-- en, ar, sentence_en, sentence_ar: natural English and Modern Standard Arabic.
+- en, ar, uk, sentence_en, sentence_ar, sentence_uk: natural English, Modern Standard Arabic and Ukrainian.
 - synonyms: up to 3 German synonyms, preferring Austrian usage. Empty if there is no good one.
 - Leave out topics about violence, death or private lives if a neutral word is not possible.
 - topic: the number of the topic the word belongs to. Prefer topics about Austria. If you do not know what a topic is about, skip it.
@@ -164,10 +167,12 @@ def entries_model():
                        "science", "culture", "sport", "news", "politics", "media"]
         en: str
         ar: str
+        uk: str
         definition: str
         sentence: str
         sentence_en: str
         sentence_ar: str
+        sentence_uk: str
         synonyms: list[str]
         topic: int
         topic_label: str
@@ -204,18 +209,18 @@ def build_rows(text, topics, lexicon):
     taken = {grid_form(line.split("|")[0]) for line in lexicon}
     rows = []
     for e in entries_model().model_validate_json(text).entries:
-        cols = [getattr(e, f).strip() for f in FIELDS]
-        reason = problem([*cols, *e.synonyms, e.topic_label])
-        if not 0 <= e.topic < len(topics):
-            reason = "unknown topic"
+        known_topic = 0 <= e.topic < len(topics)
+        url = topics[e.topic]["url"].replace("|", "%7C") if known_topic else ""
+        cols = [*(getattr(e, f).strip() for f in FIELDS), ", ".join(e.synonyms), e.topic_label.strip(), url,
+                e.uk.strip(), e.sentence_uk.strip()]
+        reason = problem(cols) if known_topic else "unknown topic"
         if grid_form(e.word) in taken:
             reason = "already known"
         if reason:
             print(f"Skipped {e.word}: {reason}", file=sys.stderr)
             continue
         taken.add(grid_form(e.word))
-        t = topics[e.topic]
-        rows.append("|".join([*cols, ", ".join(e.synonyms), e.topic_label.strip(), t["url"].replace("|", "%7C")]))
+        rows.append("|".join(cols))
     return rows
 
 

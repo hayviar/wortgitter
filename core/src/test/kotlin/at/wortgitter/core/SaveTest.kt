@@ -12,7 +12,7 @@ class SaveTest {
     @Test fun mergingIsOrderIndependentAndRepeatable() {
         val r = Random(1)
         repeat(500) {
-            fun p() = Profile(ClueLanguage.entries.random(r), Level.entries.random(r), "ab${r.nextInt(2)}", r.nextLong(3),
+            fun p() = Profile(AppLanguage.entries.random(r), ClueLanguage.entries.random(r), Level.entries.random(r), "ab${r.nextInt(2)}", r.nextLong(3),
                 listOf("a", "b", "c").filter { r.nextBoolean() }.associateWith { Progress(r.nextInt(3), r.nextLong(3), r.nextInt(3)) })
             val (a, b, c) = List(3) { p() }
             assertEquals(Profile.merge(a, b), Profile.merge(b, a))

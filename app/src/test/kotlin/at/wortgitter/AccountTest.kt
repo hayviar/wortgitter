@@ -22,7 +22,7 @@ class AccountTest {
     private val s = English
     private val cloud = FakeBackend()
     private fun idle() = rule.waitForIdle()
-    private fun played(level: Level = Level.A1) = newModel(cloud).apply { configure(ClueLanguage.EN, level); newGame(Topic.MIXED); solveAll(); closeGame() }
+    private fun played(level: Level = Level.A1) = newModel(cloud).apply { configure(AppLanguage.EN, ClueLanguage.EN, level); newGame(Topic.MIXED); solveAll(); closeGame() }
 
     @Test fun signUpAndRankingOnScreen() {
         cloud.signUp("b@example.com", "geheim123").let { cloud.sync(it, Profile(nickname = "Jörg"), emptyMap(), emptySet(), "", 0) }
@@ -59,7 +59,7 @@ class AccountTest {
         idle(); screenshot("account-3-confirm")
         rule.onNodeWithText(s.confirmAgain).performClick()
         rule.onNodeWithText(s.confirmSent).assertExists(); assertEquals(listOf("a@example.com en"), cloud.confirmations)
-        vm.configure(language = ClueLanguage.AR); idle(); screenshot("account-4-confirm-ar"); vm.configure(language = ClueLanguage.EN)
+        vm.configure(app = AppLanguage.AR); idle(); screenshot("account-4-confirm-ar"); vm.configure(app = AppLanguage.EN)
         vm.checkConfirmation(); idle(); assertFalse(vm.account!!.confirmed)
         cloud.confirmed += "a@example.com"
         vm.checkConfirmation(); idle(); assertTrue(vm.account!!.confirmed)
@@ -77,6 +77,16 @@ class AccountTest {
         assertEquals(one.games, two.games); assertEquals(one.profile.progress, two.profile.progress)
         two.open(two.history.first()); assertTrue(two.finished)  // news words of that grid came along
         assertNotNull(newModel(cloud).account)  // still signed in after a restart
+    }
+
+    @Test fun choicesOnTheWelcomeScreenSurviveSigningUp() {
+        val vm = newModel(cloud)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onAllNodesWithText("العربية")[1].performClick(); rule.onNodeWithText("B1").performClick()
+        rule.onNodeWithText(German.haveAccount).performScrollTo().performClick()
+        assertFalse(vm.ready)
+        vm.signUp("a@example.com", "geheim123"); idle()
+        assertEquals(Profile(AppLanguage.DE, ClueLanguage.AR, Level.B1), vm.profile.copy(settingsAt = 0)); assertEquals(listOf("a@example.com de"), cloud.confirmations)
     }
 
     @Test fun twoPeopleOnOnePhoneStaySeparate() {
@@ -119,7 +129,7 @@ class AccountTest {
         ApplicationProvider.getApplicationContext<Application>().getSharedPreferences("wortgitter", 0).edit()
             .putString("language", "AR").putString("level", "A2").putString("progress", "Brot|2|20000|3").commit()
         val vm = newModel()
-        assertTrue(vm.ready); assertEquals(ClueLanguage.AR, vm.language); assertEquals(Level.A2, vm.profile.level)
+        assertTrue(vm.ready); assertEquals(AppLanguage.DE, vm.profile.app); assertEquals(ClueLanguage.AR, vm.language); assertEquals(Level.A2, vm.profile.level)
         assertEquals(mapOf("Brot" to Progress(2, 20000, 3)), vm.profile.progress); assertEquals(1, vm.dueCount)
     }
 }
