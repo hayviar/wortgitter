@@ -264,7 +264,7 @@ private fun Welcome(vm: GameViewModel) {
 fun AppLanguageChoice(s: Strings, app: AppLanguage, onChange: (AppLanguage) -> Unit) {
     Full(s.appLanguage, MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(AppLanguage.DE to "Deutsch", AppLanguage.EN to "English", AppLanguage.AR to "العربية", AppLanguage.UK to "Українська")
+        listOf(AppLanguage.DE to "Deutsch", AppLanguage.EN to "English", AppLanguage.AR to "العربية", AppLanguage.UK to "Українська", AppLanguage.ID to "Bahasa Indonesia")
             .forEach { (l, name) -> FilterChip(app == l, { onChange(l) }, { Text(name) }) }
     }
 }

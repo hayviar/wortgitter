@@ -26,7 +26,7 @@ class PlayThroughTest {
         listOf(0, 1, 2, 5, 11, 12, 21, 22, 111).map { plural(it, "слово", "слова", "слів") })
 
     @Test fun german() = play("de", null, "English", "A2", German)
-    @Test fun indonesianExplanations() = play("id", null, "Bahasa Indonesia", "A1", German)
+    @Test fun indonesian() = play("id", "Bahasa Indonesia", "Bahasa Indonesia", "A1", Indonesian)
     @Test fun ukrainian() = play("uk", "Українська", "Українська", "A1", Ukrainian)
     @Test fun english() = play("en", "English", "English", "A2", English)
     @Test fun arabic() = play("ar", "العربية", "العربية", "A1", Arabic)
@@ -52,6 +52,8 @@ class PlayThroughTest {
         vm.configure(app = AppLanguage.UK); rule.waitForIdle()
         rule.onNodeWithText(Ukrainian.level).performScrollTo(); shot("small-settings-uk")
         tab(Ukrainian.home); shot("small-home-uk")
+        vm.configure(app = AppLanguage.ID); shot("small-home-id")
+        tab(Indonesian.profile); shot("small-profile-id")
     }
 
     private fun play(name: String, app: String?, clues: String, level: String, s: Strings) {

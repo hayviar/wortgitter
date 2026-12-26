@@ -37,7 +37,7 @@ data class Game(
 }
 
 /** Language of buttons and texts. [ClueLanguage] is separate: it is the language words are explained in. */
-enum class AppLanguage { DE, EN, AR, UK }
+enum class AppLanguage { DE, EN, AR, UK, ID }
 
 /** Everything about a learner except the grids. */
 @Serializable

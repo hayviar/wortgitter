@@ -182,4 +182,42 @@ val Ukrainian = Strings(
         CloudError.SIGNED_OUT to "Увійдіть ще раз.", CloudError.CONFLICT to "Не вдалося синхронізувати. Спробуйте ще раз.", CloudError.OTHER to "Щось пішло не так. Спробуйте пізніше."),
 )
 
-fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic; AppLanguage.UK -> Ukrainian }
+val Indonesian = Strings(
+    Locale.forLanguageTag("id"),
+    home = "Main", history = "Riwayat", words = "Kata", profile = "Profil",
+    across = "mendatar", down = "menurun", hint = "Petunjuk", reveal = "Tampilkan jawaban", moreHints = "Petunjuk habis",
+    whichArticle = "Artikel yang mana?", correct = "Benar!", wrongArticle = { "Yang benar “$it”. Kata ini muncul lagi besok." },
+    next = "Lanjut", listen = "Dengarkan", synonyms = "Sinonim", trending = "Berita terkini di Austria", readMore = "Baca beritanya",
+    done = "Selesai!", doneText = "Ketuk sebuah kata untuk melihat kartunya lagi. Kata yang perlu bantuan akan muncul lagi paling cepat.",
+    another = "Main lagi", toHome = "Ke halaman awal", back = "Kembali", previous = "Kata sebelumnya", following = "Kata berikutnya",
+    appLanguage = "Bahasa aplikasi", clueLanguage = "Bahasa penjelasan", level = "Tingkat bahasa Jerman", start = "Mulai",
+    welcome = "Belajar bahasa Jerman dengan teka-teki silang", intro = "Setiap teka-teki memadukan kata baru dengan kata yang hampir kamu lupakan. Mainkan sebanyak yang kamu mau.",
+    haveAccount = "Saya sudah punya akun",
+    streak = { "$it hari berturut-turut" }, due = { "$it kata untuk diulang" }, nothingDue = "Tidak ada yang perlu diulang",
+    resume = "Lanjutkan teka-teki", newGrid = "Teka-teki baru", newGridText = "Semua topik dan kata yang perlu diulang", chooseTopic = "Atau pilih topik",
+    fresh = { "$it kata baru" },
+    solved = { a, b -> "$a dari $b kata" }, points = { "$it poin" }, openGrid = "Belum selesai", noHistory = "Setiap teka-teki yang kamu mulai disimpan di sini. Kamu bisa melanjutkannya atau melihatnya lagi.",
+    noWords = "Kata yang sudah kamu jawab muncul di sini, beserta hari pengulangan berikutnya.", mastered = { m, t -> "$m dari $t kata dikuasai" },
+    nextReview = { if (it <= 0) "Ulangi sekarang" else if (it == 1L) "Diulang besok" else "Diulang $it hari lagi" },
+    all = "Semua", dueFilter = "Perlu diulang", masteredFilter = "Dikuasai", feed = { if (it == null) "Kata dari berita belum dimuat" else "Kata dari berita tanggal $it" },
+    account = "Akun", accountText = "Simpan teka-teki dan kata-katamu, lalu lanjutkan belajar di perangkat mana pun.", email = "Email", password = "Kata sandi (minimal 6 karakter)",
+    signIn = "Masuk", signUp = "Buat akun", toSignIn = "Saya sudah punya akun", toSignUp = "Buat akun baru", forgot = "Lupa kata sandi?",
+    resetSent = "Jika ada akun dengan alamat ini, email sedang dikirim.", privacy = "Alamat email, teka-teki, dan kemajuan belajarmu disimpan di Google Firebase. Kamu bisa menghapusnya di sini kapan saja.",
+    signedInAs = "Masuk sebagai",
+    confirmTitle = "Konfirmasi alamat emailmu", confirmText = "Buka tautan di email yang kami kirim, lalu ketuk “Sinkronkan”. Periksa juga folder spam. Kamu hanya bisa mengatur ulang kata sandi jika alamatnya benar.",
+    confirmSent = "Email baru sedang dikirim. Periksa juga folder spam.", confirmAgain = "Kirim ulang email", syncNow = "Sinkronkan", signOut = "Keluar", delete = "Hapus akun",
+    deleteText = "Ini akan menghapus akunmu, semua teka-teki, dan seluruh kemajuan belajarmu, di perangkat ini dan di cloud. Tindakan ini tidak bisa dibatalkan. Masukkan kata sandi untuk mengonfirmasi.", cancel = "Batal",
+    ranking = "Peringkat minggu ini", rankingText = "Pilih nama panggilan untuk ikut serta. Orang lain bisa melihatnya bersama poinmu minggu ini. Jangan gunakan nama aslimu.",
+    nickname = "Nama panggilan", nicknameRule = "3 sampai 20 huruf atau angka", join = "Ikut serta", leave = "Keluar dari peringkat", rankingEmpty = "Belum ada yang mendapat poin minggu ini.",
+    settings = "Pengaturan",
+    topics = mapOf(Topic.MIXED to "Campuran", Topic.NEWS to "Berita dan politik", Topic.EVERYDAY to "Kehidupan sehari-hari", Topic.WORK to "Pekerjaan dan uang",
+        Topic.TRAVEL to "Perjalanan", Topic.HEALTH to "Kesehatan", Topic.NATURE to "Alam dan cuaca", Topic.CULTURE to "Budaya dan olahraga"),
+    hints = mapOf(HintKind.TRANSLATION to "Arti", HintKind.GAP to "Dalam kalimat", HintKind.DEFINITION to "Penjelasan dalam bahasa Jerman",
+        HintKind.SYNONYM to "Kata serupa", HintKind.FIRST_LETTER to "Huruf pertama"),
+    errors = mapOf(CloudError.OFFLINE to "Tidak ada koneksi. Teka-tekimu tersimpan di perangkat ini.", CloudError.WRONG_LOGIN to "Email atau kata sandi salah.",
+        CloudError.EMAIL_TAKEN to "Email ini sudah punya akun. Silakan masuk.", CloudError.BAD_EMAIL to "Periksa alamat emailnya.",
+        CloudError.WEAK_PASSWORD to "Kata sandi harus minimal 6 karakter.", CloudError.TOO_MANY_TRIES to "Terlalu banyak percobaan. Coba lagi nanti.",
+        CloudError.SIGNED_OUT to "Silakan masuk lagi.", CloudError.CONFLICT to "Sinkronisasi gagal. Coba lagi.", CloudError.OTHER to "Terjadi kesalahan. Coba lagi nanti."),
+)
+
+fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic; AppLanguage.UK -> Ukrainian; AppLanguage.ID -> Indonesian }
