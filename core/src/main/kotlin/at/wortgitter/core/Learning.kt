@@ -48,7 +48,25 @@ enum class Topic(val themes: Set<String>) {
     fun fits(w: Word) = this == MIXED || w.theme in themes || (this == NEWS && w.trendTopic != null)
 }
 
+/** Areas of the words for the B1 exam. The words themselves are in exam-b1.txt. */
+enum class ExamArea { ALL, OFFICE, WORK, HEALTH, HOME, SOCIETY }
+
+object ExamWords {
+    /** One area per line: "OFFICE|word, word". ALL holds every word. */
+    fun parse(text: String): Map<ExamArea, Set<String>> {
+        val areas = text.lineSequence().filter { "|" in it && !it.startsWith("#") }
+            .associate { ExamArea.valueOf(it.substringBefore("|")) to it.substringAfter("|").split(",").map(String::trim).toSet() }
+        return areas + (ExamArea.ALL to areas.values.flatten().toSet())
+    }
+}
+
 object Planner {
+    /** Only words of the exam list, whatever the learner's own level is. */
+    fun pickExam(
+        lexicon: List<Word>, words: Set<String>, progress: Map<String, Progress>, today: Long,
+        round: Int = 0, avoid: Set<String> = emptySet(), count: Int = 9,
+    ): List<Word> = choose(lexicon.filter { it.text in words }, emptyList(), progress, Level.B1, today, round, avoid, count, 0)
+
     /**
      * Words for one grid: about 70 % due reviews (most overdue first) and 30 % new ones, gaps filled from either side.
      * When neither is left, already known words are practised again. [round] varies the choice between grids of one day;

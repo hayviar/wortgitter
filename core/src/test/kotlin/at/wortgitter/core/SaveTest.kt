@@ -7,6 +7,14 @@ import kotlin.test.*
 
 class SaveTest {
     private val slot = GameSlot("Brot", 0, 0, true, 1, ClueStage.TRANSLATION)
+    @Test fun examGridStaysReadableForOlderVersions() {
+        val g = game("1", 5).copy(exam = ExamArea.WORK)
+        val text = SaveJson.encodeToString(Game.serializer(), g)
+        assertEquals(g, SaveJson.decodeFromString(Game.serializer(), text))
+        assertTrue("\"topic\":\"MIXED\"" in text)
+        assertEquals(null, SaveJson.decodeFromString(Game.serializer(), text.replace("\"WORK\"", "\"LATER\"")).exam)  // an area of a future version
+    }
+
     private fun game(id: String, at: Long, vararg s: GameSlot) = Game(id, at, at, Level.A1, Topic.MIXED, s.toList())
 
     @Test fun mergingIsOrderIndependentAndRepeatable() {

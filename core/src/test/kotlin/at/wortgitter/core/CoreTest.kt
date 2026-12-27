@@ -120,6 +120,25 @@ class CoreTest {
         }
     }
 
+    @Test fun examWords() {
+        val exam = ExamWords.parse(File(System.getProperty("contentDir"), "exam-b1.txt").readText())
+        assertEquals(ExamArea.entries.toSet(), exam.keys)
+        assertEquals(emptySet(), exam.getValue(ExamArea.ALL) - words.map { it.text }.toSet())
+        assertEquals(exam.getValue(ExamArea.ALL).size, (ExamArea.entries - ExamArea.ALL).sumOf { exam.getValue(it).size }, "each word is in one area")
+        for ((area, list) in exam) {
+            var progress = mapOf<String, Progress>(); var last = emptySet<String>()
+            repeat(60) { round ->  // goes on after every word has been seen
+                val pick = Planner.pickExam(words, list, progress, 20000, round, last)
+                assertEquals(9, pick.toSet().size); assertTrue(pick.all { it.text in list })
+                val g = GridGenerator.generate(pick.map { it.answer }, round.toLong()); assertLegal(g)
+                last = pick.map { it.text }.toSet()
+                g.placements.forEach { p -> pick.first { it.answer == p.word }.let { progress = progress + (it.text to Scheduler.review(progress[it.text], 0, false, 20000)) } }
+            }
+            println("$area: ${progress.size} of ${list.size} practised after 60 grids")
+            assertEquals(list, progress.keys)
+        }
+    }
+
     @Test fun everyThemeBelongsToATopic() {
         val known = Topic.entries.flatMap { it.themes }.toSet()
         assertEquals(emptySet(), words.map { it.theme }.toSet() - known)

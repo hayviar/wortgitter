@@ -22,7 +22,10 @@ class Strings(
     val ranking: String, val rankingText: String, val nickname: String, val nicknameRule: String, val join: String, val leave: String, val rankingEmpty: String,
     val settings: String, val ageCheck: String, val reminder: String, val reminderText: String, val reminderTitle: String, val reminderBlocked: String, val openSettings: String,
     val export: String, val exportText: String, val exported: String, val topics: Map<Topic, String>, val hints: Map<HintKind, String>, val errors: Map<CloudError, String>,
-)
+    val exam: String, val examPractised: (Int, Int) -> String, val examNote: String, val examAreas: Map<ExamArea, String>,
+) {
+    fun title(g: Game) = g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: topics.getValue(g.topic)
+}
 
 val German = Strings(
     Locale.forLanguageTag("de-AT"),
@@ -53,6 +56,8 @@ val German = Strings(
     nickname = "Spitzname", nicknameRule = "3 bis 20 Buchstaben oder Ziffern", join = "Mitmachen", leave = "Rangliste verlassen", rankingEmpty = "Diese Woche hat noch niemand Punkte.",
     settings = "Einstellungen",
     ageCheck = "Ich bin mindestens 14 Jahre alt, oder meine Eltern sind mit dem Konto einverstanden.",
+    exam = "Prüfungswörter B1", examPractised = { n, all -> "$n von $all Wörtern geübt" }, examNote = "Unsere eigene Auswahl für typische Themen, keine offizielle Liste.",
+    examAreas = mapOf(ExamArea.ALL to "Alle", ExamArea.OFFICE to "Ämter", ExamArea.WORK to "Arbeit", ExamArea.HEALTH to "Gesundheit", ExamArea.HOME to "Wohnen und Geld", ExamArea.SOCIETY to "Zusammenleben"),
     reminder = "Tägliche Erinnerung", reminderText = "Eine Nachricht am Tag, aber nur, wenn du noch nicht gespielt hast.", reminderTitle = "Zeit für Deutsch",
     reminderBlocked = "Benachrichtigungen sind für Wortgitter ausgeschaltet. Erlaube sie in den Einstellungen des Handys.", openSettings = "Einstellungen öffnen",
     export = "Meine Daten herunterladen", exportText = "Speichert deine Rätsel, Wörter, Einstellungen und Kontodaten als Datei auf deinem Gerät.", exported = "Deine Daten sind gespeichert.",
@@ -95,6 +100,8 @@ val English = Strings(
     nickname = "Nickname", nicknameRule = "3 to 20 letters or digits", join = "Join", leave = "Leave ranking", rankingEmpty = "Nobody has scored yet this week.",
     settings = "Settings",
     ageCheck = "I am at least 14 years old, or my parents agree to this account.",
+    exam = "Exam words B1", examPractised = { n, all -> "$n of $all words practised" }, examNote = "Our own choice for typical topics, not an official list.",
+    examAreas = mapOf(ExamArea.ALL to "All", ExamArea.OFFICE to "Offices", ExamArea.WORK to "Work", ExamArea.HEALTH to "Health", ExamArea.HOME to "Home and money", ExamArea.SOCIETY to "Living together"),
     reminder = "Daily reminder", reminderText = "One notification a day, but only if you haven't played yet.", reminderTitle = "Time for German",
     reminderBlocked = "Notifications are turned off for Wortgitter. Allow them in your phone's settings.", openSettings = "Open settings",
     export = "Download my data", exportText = "Saves your grids, words, settings and account details as a file on your device.", exported = "Your data has been saved.",
@@ -137,6 +144,8 @@ val Arabic = Strings(
     nickname = "الاسم المستعار", nicknameRule = "من 3 إلى 20 حرفًا أو رقمًا", join = "انضم", leave = "مغادرة الترتيب", rankingEmpty = "لم يسجل أحد نقاطًا هذا الأسبوع بعد.",
     settings = "الإعدادات",
     ageCheck = "عمري 14 عامًا على الأقل، أو والداي موافقان على هذا الحساب.",
+    exam = "كلمات امتحان B1", examPractised = { n, all -> "تدربت على $n من $all كلمة" }, examNote = "اختيارنا الخاص لمواضيع شائعة، وليست قائمة رسمية.",
+    examAreas = mapOf(ExamArea.ALL to "الكل", ExamArea.OFFICE to "الدوائر الرسمية", ExamArea.WORK to "العمل", ExamArea.HEALTH to "الصحة", ExamArea.HOME to "السكن والمال", ExamArea.SOCIETY to "العيش المشترك"),
     reminder = "تذكير يومي", reminderText = "إشعار واحد في اليوم، فقط إذا لم تلعب بعد.", reminderTitle = "حان وقت الألمانية",
     reminderBlocked = "الإشعارات متوقفة لتطبيق Wortgitter. اسمح بها في إعدادات الهاتف.", openSettings = "فتح الإعدادات",
     export = "تنزيل بياناتي", exportText = "يحفظ شبكاتك وكلماتك وإعداداتك وبيانات حسابك في ملف على جهازك.", exported = "تم حفظ بياناتك.",
@@ -186,6 +195,8 @@ val Ukrainian = Strings(
     nickname = "Псевдонім", nicknameRule = "Від 3 до 20 літер або цифр", join = "Приєднатися", leave = "Вийти з рейтингу", rankingEmpty = "Цього тижня ще ніхто не набрав балів.",
     settings = "Налаштування",
     ageCheck = "Мені щонайменше 14 років, або мої батьки згодні на цей обліковий запис.",
+    exam = "Слова до іспиту B1", examPractised = { n, all -> "Опрацьовано слів: $n з $all" }, examNote = "Наша власна добірка на типові теми, а не офіційний список.",
+    examAreas = mapOf(ExamArea.ALL to "Усі", ExamArea.OFFICE to "Установи", ExamArea.WORK to "Робота", ExamArea.HEALTH to "Здоров’я", ExamArea.HOME to "Житло та гроші", ExamArea.SOCIETY to "Життя разом"),
     reminder = "Щоденне нагадування", reminderText = "Одне сповіщення на день, лише якщо ви ще не грали.", reminderTitle = "Час для німецької",
     reminderBlocked = "Сповіщення для Wortgitter вимкнено. Дозвольте їх у налаштуваннях телефону.", openSettings = "Відкрити налаштування",
     export = "Завантажити мої дані", exportText = "Зберігає ваші кросворди, слова, налаштування та дані облікового запису у файл на пристрої.", exported = "Ваші дані збережено.",
@@ -228,6 +239,8 @@ val Indonesian = Strings(
     nickname = "Nama panggilan", nicknameRule = "3 sampai 20 huruf atau angka", join = "Ikut serta", leave = "Keluar dari peringkat", rankingEmpty = "Belum ada yang mendapat poin minggu ini.",
     settings = "Pengaturan",
     ageCheck = "Saya berusia minimal 14 tahun, atau orang tua saya menyetujui akun ini.",
+    exam = "Kata ujian B1", examPractised = { n, all -> "$n dari $all kata sudah dilatih" }, examNote = "Pilihan kami sendiri untuk topik umum, bukan daftar resmi.",
+    examAreas = mapOf(ExamArea.ALL to "Semua", ExamArea.OFFICE to "Kantor pemerintah", ExamArea.WORK to "Pekerjaan", ExamArea.HEALTH to "Kesehatan", ExamArea.HOME to "Rumah dan uang", ExamArea.SOCIETY to "Hidup bersama"),
     reminder = "Pengingat harian", reminderText = "Satu notifikasi per hari, hanya jika kamu belum bermain.", reminderTitle = "Saatnya belajar bahasa Jerman",
     reminderBlocked = "Notifikasi untuk Wortgitter dimatikan. Izinkan di pengaturan ponselmu.", openSettings = "Buka pengaturan",
     export = "Unduh data saya", exportText = "Menyimpan teka-teki, kata, pengaturan, dan data akunmu sebagai file di perangkatmu.", exported = "Datamu sudah disimpan.",

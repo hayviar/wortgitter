@@ -30,7 +30,7 @@ fun PlayScreen(vm: GameViewModel, s: Strings) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = if (isSmall()) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(vm::closeGame) { Icon(Icons.AutoMirrored.Filled.ArrowBack, s.back) }
-            Text(s.topics.getValue(g.topic), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(s.title(g), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Text(s.solved(g.solvedCount, g.slots.size), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -64,7 +64,7 @@ private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fil
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ vm.newGame(g.topic) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ vm.newGame(g.topic, g.exam) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
     }
 }
 

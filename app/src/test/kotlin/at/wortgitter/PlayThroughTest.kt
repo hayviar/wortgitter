@@ -58,6 +58,20 @@ class PlayThroughTest {
         tab(Indonesian.profile); shot("small-profile-id")
     }
 
+    @Test fun examSection() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A1)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(German.exam).performScrollTo(); shot("exam-home")
+        rule.onNodeWithText("Ämter").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(ExamArea.OFFICE, vm.game!!.exam); assertEquals(Level.B1, vm.game!!.level)
+        rule.onNodeWithText("Prüfungswörter B1: Ämter").assertExists(); shot("exam-grid")
+        vm.solveAll(); rule.waitForIdle()
+        assertEquals(vm.entries.size, vm.examPractised(ExamArea.OFFICE)); assertEquals(vm.entries.size, vm.examPractised(ExamArea.ALL))
+        rule.onNodeWithText(German.another).performClick(); assertEquals(ExamArea.OFFICE, vm.game!!.exam); assertFalse(vm.finished)
+        vm.closeGame(); rule.waitForIdle()
+        for (l in listOf(AppLanguage.AR, AppLanguage.UK, AppLanguage.ID)) { vm.configure(app = l); rule.waitForIdle(); rule.onNodeWithText(strings(l).examNote).performScrollTo(); shot("exam-$l") }
+    }
+
     /** Words from earlier days stay available, also on another phone that has not loaded them. */
     @Test fun earlierNewsWordsArePlayed() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()

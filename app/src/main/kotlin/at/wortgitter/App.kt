@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -121,7 +122,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
                     MiniGrid(g, g.slots.map(vm::entry), 72.dp)
                     Column(Modifier.weight(1f)) {
                         Full(s.resume, MaterialTheme.typography.titleMedium)
-                        Full("${s.topics.getValue(g.topic)} · ${s.solved(g.solvedCount, g.slots.size)}", MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+                        Full("${s.title(g)} · ${s.solved(g.solvedCount, g.slots.size)}", MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
                     }
                 }
             }
@@ -130,6 +131,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             Full(s.newGrid, MaterialTheme.typography.headlineSmall, Ink)
             Full(if (vm.dueCount > 0) s.due(vm.dueCount) else s.newGridText, MaterialTheme.typography.bodyMedium, Ink)
         }
+        ExamPanel(vm, s)
         Heading(s.chooseTopic)
         Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
@@ -147,6 +149,21 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
     }
 }
 
+
+@Composable
+private fun ExamPanel(vm: GameViewModel, s: Strings) {
+    val colors = MaterialTheme.colorScheme
+    val total = vm.examTotal(ExamArea.ALL); val practised = vm.examPractised(ExamArea.ALL)
+    Panel {
+        Heading(s.exam)
+        Full(s.examPractised(practised, total), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+        LinearProgressIndicator({ practised.toFloat() / total }, Modifier.fillMaxWidth().clearAndSetSemantics {}, trackColor = colors.primaryContainer.copy(alpha = .2f), drawStopIndicator = {})
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExamArea.entries.forEach { a -> AssistChip({ vm.newGame(Topic.MIXED, a) }, { Text(s.examAreas.getValue(a)) }) }
+        }
+        Full(s.examNote, MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+    }
+}
 
 @Composable
 private fun WeekStrip(vm: GameViewModel, s: Strings) {
@@ -186,7 +203,7 @@ private fun HistoryScreen(vm: GameViewModel, s: Strings) {
                     Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     MiniGrid(g, g.slots.map(vm::entry), 60.dp)
                     Column(Modifier.weight(1f)) {
-                        Full("${s.topics.getValue(g.topic)} · ${g.level}", MaterialTheme.typography.titleSmall)
+                        Full("${s.title(g)} · ${g.level}", MaterialTheme.typography.titleSmall)
                         val time = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(g.startedAt).atZone(zone))
                         Full(if (g.finishedAt != null) "$time · ${s.points(g.points)}" else "$time · ${s.openGrid} · ${s.solved(g.solvedCount, g.slots.size)}", MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                         Text(g.slots.filter { it.solved }.joinToString(", ") { it.word }, Modifier.fillMaxWidth(), textAlign = atStart(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
