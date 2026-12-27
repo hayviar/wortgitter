@@ -116,7 +116,7 @@ private fun CluePanel(vm: GameViewModel, s: Strings) {
             IconButton({ vm.step(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, s.following) }
         }
         Column(Modifier.padding(end = 10.dp).heightIn(max = if (isSmall()) 84.dp else 150.dp).verticalScroll(scroll), Arrangement.spacedBy(3.dp)) {
-            Full(Clues.clue(e.word, slot.stage, vm.language), MaterialTheme.typography.titleLarge)
+            Full(Clues.clue(e.word, vm.stage(e), vm.language), MaterialTheme.typography.titleLarge)
             ladder.take(slot.hints).forEach { h ->
                 Full(s.hints.getValue(h), MaterialTheme.typography.labelSmall, quiet)
                 Full(Clues.text(e.word, h, vm.language))
