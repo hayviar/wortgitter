@@ -37,5 +37,19 @@ class Tests(unittest.TestCase):
         self.assertIn("0. beispiel: Zwei Lawinen", sent["messages"][0]["content"])
 
 
+    def test_news_words_are_kept_once(self):
+        a, b = LEX[0].split("|"), LEX[1].split("|")
+        news = "|".join([*a[:13], "Thema", "https://example.at/x", *a[15:]])
+        builtin = "|".join([*b[:13], "Thema", "", *b[15:]])
+        first = trends.collect_words([], [news, builtin], LEX[1:])
+        self.assertEqual([LEX[0]], first)  # same row, but without topic and link
+        self.assertEqual([LEX[0]], trends.collect_words(first, [news], LEX[1:]))
+        self.assertEqual([], trends.collect_words(first, [], LEX))  # built in by now
+
+    def test_collection_is_readable(self):
+        rows = [r.split("|") for r in trends.rows_of(trends.ROOT / "content/news-words.txt")]
+        self.assertTrue(rows and all(trends.problem(r) is None and r[13] == r[14] == "" for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

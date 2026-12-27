@@ -4,6 +4,7 @@ Sources: X trends for Austria (needs X_BEARER_TOKEN, billed per request by X), O
 Trends only decide WHICH words are taught. Clues and sentences are original; no posts or headlines are copied.
 With ANTHROPIC_API_KEY, Claude picks new words and writes the entries. Without it, words
 from content/words.txt that occur in today's headlines are marked as trending.
+New words are also added to content/news-words.txt, which keeps every news word for good.
 """
 import argparse, datetime, json, os, re, sys, urllib.request
 import xml.etree.ElementTree as ET
@@ -227,18 +228,39 @@ def build_rows(text, topics, lexicon):
     return rows
 
 
+def rows_of(path):
+    return [l for l in path.read_text("utf-8").splitlines() if l and l[0] != "#"] if path.exists() else []
+
+
+def collect_words(old, new, lexicon):
+    """The permanent collection: without topic and link, each word once, and none that the app has built in."""
+    taken = {grid_form(line.split("|")[0]) for line in lexicon}
+    out = []
+    for line in [*old, *new]:
+        c = line.split("|")
+        if grid_form(c[0]) not in taken:
+            taken.add(grid_form(c[0]))
+            out.append("|".join([*c[:13], "", "", *c[15:]]))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=ROOT / "content" / "trends.txt")
+    ap.add_argument("--collection", type=Path, default=ROOT / "content" / "news-words.txt")
     args = ap.parse_args()
-    lexicon = [l for l in (ROOT / "content" / "words.txt").read_text("utf-8").splitlines() if l and l[0] != "#"]
+    lexicon, collection = rows_of(ROOT / "content" / "words.txt"), rows_of(args.collection)
+    known = lexicon + collection
     topics = collect()
     if not topics:
         sys.exit("No trends available; keeping the previous file.")
-    rows = match_lexicon(topics, lexicon)
+    rows = match_lexicon(topics, known)
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
-            rows = write_with_claude(topics, lexicon) + rows
+            new = write_with_claude(topics, known)
+            rows = new + rows
+            collection = collect_words(collection, new, lexicon)
+            args.collection.write_text("# Every news word so far\n" + "\n".join(collection) + "\n", "utf-8")
         except Exception as e:
             print(f"No new words today: {e}", file=sys.stderr)
     if not rows:
