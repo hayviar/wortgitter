@@ -58,6 +58,55 @@ class PlayThroughTest {
         tab(Indonesian.profile); shot("small-profile-id")
     }
 
+    @Test fun grammarRound() {
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        shot("grammar-home")
+        rule.onNodeWithText(German.grammar).performClick(); rule.waitForIdle(); assertEquals(Level.A2, vm.grammarLevel); shot("grammar-topics")
+        rule.onNodeWithText("Vergleichen").assertExists(); rule.onNodeWithText("Präteritum").assertDoesNotExist()
+        rule.onNodeWithText("B1").performClick(); rule.onNodeWithText("Präteritum").assertExists(); rule.onNodeWithText("A2").performClick()
+        rule.onNodeWithText(German.grammarMixed).performClick()
+        val seen = mutableSetOf<GrammarTopic>()
+        repeat(10) { n ->
+            rule.waitForIdle(); val q = vm.grammarRound!!.question!!; val i = q.item
+            rule.onNodeWithText(i.question).assertExists(); assertNotNull(vm.grammarMeaning(i))
+            val answer = if (n == 0) q.options.first { it != i.right } else i.right
+            rule.onNode(hasText(answer) and hasClickAction()).performScrollTo().performClick(); rule.waitForIdle()
+            rule.onNodeWithText(if (n == 0) German.solution(i.right) else German.correct).assertExists()
+            rule.onNodeWithText(GrammarRules.text(i.rule, ClueLanguage.EN)).assertExists()
+            if (seen.add(i.topic)) shot("grammar-${i.topic}")
+            rule.onNodeWithText(German.listen).performScrollTo().performClick(); assertTrue(said.last(), "/" !in said.last() && "→" !in said.last() && "_" !in said.last())
+            rule.onNodeWithText(German.next).performClick()
+        }
+        assertEquals(5, seen.size)
+        rule.onNodeWithText("9 von 10 richtig").assertExists(); shot("grammar-done")
+        val saved = newModel(); assertEquals(10, saved.profile.grammar.size); assertEquals(1, saved.activeDays.size)
+        assertEquals(9, vm.grammarTopics().sumOf(vm::grammarKnown))
+        rule.onNodeWithText(German.toTopics).performClick(); rule.waitForIdle(); shot("grammar-topics-after")
+        rule.onNodeWithText("Mehrzahl").performClick(); assertTrue(vm.grammarRound!!.questions.all { it.item.topic == GrammarTopic.PLURAL && it.item.level == Level.A2 })
+        rule.onNodeWithContentDescription(German.back).performClick(); rule.onNodeWithContentDescription(German.back).performClick()
+        rule.onNodeWithText(German.newGrid).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun grammarSmallPhone() {
+        val vm = newModel(); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) {} }
+        for ((a, l, level) in listOf(Triple(AppLanguage.AR, ClueLanguage.AR, Level.B1), Triple(AppLanguage.UK, ClueLanguage.UK, Level.B1), Triple(AppLanguage.ID, ClueLanguage.ID, Level.A1))) {
+            vm.configure(app = a, language = l, level = level); shot("small-grammar-home-$a")
+            vm.openGrammar(); shot("small-grammar-topics-$a")
+            vm.newGrammarRound(GrammarTopic.CASES); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("small-grammar-$a")
+            rule.onNodeWithText(strings(a).next).assertIsDisplayed()
+            vm.closeGrammarRound(); vm.closeGrammar()
+        }
+    }
+
+    @Test fun everyGrammarRuleIsTranslated() {
+        val text = ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("grammar.txt").bufferedReader().readText()
+        assertEquals(Grammar.parse(text).map { it.rule }.toSet(), GrammarRules.rules.keys)
+        assertTrue(GrammarRules.rules.values.all { it.size == ClueLanguage.entries.size && it.toSet().size == it.size })
+    }
+
     private val sample = """{"date":"2026-12-27","title":"Viel Schnee in den Bergen","url":"https://example.at/1","sentences":[
         {"de":"In den Bergen liegt jetzt viel Schnee.","en":"There is a lot of snow in the mountains now.","ar":"يوجد الآن ثلج كثير في الجبال.","uk":"У горах зараз багато снігу.","id":"Sekarang ada banyak salju di pegunungan."},
         {"de":"Bei viel Schnee kann es eine Lawine geben.","en":"With a lot of snow there can be an avalanche.","ar":"مع الثلج الكثير قد يحدث انهيار ثلجي.","uk":"Коли багато снігу, може зійти лавина.","id":"Kalau salju banyak, bisa terjadi longsoran salju."},

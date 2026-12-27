@@ -51,17 +51,17 @@ data class Profile(
     val nickname: String = "",
     val settingsAt: Long = 0,
     val progress: Map<String, Progress> = emptyMap(),
-    /** Days since 1970-01-01 with a finished quick round. They count for the streak like days with a finished grid. */
+    /** Days since 1970-01-01 with a finished quick or grammar round. They count for the streak like days with a finished grid. */
     val roundDays: Set<Long> = emptySet(),
+    /** Grammar questions by [GrammarItem.key]. */
+    val grammar: Map<String, Progress> = emptyMap(),
 ) {
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
             val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}" }))
             val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box })
-            val words = (a.progress.keys + b.progress.keys).sorted().associateWith { w ->
-                listOfNotNull(a.progress[w], b.progress[w]).maxWith(best)
-            }
-            return settings.copy(progress = words, roundDays = (a.roundDays + b.roundDays).toSortedSet())
+            fun join(x: Map<String, Progress>, y: Map<String, Progress>) = (x.keys + y.keys).sorted().associateWith { listOfNotNull(x[it], y[it]).maxWith(best) }
+            return settings.copy(progress = join(a.progress, b.progress), grammar = join(a.grammar, b.grammar), roundDays = (a.roundDays + b.roundDays).toSortedSet())
         }
     }
 }

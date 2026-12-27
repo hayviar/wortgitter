@@ -45,6 +45,7 @@ class GameViewModel(
     private val collectionFile = File(app.filesDir, "news-words.txt")
     private var lexicon = builtIn
     private val examWords = ExamWords.parse(asset("exam-b1.txt"))
+    private val grammarItems = Grammar.parse(asset("grammar.txt"))
     private val jobWords = JobWords.parse(asset("jobs.txt"))
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
@@ -64,6 +65,9 @@ class GameViewModel(
     /** Today's text in easy German, if the pipeline has written one. */
     var newsText by mutableStateOf<NewsText?>(null); private set
     var reading by mutableStateOf(false); private set
+    var grammarOpen by mutableStateOf(false); private set
+    var grammarLevel by mutableStateOf(Level.A1); private set
+    var grammarRound by mutableStateOf<GrammarRound?>(null); private set
     /** The quick round on screen. It is not saved; each answer is, as soon as it is given. */
     var round by mutableStateOf<Round?>(null); private set
     /** Whether the device has a German voice. */
@@ -390,6 +394,42 @@ class GameViewModel(
     }
 
     fun closeRound() { round = null; silent = false; closeCard(); sync() }
+
+    // --- Grammar ---
+
+    fun openGrammar() { grammarLevel = profile.level; grammarOpen = true }
+    fun closeGrammar() { grammarOpen = false; sync() }
+    fun chooseGrammarLevel(l: Level) { grammarLevel = l }
+    fun grammarTopics() = grammarItems.filter { it.level == grammarLevel }.map { it.topic }.distinct()
+    private fun grammarOf(t: GrammarTopic) = grammarItems.filter { it.level == grammarLevel && it.topic == t }
+    fun grammarTotal(t: GrammarTopic) = grammarOf(t).size
+    fun grammarKnown(t: GrammarTopic) = Grammar.known(grammarOf(t), profile.grammar)
+
+    /** Translation of the sentence, or of the single word. */
+    fun grammarMeaning(i: GrammarItem): String? = i.translations.getOrNull(language.ordinal)
+        ?: dictionary[i.word]?.let { if (i.topic == GrammarTopic.CASES) it.sentenceIn(language) else it.translation(language) }
+
+    fun newGrammarRound(t: GrammarTopic?) {
+        val questions = Grammar.pick(grammarItems, grammarLevel, t, profile.grammar, profile.progress.keys, today, Random(System.nanoTime()))
+        grammarRound = GrammarRound(grammarLevel, t, questions)
+    }
+
+    fun pickGrammar(option: String) {
+        val r = grammarRound ?: return
+        val i = r.question?.item ?: return
+        if (r.picked != null) return
+        saveProfile(profile.copy(grammar = profile.grammar + (i.key to Scheduler.review(profile.grammar[i.key], 0, option != i.right, today))))
+        grammarRound = r.copy(picked = option, results = r.results + (option == i.right))
+    }
+
+    fun nextGrammar() {
+        val r = grammarRound ?: return
+        if (r.picked == null) return
+        grammarRound = r.copy(index = r.index + 1, picked = null)
+        if (r.index + 1 == r.questions.size) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+    }
+
+    fun closeGrammarRound() { grammarRound = null }
 
     // --- Account ---
 

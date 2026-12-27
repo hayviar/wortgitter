@@ -1,0 +1,601 @@
+# Made by pipeline/grammar.py. level|topic|word|question|right|wrong;wrong|rule|detail|en|ar|uk|id
+A1|ARTICLE|Tisch|___ Tisch|der|die;das|ART|||||
+A1|ARTICLE|Berg|___ Berg|der|die;das|ART|||||
+A1|ARTICLE|Kopf|___ Kopf|der|die;das|ART|||||
+A1|ARTICLE|Brief|___ Brief|der|die;das|ART|||||
+A1|ARTICLE|Käse|___ Käse|der|die;das|ART|||||
+A1|ARTICLE|Löffel|___ Löffel|der|die;das|ART|||||
+A1|ARTICLE|Garten|___ Garten|der|die;das|ART|||||
+A1|ARTICLE|Baum|___ Baum|der|die;das|ART|||||
+A1|ARTICLE|Schuh|___ Schuh|der|die;das|ART|||||
+A1|ARTICLE|Mantel|___ Mantel|der|die;das|ART|||||
+A1|ARTICLE|Zug|___ Zug|der|die;das|ART|||||
+A1|ARTICLE|Film|___ Film|der|die;das|ART|||||
+A1|ARTICLE|Monat|___ Monat|der|die;das|ART|||||
+A1|ARTICLE|Schule|___ Schule|die|der;das|ART|||||
+A1|ARTICLE|Tür|___ Tür|die|der;das|ART|||||
+A1|ARTICLE|Straße|___ Straße|die|der;das|ART|||||
+A1|ARTICLE|Stadt|___ Stadt|die|der;das|ART|||||
+A1|ARTICLE|Küche|___ Küche|die|der;das|ART|||||
+A1|ARTICLE|Milch|___ Milch|die|der;das|ART|||||
+A1|ARTICLE|Uhr|___ Uhr|die|der;das|ART|||||
+A1|ARTICLE|Gabel|___ Gabel|die|der;das|ART|||||
+A1|ARTICLE|Zeit|___ Zeit|die|der;das|ART|||||
+A1|ARTICLE|Hand|___ Hand|die|der;das|ART|||||
+A1|ARTICLE|Nacht|___ Nacht|die|der;das|ART|||||
+A1|ARTICLE|Lampe|___ Lampe|die|der;das|ART|||||
+A1|ARTICLE|Übung|___ Übung|die|der;das|ART_END|-ung → die||||
+A1|ARTICLE|Station|___ Station|die|der;das|ART_END|-ion → die||||
+A1|ARTICLE|Brot|___ Brot|das|der;die|ART|||||
+A1|ARTICLE|Haus|___ Haus|das|der;die|ART|||||
+A1|ARTICLE|Kind|___ Kind|das|der;die|ART|||||
+A1|ARTICLE|Auto|___ Auto|das|der;die|ART|||||
+A1|ARTICLE|Fenster|___ Fenster|das|der;die|ART|||||
+A1|ARTICLE|Messer|___ Messer|das|der;die|ART|||||
+A1|ARTICLE|Bett|___ Bett|das|der;die|ART|||||
+A1|ARTICLE|Glas|___ Glas|das|der;die|ART|||||
+A1|ARTICLE|Buch|___ Buch|das|der;die|ART|||||
+A1|ARTICLE|Ei|___ Ei|das|der;die|ART|||||
+A1|ARTICLE|Mädchen|___ Mädchen|das|der;die|ART_END|-chen → das||||
+A1|ARTICLE|Hemd|___ Hemd|das|der;die|ART|||||
+A1|ARTICLE|Wochenende|___ Wochenende|das|der;die|ART|||||
+A1|PLURAL|Apfel|der Apfel → die ___|Äpfel|Apfel;Äpfele;Apfelen|PL_0|||||
+A1|PLURAL|Buch|das Buch → die ___|Bücher|Bucher;Büche;Buchen|PL_ER|||||
+A1|PLURAL|Haus|das Haus → die ___|Häuser|Hauser;Häuse;Hausen|PL_ER|||||
+A1|PLURAL|Tür|die Tür → die ___|Türen|Türs;Türer;Türe|PL_N|||||
+A1|PLURAL|Tisch|der Tisch → die ___|Tische|Tischen;Tischs;Tischer|PL_E|||||
+A1|PLURAL|Zug|der Zug → die ___|Züge|Zuge;Zugen;Zugs|PL_E|||||
+A1|PLURAL|Stadt|die Stadt → die ___|Städte|Stadte;Stadten;Stadts|PL_E|||||
+A1|PLURAL|Arzt|der Arzt → die ___|Ärzte|Arzte;Arzten;Arzts|PL_E|||||
+A1|PLURAL|Kind|das Kind → die ___|Kinder|Kinden;Kinds;Kinde|PL_ER|||||
+A1|PLURAL|Brief|der Brief → die ___|Briefe|Briefen;Briefs;Briefer|PL_E|||||
+A1|PLURAL|Paket|das Paket → die ___|Pakete|Päkete;Paketen;Pakets|PL_E|||||
+A1|PLURAL|Koch|der Koch → die ___|Köche|Koche;Kochen;Kochs|PL_E|||||
+A1|PLURAL|Fahrrad|das Fahrrad → die ___|Fahrräder|Fahrrader;Fahrräde;Fahrraden|PL_ER|||||
+A1|PLURAL|Ei|das Ei → die ___|Eier|Eis;Eien;Ei|PL_ER|||||
+A1|PLURAL|Kuchen|der Kuchen → die ___|Kuchen|Küchen;Kuchens;Kuchene|PL_0|||||
+A1|PLURAL|Semmel|die Semmel → die ___|Semmeln|Semmelen;Semmels;Semmeler|PL_N|||||
+A1|PLURAL|Mutter|die Mutter → die ___|Mütter|Mutters;Mutter;Müttern|PL_0|||||
+A1|PLURAL|Bruder|der Bruder → die ___|Brüder|Bruder;Brüdere;Bruderen|PL_0|||||
+A1|PLURAL|Schwester|die Schwester → die ___|Schwestern|Schwesteren;Schwesters;Schwesterer|PL_N|||||
+A1|PLURAL|Zimmer|das Zimmer → die ___|Zimmer|Zimmeren;Zimmers;Zimmerer|PL_0|||||
+A1|PLURAL|Bett|das Bett → die ___|Betten|Betts;Better;Bette|PL_N|||||
+A1|PLURAL|Fenster|das Fenster → die ___|Fenster|Fensteren;Fensters;Fensterer|PL_0|||||
+A1|PLURAL|Auto|das Auto → die ___|Autos|Auten;Autoe;Auto|PL_S|||||
+A1|PLURAL|Bus|der Bus → die ___|Busse|Buse;Büsse;Bussen|PL_E|||||
+A1|PLURAL|Baum|der Baum → die ___|Bäume|Baume;Baumen;Baums|PL_E|||||
+A1|PLURAL|Blume|die Blume → die ___|Blumen|Blüme;Blumes;Blumer|PL_N|||||
+A1|PLURAL|Hund|der Hund → die ___|Hunde|Hünde;Hunden;Hunds|PL_E|||||
+A1|PLURAL|Uhr|die Uhr → die ___|Uhren|Ühre;Uhrs;Uhrer|PL_N|||||
+A1|PLURAL|Hand|die Hand → die ___|Hände|Hande;Handen;Hands|PL_E|||||
+A1|PLURAL|Auge|das Auge → die ___|Augen|Äuge;Auges;Auger|PL_N|||||
+A1|PLURAL|Glas|das Glas → die ___|Gläser|Glaser;Gläse;Glasen|PL_ER|||||
+A1|PLURAL|Bild|das Bild → die ___|Bilder|Bilden;Bilds;Bilde|PL_ER|||||
+A1|PLURAL|Kleid|das Kleid → die ___|Kleider|Kleiden;Kleids;Kleide|PL_ER|||||
+A1|PLURAL|Schuh|der Schuh → die ___|Schuhe|Schühe;Schuhen;Schuhs|PL_E|||||
+A1|PLURAL|Mann|der Mann → die ___|Männer|Manner;Männe;Manns|PL_ER|||||
+A1|PLURAL|Frau|die Frau → die ___|Frauen|Fraue;Fräue;Fraus|PL_N|||||
+A1|PLURAL|Tochter|die Tochter → die ___|Töchter|Tochter;Töchtere;Tochteren|PL_0|||||
+A1|PLURAL|Baby|das Baby → die ___|Babys|Babies;Babyen;Babye|PL_S|||||
+A1|PLURAL|Freundin|die Freundin → die ___|Freundinnen|Freundins;Freundine;Freundinen|PL_N|||||
+A1|PLURAL|Zahn|der Zahn → die ___|Zähne|Zahne;Zahnen;Zahns|PL_E|||||
+A1|PRESENT|gehen|gehen → er/sie/es ___|geht|gehen;gehst;gegangen|PRES_T|||||
+A1|PRESENT|essen|essen → er/sie/es ___|isst|esst;essen;gegessen|PRES_VOWEL|||||
+A1|PRESENT|kaufen|kaufen → er/sie/es ___|kauft|kaufen;kaufst;gekauft|PRES_T|||||
+A1|PRESENT|helfen|helfen → er/sie/es ___|hilft|helft;helfen;hilfst|PRES_VOWEL|||||
+A1|PRESENT|warten|warten → er/sie/es ___|wartet|warten;wartest;gewartet|PRES_T|||||
+A1|PRESENT|trinken|trinken → er/sie/es ___|trinkt|trinken;trinkst;getrunken|PRES_T|||||
+A1|PRESENT|lesen|lesen → er/sie/es ___|liest|lest;lesen;gelesen|PRES_VOWEL|||||
+A1|PRESENT|schreiben|schreiben → er/sie/es ___|schreibt|schreiben;schreibst;geschrieben|PRES_T|||||
+A1|PRESENT|sprechen|sprechen → er/sie/es ___|spricht|sprecht;sprechen;sprichst|PRES_VOWEL|||||
+A1|PRESENT|lernen|lernen → er/sie/es ___|lernt|lernen;lernst;gelernt|PRES_T|||||
+A1|PRESENT|schlafen|schlafen → er/sie/es ___|schläft|schlaft;schlafen;schläfst|PRES_VOWEL|||||
+A1|PRESENT|wohnen|wohnen → er/sie/es ___|wohnt|wohnen;wohnst;gewohnt|PRES_T|||||
+A1|PRESENT|arbeiten|arbeiten → er/sie/es ___|arbeitet|arbeiten;arbeitest;gearbeitet|PRES_T|||||
+A1|PRESENT|kommen|kommen → er/sie/es ___|kommt|kommen;kommst;gekommen|PRES_T|||||
+A1|PRESENT|machen|machen → er/sie/es ___|macht|machen;machst;gemacht|PRES_T|||||
+A1|PRESENT|sehen|sehen → er/sie/es ___|sieht|seht;sehen;siehst|PRES_VOWEL|||||
+A1|PRESENT|hören|hören → er/sie/es ___|hört|hören;hörst;gehört|PRES_T|||||
+A1|PRESENT|fahren|fahren → er/sie/es ___|fährt|fahrt;fahren;fährst|PRES_VOWEL|||||
+A1|PRESENT|fliegen|fliegen → er/sie/es ___|fliegt|fliegen;fliegst;geflogen|PRES_T|||||
+A1|PRESENT|laufen|laufen → er/sie/es ___|läuft|lauft;laufen;läufst|PRES_VOWEL|||||
+A1|PRESENT|spielen|spielen → er/sie/es ___|spielt|spielen;spielst;gespielt|PRES_T|||||
+A1|PRESENT|geben|geben → er/sie/es ___|gibt|gebt;geben;gibst|PRES_VOWEL|||||
+A1|PRESENT|nehmen|nehmen → er/sie/es ___|nimmt|nehmt;nehmen;nimmst|PRES_VOWEL|||||
+A1|PRESENT|suchen|suchen → er/sie/es ___|sucht|suchen;suchst;gesucht|PRES_T|||||
+A1|PRESENT|finden|finden → er/sie/es ___|findet|finden;findest;gefunden|PRES_T|||||
+A1|PRESENT|öffnen|öffnen → er/sie/es ___|öffnet|öffnen;öffnest;geöffnet|PRES_T|||||
+A1|PRESENT|schließen|schließen → er/sie/es ___|schließt|schließen;schließst;geschlossen|PRES_T|||||
+A1|PRESENT|stehen|stehen → er/sie/es ___|steht|stehen;stehst;gestanden|PRES_T|||||
+A1|PRESENT|sitzen|sitzen → er/sie/es ___|sitzt|sitzen;sitzst;gesessen|PRES_T|||||
+A1|PRESENT|liegen|liegen → er/sie/es ___|liegt|liegen;liegst;gelegen|PRES_T|||||
+A1|PRESENT|bringen|bringen → er/sie/es ___|bringt|bringen;bringst;gebracht|PRES_T|||||
+A1|PRESENT|bleiben|bleiben → er/sie/es ___|bleibt|bleiben;bleibst;geblieben|PRES_T|||||
+A1|PRESENT|kennen|kennen → er/sie/es ___|kennt|kennen;kennst;gekannt|PRES_T|||||
+A1|PRESENT|heißen|heißen → er/sie/es ___|heißt|heißen;heißst;geheißen|PRES_T|||||
+A1|PRESENT|lachen|lachen → er/sie/es ___|lacht|lachen;lachst;gelacht|PRES_T|||||
+A1|PRESENT|tanzen|tanzen → er/sie/es ___|tanzt|tanzen;tanzst;getanzt|PRES_T|||||
+A1|PRESENT|waschen|waschen → er/sie/es ___|wäscht|wascht;waschen;wäschst|PRES_VOWEL|||||
+A1|PRESENT|aufstehen|aufstehen → er/sie/es ___|steht auf|aufsteht;stehst auf;aufstehen|PRES_SEP|||||
+A1|PRESENT|einkaufen|einkaufen → er/sie/es ___|kauft ein|einkauft;kaufst ein;einkaufen|PRES_SEP|||||
+A1|PRESENT|verstehen|verstehen → er/sie/es ___|versteht|verstehen;verstehst;verstanden|PRES_T|||||
+A1|PERFECT|gehen|gehen → er/sie/es ___|ist gegangen|hat gegangen;ist gegeht;hat gegeht|PERF_SEIN|gehen – ging – ist gegangen||||
+A1|PERFECT|essen|essen → er/sie/es ___|hat gegessen|hat geesst;ist geesst;hat essen|PERF_EN|essen – aß – hat gegessen||||
+A1|PERFECT|kaufen|kaufen → er/sie/es ___|hat gekauft|hat gekaufen;ist gekaufen;hat kaufen|PERF_T|kaufen – kaufte – hat gekauft||||
+A1|PERFECT|helfen|helfen → er/sie/es ___|hat geholfen|ist geholfen;hat gehelft;ist gehelft|PERF_EN|helfen – half – hat geholfen||||
+A1|PERFECT|warten|warten → er/sie/es ___|hat gewartet|ist gewartet;hat gewarten;ist gewarten|PERF_T|warten – wartete – hat gewartet||||
+A1|PERFECT|trinken|trinken → er/sie/es ___|hat getrunken|hat getrinkt;ist getrinkt;hat trinken|PERF_EN|trinken – trank – hat getrunken||||
+A1|PERFECT|lesen|lesen → er/sie/es ___|hat gelesen|hat gelest;ist gelest;hat lesen|PERF_EN|lesen – las – hat gelesen||||
+A1|PERFECT|schreiben|schreiben → er/sie/es ___|hat geschrieben|hat geschreibt;ist geschreibt;hat schreiben|PERF_EN|schreiben – schrieb – hat geschrieben||||
+A1|PERFECT|sprechen|sprechen → er/sie/es ___|hat gesprochen|hat gesprecht;ist gesprecht;hat sprechen|PERF_EN|sprechen – sprach – hat gesprochen||||
+A1|PERFECT|lernen|lernen → er/sie/es ___|hat gelernt|hat gelernen;ist gelernen;hat lernen|PERF_T|lernen – lernte – hat gelernt||||
+A1|PERFECT|schlafen|schlafen → er/sie/es ___|hat geschlafen|ist geschlafen;hat geschlaft;ist geschlaft|PERF_EN|schlafen – schlief – hat geschlafen||||
+A1|PERFECT|wohnen|wohnen → er/sie/es ___|hat gewohnt|hat gewohnen;ist gewohnen;hat wohnen|PERF_T|wohnen – wohnte – hat gewohnt||||
+A1|PERFECT|arbeiten|arbeiten → er/sie/es ___|hat gearbeitet|ist gearbeitet;hat gearbeiten;ist gearbeiten|PERF_T|arbeiten – arbeitete – hat gearbeitet||||
+A1|PERFECT|kommen|kommen → er/sie/es ___|ist gekommen|hat gekommen;ist gekommt;hat gekommt|PERF_SEIN|kommen – kam – ist gekommen||||
+A1|PERFECT|machen|machen → er/sie/es ___|hat gemacht|hat gemachen;ist gemachen;hat machen|PERF_T|machen – machte – hat gemacht||||
+A1|PERFECT|sehen|sehen → er/sie/es ___|hat gesehen|hat geseht;ist geseht;hat sehen|PERF_EN|sehen – sah – hat gesehen||||
+A1|PERFECT|hören|hören → er/sie/es ___|hat gehört|hat gehören;ist gehören;hat hören|PERF_T|hören – hörte – hat gehört||||
+A1|PERFECT|kochen|kochen → er/sie/es ___|hat gekocht|hat gekochen;ist gekochen;hat kochen|PERF_T|kochen – kochte – hat gekocht||||
+A1|PERFECT|fahren|fahren → er/sie/es ___|ist gefahren|ist gefahrt;hat gefahrt;ist fahren|PERF_SEIN|fahren – fuhr – ist gefahren||||
+A1|PERFECT|fliegen|fliegen → er/sie/es ___|ist geflogen|ist gefliegt;hat gefliegt;ist fliegen|PERF_SEIN|fliegen – flog – ist geflogen||||
+A1|PERFECT|laufen|laufen → er/sie/es ___|ist gelaufen|ist gelauft;hat gelauft;ist laufen|PERF_SEIN|laufen – lief – ist gelaufen||||
+A1|PERFECT|spielen|spielen → er/sie/es ___|hat gespielt|hat gespielen;ist gespielen;hat spielen|PERF_T|spielen – spielte – hat gespielt||||
+A1|PERFECT|sagen|sagen → er/sie/es ___|hat gesagt|hat gesagen;ist gesagen;hat sagen|PERF_T|sagen – sagte – hat gesagt||||
+A1|PERFECT|fragen|fragen → er/sie/es ___|hat gefragt|hat gefragen;ist gefragen;hat fragen|PERF_T|fragen – fragte – hat gefragt||||
+A1|PERFECT|geben|geben → er/sie/es ___|hat gegeben|hat gegebt;ist gegebt;hat geben|PERF_EN|geben – gab – hat gegeben||||
+A1|PERFECT|nehmen|nehmen → er/sie/es ___|hat genommen|hat genehmt;ist genehmt;hat nehmen|PERF_EN|nehmen – nahm – hat genommen||||
+A1|PERFECT|suchen|suchen → er/sie/es ___|hat gesucht|hat gesuchen;ist gesuchen;hat suchen|PERF_T|suchen – suchte – hat gesucht||||
+A1|PERFECT|finden|finden → er/sie/es ___|hat gefunden|hat gefindet;ist gefindet;hat finden|PERF_EN|finden – fand – hat gefunden||||
+A1|PERFECT|öffnen|öffnen → er/sie/es ___|hat geöffnet|hat geöffnen;ist geöffnen;hat öffnen|PERF_T|öffnen – öffnete – hat geöffnet||||
+A1|PERFECT|bringen|bringen → er/sie/es ___|hat gebracht|hat gebringt;ist gebringt;hat bringen|PERF_EN|bringen – brachte – hat gebracht||||
+A1|PERFECT|bleiben|bleiben → er/sie/es ___|ist geblieben|hat geblieben;ist gebleibt;hat gebleibt|PERF_SEIN|bleiben – blieb – ist geblieben||||
+A1|PERFECT|lachen|lachen → er/sie/es ___|hat gelacht|ist gelacht;hat gelachen;ist gelachen|PERF_T|lachen – lachte – hat gelacht||||
+A1|PERFECT|singen|singen → er/sie/es ___|hat gesungen|hat gesingt;ist gesingt;hat singen|PERF_EN|singen – sang – hat gesungen||||
+A1|PERFECT|brauchen|brauchen → er/sie/es ___|hat gebraucht|hat gebrauchen;ist gebrauchen;hat brauchen|PERF_T|brauchen – brauchte – hat gebraucht||||
+A1|PERFECT|waschen|waschen → er/sie/es ___|hat gewaschen|hat gewascht;ist gewascht;hat waschen|PERF_EN|waschen – wusch – hat gewaschen||||
+A1|PERFECT|aufstehen|aufstehen → er/sie/es ___|ist aufgestanden|hat aufgestanden;ist geaufstanden;ist aufgesteht|PERF_SEIN|aufstehen – stand auf – ist aufgestanden||||
+A1|PERFECT|einkaufen|einkaufen → er/sie/es ___|hat eingekauft|hat geeinkauft;hat eingekaufen;ist eingekaufen|PERF_SEP|einkaufen – kaufte ein – hat eingekauft||||
+A1|PERFECT|beginnen|beginnen → er/sie/es ___|hat begonnen|hat gebegonnen;hat beginnt;ist beginnt|PERF_NOGE|beginnen – begann – hat begonnen||||
+A1|PERFECT|besuchen|besuchen → er/sie/es ___|hat besucht|hat gebesucht;hat besuchen;ist besuchen|PERF_NOGE|besuchen – besuchte – hat besucht||||
+A1|PERFECT|verstehen|verstehen → er/sie/es ___|hat verstanden|hat geverstanden;hat versteht;ist versteht|PERF_NOGE|verstehen – verstand – hat verstanden||||
+A1|CASES|Apfel|Sie isst jeden Tag ___ Apfel. (der Apfel)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Brief|Sie schreibt ihrer Oma ___ Brief. (der Brief)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Kaffee|Am Morgen trinke ich ___ Kaffee. (der Kaffee)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Monat|Der Kurs dauert ___ Monat. (der Monat)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Semmel|Ich hätte gern ___ Semmel mit Käse. (die Semmel)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Sohn|Meine Schwester hat zwei Töchter und ___ Sohn. (der Sohn)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Mund|Machen Sie bitte ___ Mund auf und sagen Sie „Aah“! (der Mund)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Weg|Können Sie mir ___ Weg zum Bahnhof zeigen? (der Weg)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Stift|Hast du ___ Stift? Ich möchte etwas aufschreiben. (der Stift)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Euro|Der Kaffee kostet genau ___ Euro. (der Euro)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Ball|Wirf mir ___ Ball, ich fange ihn! (der Ball)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Konto|Ich möchte ___ Konto eröffnen. (das Konto)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Ei|Zum Frühstück esse ich ___ Ei. (das Ei)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Glas|Kann ich bitte ___ Glas Wasser haben? (das Glas)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Handtuch|Nimm für das Schwimmbad ___ Handtuch mit! (das Handtuch)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Bild|Meine Tochter malt ___ Bild für die Oma. (das Bild)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Taxi|Es fährt kein Bus mehr, wir nehmen ___ Taxi. (das Taxi)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Formular|Bitte füllen Sie ___ Formular aus. (das Formular)|das|dem;der;die|CASE_A|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A1|CASES|Fahrkarte|Haben Sie ___ Fahrkarte nach Linz? (die Fahrkarte)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Birne|Möchtest du lieber einen Apfel oder ___ Birne? (die Birne)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Tasse|Möchten Sie ___ Tasse Kaffee? (die Tasse)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Tür|Bitte mach ___ Tür zu! (die Tür)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A1|CASES|Frage|Ich habe ___ Frage: Wann beginnt der Kurs? (die Frage)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Karte|Bringen Sie uns bitte ___ Karte. (die Karte)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A1|CASES|Flasche|Nimm ___ Flasche Wasser zum Wandern mit! (die Flasche)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Kopf|Mir tut ___ Kopf weh. (der Kopf)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Herd|Vorsicht, ___ Herd ist noch heiß! (der Herd)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Fuß|Der neue Schuh ist zu klein, mir tut ___ Fuß weh. (der Fuß)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Bauch|Ich habe zu viel Kuchen gegessen, jetzt tut mir ___ Bauch weh. (der Bauch)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Ausgang|Der Film ist zu Ende, wo ist hier ___ Ausgang? (der Ausgang)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Satz|Am Ende steht ein Punkt, dann ist ___ Satz fertig. (der Satz)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Mond|In der Nacht scheint ___ Mond hell ins Zimmer. (der Mond)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Zug|___ Zug nach Graz fährt um neun Uhr ab. (der Zug)|Der|Den;Dem;Die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Hund|___ Hund schläft unter dem Tisch. (der Hund)|Der|Den;Dem;Die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Markt|___ Markt ist jeden Samstag offen. (der Markt)|Der|Den;Dem;Die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|CASES|Haar|Herr Ober, in meiner Suppe ist ___ Haar! (das Haar)|ein|einem;eine;einen|CASE_N|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Schiff|Im Sommer fährt ___ Schiff über den See. (das Schiff)|ein|einem;eine;einen|CASE_N|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Land|Österreich ist ___ Land mit vielen Bergen. (das Land)|ein|einem;eine;einen|CASE_N|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Sonne|Heute scheint ___ Sonne. (die Sonne)|die|der;das;den|CASE_N|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A1|CASES|Toilette|Entschuldigung, wo ist hier ___ Toilette? (die Toilette)|die|der;das;den|CASE_N|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|ARTICLE|Termin|___ Termin|der|die;das|ART|||||
+A2|ARTICLE|Preis|___ Preis|der|die;das|ART|||||
+A2|ARTICLE|Unfall|___ Unfall|der|die;das|ART|||||
+A2|ARTICLE|Flughafen|___ Flughafen|der|die;das|ART|||||
+A2|ARTICLE|Schlüssel|___ Schlüssel|der|die;das|ART|||||
+A2|ARTICLE|Ausweis|___ Ausweis|der|die;das|ART|||||
+A2|ARTICLE|Wald|___ Wald|der|die;das|ART|||||
+A2|ARTICLE|Himmel|___ Himmel|der|die;das|ART|||||
+A2|ARTICLE|Teppich|___ Teppich|der|die;das|ART|||||
+A2|ARTICLE|Vorhang|___ Vorhang|der|die;das|ART|||||
+A2|ARTICLE|Honig|___ Honig|der|die;das|ART|||||
+A2|ARTICLE|Urlaub|___ Urlaub|der|die;das|ART|||||
+A2|ARTICLE|Müll|___ Müll|der|die;das|ART|||||
+A2|ARTICLE|Wohnung|___ Wohnung|die|der;das|ART_END|-ung → die||||
+A2|ARTICLE|Prüfung|___ Prüfung|die|der;das|ART_END|-ung → die||||
+A2|ARTICLE|Nachricht|___ Nachricht|die|der;das|ART|||||
+A2|ARTICLE|Nuss|___ Nuss|die|der;das|ART|||||
+A2|ARTICLE|Kuh|___ Kuh|die|der;das|ART|||||
+A2|ARTICLE|Insel|___ Insel|die|der;das|ART|||||
+A2|ARTICLE|Reise|___ Reise|die|der;das|ART|||||
+A2|ARTICLE|Operation|___ Operation|die|der;das|ART_END|-ion → die||||
+A2|ARTICLE|Garantie|___ Garantie|die|der;das|ART|||||
+A2|ARTICLE|Qualität|___ Qualität|die|der;das|ART_END|-tät → die||||
+A2|ARTICLE|Bibliothek|___ Bibliothek|die|der;das|ART|||||
+A2|ARTICLE|Mannschaft|___ Mannschaft|die|der;das|ART_END|-schaft → die||||
+A2|ARTICLE|Haut|___ Haut|die|der;das|ART|||||
+A2|ARTICLE|Reparatur|___ Reparatur|die|der;das|ART|||||
+A2|ARTICLE|Rezept|___ Rezept|das|der;die|ART|||||
+A2|ARTICLE|Spital|___ Spital|das|der;die|ART|||||
+A2|ARTICLE|Zeugnis|___ Zeugnis|das|der;die|ART|||||
+A2|ARTICLE|Geschenk|___ Geschenk|das|der;die|ART|||||
+A2|ARTICLE|Medikament|___ Medikament|das|der;die|ART_END|-ment → das||||
+A2|ARTICLE|Museum|___ Museum|das|der;die|ART_END|-um → das||||
+A2|ARTICLE|Gepäck|___ Gepäck|das|der;die|ART|||||
+A2|ARTICLE|Gemüse|___ Gemüse|das|der;die|ART|||||
+A2|ARTICLE|Dach|___ Dach|das|der;die|ART|||||
+A2|ARTICLE|Licht|___ Licht|das|der;die|ART|||||
+A2|ARTICLE|Herz|___ Herz|das|der;die|ART|||||
+A2|ARTICLE|Märchen|___ Märchen|das|der;die|ART_END|-chen → das||||
+A2|ARTICLE|Gewitter|___ Gewitter|das|der;die|ART|||||
+A2|PLURAL|Wohnung|die Wohnung → die ___|Wohnungen|Wohnünge;Wohnungs;Wohnunger|PL_N|||||
+A2|PLURAL|Nachbar|der Nachbar → die ___|Nachbarn|Nachbäre;Nachbaren;Nachbars|PL_N|||||
+A2|PLURAL|Preis|der Preis → die ___|Preise|Preisen;Preiss;Preiser|PL_E|||||
+A2|PLURAL|Firma|die Firma → die ___|Firmen|Firmas;Firma;Firmae|PL_X|||||
+A2|PLURAL|Unfall|der Unfall → die ___|Unfälle|Unfalle;Unfallen;Unfalls|PL_E|||||
+A2|PLURAL|Flughafen|der Flughafen → die ___|Flughäfen|Flughafen;Flughäfene;Flughafenen|PL_0|||||
+A2|PLURAL|Erdapfel|der Erdapfel → die ___|Erdäpfel|Erdapfel;Erdäpfele;Erdapfelen|PL_0|||||
+A2|PLURAL|Spiel|das Spiel → die ___|Spiele|Spielen;Spiels;Spieler|PL_E|||||
+A2|PLURAL|Rezept|das Rezept → die ___|Rezepte|Rezepten;Rezepts;Rezepter|PL_E|||||
+A2|PLURAL|Kollege|der Kollege → die ___|Kollegen|Köllege;Kolleges;Kolleger|PL_N|||||
+A2|PLURAL|Werkstatt|die Werkstatt → die ___|Werkstätten|Werkstatts;Werkstatte;Werkstättens|PL_N|||||
+A2|PLURAL|Zeugnis|das Zeugnis → die ___|Zeugnisse|Zeugnise;Zeugnis;Zeugnissen|PL_E|||||
+A2|PLURAL|Prüfung|die Prüfung → die ___|Prüfungen|Prüfünge;Prüfungs;Prüfunger|PL_N|||||
+A2|PLURAL|Spital|das Spital → die ___|Spitäler|Spitaler;Spitäle;Spitalen|PL_ER|||||
+A2|PLURAL|Medikament|das Medikament → die ___|Medikamente|Medikämente;Medikamenten;Medikaments|PL_E|||||
+A2|PLURAL|Ausweis|der Ausweis → die ___|Ausweise|Äusweise;Ausweisen;Ausweiss|PL_E|||||
+A2|PLURAL|Wald|der Wald → die ___|Wälder|Walder;Wälde;Walden|PL_ER|||||
+A2|PLURAL|Kuh|die Kuh → die ___|Kühe|Kuhe;Kuhen;Kuhs|PL_E|||||
+A2|PLURAL|Gewitter|das Gewitter → die ___|Gewitter|Gewitteren;Gewitters;Gewitterer|PL_0|||||
+A2|PLURAL|Lied|das Lied → die ___|Lieder|Lieden;Lieds;Liede|PL_ER|||||
+A2|PLURAL|Geschenk|das Geschenk → die ___|Geschenke|Geschenken;Geschenks;Geschenker|PL_E|||||
+A2|PLURAL|Kunde|der Kunde → die ___|Kunden|Künde;Kundes;Kunder|PL_N|||||
+A2|PLURAL|Museum|das Museum → die ___|Museen|Museums;Museume;Museum|PL_X|||||
+A2|PLURAL|Verein|der Verein → die ___|Vereine|Vereinen;Vereins;Vereiner|PL_E|||||
+A2|PLURAL|Rätsel|das Rätsel → die ___|Rätsel|Rätselen;Rätsels;Rätseler|PL_0|||||
+A2|PLURAL|Nuss|die Nuss → die ___|Nüsse|Nusse;Nussen;Nüssen|PL_E|||||
+A2|PLURAL|Topf|der Topf → die ___|Töpfe|Topfe;Topfen;Topfs|PL_E|||||
+A2|PLURAL|Vorhang|der Vorhang → die ___|Vorhänge|Vorhange;Vorhangen;Vorhangs|PL_E|||||
+A2|PLURAL|Dach|das Dach → die ___|Dächer|Dacher;Däche;Dachen|PL_ER|||||
+A2|PLURAL|Patient|der Patient → die ___|Patienten|Pätiente;Patients;Patienter|PL_N|||||
+A2|PLURAL|Herz|das Herz → die ___|Herzen|Herze;Herzer;Herzens|PL_N|||||
+A2|PLURAL|Ausflug|der Ausflug → die ___|Ausflüge|Ausfluge;Ausflugen;Ausflugs|PL_E|||||
+A2|PLURAL|Strand|der Strand → die ___|Strände|Strande;Stranden;Strands|PL_E|||||
+A2|PLURAL|Insel|die Insel → die ___|Inseln|Inselen;Insels;Inseler|PL_N|||||
+A2|PLURAL|Praktikum|das Praktikum → die ___|Praktika|Praktikums;Praktikume;Praktikum|PL_X|||||
+A2|PLURAL|Student|der Student → die ___|Studenten|Stüdente;Students;Studenter|PL_N|||||
+A2|PLURAL|Verkäufer|der Verkäufer → die ___|Verkäufer|Verkäufern;Verkäufers;Verkäuferen|PL_0|||||
+A2|PLURAL|Fach|das Fach → die ___|Fächer|Facher;Fäche;Fachen|PL_ER|||||
+A2|PLURAL|Wörterbuch|das Wörterbuch → die ___|Wörterbücher|Wörterbucher;Wörterbüche;Wörterbuchs|PL_ER|||||
+A2|PLURAL|Stein|der Stein → die ___|Steine|Steinen;Steins;Steiner|PL_E|||||
+A2|PERFECT|gewinnen|gewinnen → er/sie/es ___|hat gewonnen|hat gegewonnen;hat gewinnt;ist gewinnt|PERF_NOGE|gewinnen – gewann – hat gewonnen||||
+A2|PERFECT|verlieren|verlieren → er/sie/es ___|hat verloren|hat geverloren;hat verliert;ist verliert|PERF_NOGE|verlieren – verlor – hat verloren||||
+A2|PERFECT|bezahlen|bezahlen → er/sie/es ___|hat bezahlt|hat gebezahlt;hat bezahlen;ist bezahlen|PERF_NOGE|bezahlen – bezahlte – hat bezahlt||||
+A2|PERFECT|erklären|erklären → er/sie/es ___|hat erklärt|hat geerklärt;hat erklären;ist erklären|PERF_NOGE|erklären – erklärte – hat erklärt||||
+A2|PERFECT|umziehen|umziehen → er/sie/es ___|ist umgezogen|ist geumzogen;ist umgezieht;hat umgezieht|PERF_SEIN|umziehen – zog um – ist umgezogen||||
+A2|PERFECT|reparieren|reparieren → er/sie/es ___|hat repariert|hat gerepariert;hat reparieren;ist reparieren|PERF_NOGE|reparieren – reparierte – hat repariert||||
+A2|PERFECT|kündigen|kündigen → er/sie/es ___|hat gekündigt|hat gekündigen;ist gekündigen;hat kündigen|PERF_T|kündigen – kündigte – hat gekündigt||||
+A2|PERFECT|einladen|einladen → er/sie/es ___|hat eingeladen|hat geeinladen;hat eingeladet;ist eingeladet|PERF_SEP|einladen – lud ein – hat eingeladen||||
+A2|PERFECT|vergessen|vergessen → er/sie/es ___|hat vergessen|hat gevergessen;hat vergesst;ist vergesst|PERF_NOGE|vergessen – vergaß – hat vergessen||||
+A2|PERFECT|anrufen|anrufen → er/sie/es ___|hat angerufen|hat geanrufen;hat angeruft;ist angeruft|PERF_SEP|anrufen – rief an – hat angerufen||||
+A2|PERFECT|feiern|feiern → er/sie/es ___|hat gefeiert|hat gefeiern;ist gefeiern;hat feiern|PERF_T|feiern – feierte – hat gefeiert||||
+A2|PERFECT|abholen|abholen → er/sie/es ___|hat abgeholt|hat geabholt;hat abgeholen;ist abgeholen|PERF_SEP|abholen – holte ab – hat abgeholt||||
+A2|PERFECT|ausfüllen|ausfüllen → er/sie/es ___|hat ausgefüllt|hat geausfüllt;hat ausgefüllen;ist ausgefüllen|PERF_SEP|ausfüllen – füllte aus – hat ausgefüllt||||
+A2|PERFECT|bestellen|bestellen → er/sie/es ___|hat bestellt|hat gebestellt;hat bestellen;ist bestellen|PERF_NOGE|bestellen – bestellte – hat bestellt||||
+A2|PERFECT|empfehlen|empfehlen → er/sie/es ___|hat empfohlen|hat geempfohlen;hat empfehlt;ist empfehlt|PERF_NOGE|empfehlen – empfahl – hat empfohlen||||
+A2|PERFECT|erzählen|erzählen → er/sie/es ___|hat erzählt|hat geerzählt;hat erzählen;ist erzählen|PERF_NOGE|erzählen – erzählte – hat erzählt||||
+A2|PERFECT|gefallen|gefallen → er/sie/es ___|hat gefallen|hat gegefallen;hat gefallt;ist gefallt|PERF_NOGE|gefallen – gefiel – hat gefallen||||
+A2|PERFECT|gehören|gehören → er/sie/es ___|hat gehört|ist gehört;hat gegehört;hat gehören|PERF_NOGE|gehören – gehörte – hat gehört||||
+A2|PERFECT|leihen|leihen → er/sie/es ___|hat geliehen|hat geleiht;ist geleiht;hat leihen|PERF_EN|leihen – lieh – hat geliehen||||
+A2|PERFECT|mieten|mieten → er/sie/es ___|hat gemietet|hat gemieten;ist gemieten;hat mieten|PERF_T|mieten – mietete – hat gemietet||||
+A2|PERFECT|mitnehmen|mitnehmen → er/sie/es ___|hat mitgenommen|hat gemitnommen;hat mitgenehmt;ist mitgenehmt|PERF_SEP|mitnehmen – nahm mit – hat mitgenommen||||
+A2|PERFECT|passieren|passieren → er/sie/es ___|ist passiert|hat passiert;ist gepassiert;ist passieren|PERF_SEIN|passieren – passierte – ist passiert||||
+A2|PERFECT|schneiden|schneiden → er/sie/es ___|hat geschnitten|hat geschneidet;ist geschneidet;hat schneiden|PERF_EN|schneiden – schnitt – hat geschnitten||||
+A2|PERFECT|tragen|tragen → er/sie/es ___|hat getragen|hat getragt;ist getragt;hat tragen|PERF_EN|tragen – trug – hat getragen||||
+A2|PERFECT|treffen|treffen → er/sie/es ___|hat getroffen|hat getrefft;ist getrefft;hat treffen|PERF_EN|treffen – traf – hat getroffen||||
+A2|PERFECT|verkaufen|verkaufen → er/sie/es ___|hat verkauft|hat geverkauft;hat verkaufen;ist verkaufen|PERF_NOGE|verkaufen – verkaufte – hat verkauft||||
+A2|PERFECT|verpassen|verpassen → er/sie/es ___|hat verpasst|hat geverpasst;hat verpassen;ist verpassen|PERF_NOGE|verpassen – verpasste – hat verpasst||||
+A2|PERFECT|wandern|wandern → er/sie/es ___|ist gewandert|hat gewandert;ist gewandern;hat gewandern|PERF_SEIN|wandern – wanderte – ist gewandert||||
+A2|PERFECT|zuhören|zuhören → er/sie/es ___|hat zugehört|ist zugehört;hat gezuhört;hat zugehören|PERF_SEP|zuhören – hörte zu – hat zugehört||||
+A2|PERFECT|aufräumen|aufräumen → er/sie/es ___|hat aufgeräumt|hat geaufräumt;hat aufgeräumen;ist aufgeräumen|PERF_SEP|aufräumen – räumte auf – hat aufgeräumt||||
+A2|PERFECT|aussteigen|aussteigen → er/sie/es ___|ist ausgestiegen|hat ausgestiegen;ist geausstiegen;ist ausgesteigt|PERF_SEIN|aussteigen – stieg aus – ist ausgestiegen||||
+A2|PERFECT|einsteigen|einsteigen → er/sie/es ___|ist eingestiegen|hat eingestiegen;ist geeinstiegen;ist eingesteigt|PERF_SEIN|einsteigen – stieg ein – ist eingestiegen||||
+A2|PERFECT|vorstellen|vorstellen → er/sie/es ___|hat vorgestellt|hat gevorstellt;hat vorgestellen;ist vorgestellen|PERF_SEP|vorstellen – stellte vor – hat vorgestellt||||
+A2|PERFECT|bitten|bitten → er/sie/es ___|hat gebeten|hat gebittet;ist gebittet;hat bitten|PERF_EN|bitten – bat – hat gebeten||||
+A2|PERFECT|ändern|ändern → er/sie/es ___|hat geändert|hat geändern;ist geändern;hat ändern|PERF_T|ändern – änderte – hat geändert||||
+A2|PERFECT|anziehen|anziehen → er/sie/es ___|hat angezogen|hat geanzogen;hat angezieht;ist angezieht|PERF_SEP|anziehen – zog an – hat angezogen||||
+A2|PERFECT|abwaschen|abwaschen → er/sie/es ___|hat abgewaschen|hat geabwaschen;hat abgewascht;ist abgewascht|PERF_SEP|abwaschen – wusch ab – hat abgewaschen||||
+A2|PERFECT|braten|braten → er/sie/es ___|hat gebraten|hat gebratet;ist gebratet;hat braten|PERF_EN|braten – briet – hat gebraten||||
+A2|PERFECT|danken|danken → er/sie/es ___|hat gedankt|ist gedankt;hat gedanken;ist gedanken|PERF_T|danken – dankte – hat gedankt||||
+A2|PERFECT|fehlen|fehlen → er/sie/es ___|hat gefehlt|ist gefehlt;hat gefehlen;ist gefehlen|PERF_T|fehlen – fehlte – hat gefehlt||||
+A2|COMPARISON|groß|groß → ___ als …|größer|großer;mehr groß;am größten|COMP_UML|groß – größer – am größten||||
+A2|COMPARISON|alt|alt → ___ als …|älter|alter;mehr alt;am ältesten|COMP_UML|alt – älter – am ältesten||||
+A2|COMPARISON|jung|jung → ___ als …|jünger|junger;mehr jung;am jüngsten|COMP_UML|jung – jünger – am jüngsten||||
+A2|COMPARISON|kurz|kurz → ___ als …|kürzer|kurzer;mehr kurz;am kürzesten|COMP_UML|kurz – kürzer – am kürzesten||||
+A2|COMPARISON|lang|lang → ___ als …|länger|langer;mehr lang;am längsten|COMP_UML|lang – länger – am längsten||||
+A2|COMPARISON|warm|warm → ___ als …|wärmer|warmer;mehr warm;am wärmsten|COMP_UML|warm – wärmer – am wärmsten||||
+A2|COMPARISON|kalt|kalt → ___ als …|kälter|kalter;mehr kalt;am kältesten|COMP_UML|kalt – kälter – am kältesten||||
+A2|COMPARISON|krank|krank → ___ als …|kränker|kranker;mehr krank;am kränksten|COMP_UML|krank – kränker – am kränksten||||
+A2|COMPARISON|gut|gut → ___ als …|besser|guter;mehr gut;am besten|COMP_X|gut – besser – am besten||||
+A2|COMPARISON|hoch|hoch → ___ als …|höher|hocher;mehr hoch;am höchsten|COMP_X|hoch – höher – am höchsten||||
+A2|COMPARISON|stark|stark → ___ als …|stärker|starker;mehr stark;am stärksten|COMP_UML|stark – stärker – am stärksten||||
+A2|COMPARISON|schwach|schwach → ___ als …|schwächer|schwacher;mehr schwach;am schwächsten|COMP_UML|schwach – schwächer – am schwächsten||||
+A2|COMPARISON|hart|hart → ___ als …|härter|harter;mehr hart;am härtesten|COMP_UML|hart – härter – am härtesten||||
+A2|COMPARISON|scharf|scharf → ___ als …|schärfer|scharfer;mehr scharf;am schärfsten|COMP_UML|scharf – schärfer – am schärfsten||||
+A2|COMPARISON|teuer|teuer → ___ als …|teurer|mehr teuer;am teuersten;mehr teurer|COMP_E|teuer – teurer – am teuersten||||
+A2|COMPARISON|dunkel|dunkel → ___ als …|dunkler|mehr dunkel;am dunkelsten;mehr dunkler|COMP_E|dunkel – dunkler – am dunkelsten||||
+A2|COMPARISON|gefährlich|gefährlich → ___ als …|gefährlicher|mehr gefährlich;am gefährlichsten;mehr gefährlicher|COMP_ER|gefährlich – gefährlicher – am gefährlichsten||||
+A2|COMPARISON|pünktlich|pünktlich → ___ als …|pünktlicher|mehr pünktlich;am pünktlichsten;mehr pünktlicher|COMP_ER|pünktlich – pünktlicher – am pünktlichsten||||
+A2|COMPARISON|günstig|günstig → ___ als …|günstiger|mehr günstig;am günstigsten;mehr günstiger|COMP_ER|günstig – günstiger – am günstigsten||||
+A2|COMPARISON|laut|laut → ___ als …|lauter|läuter;mehr laut;am lautesten|COMP_ER|laut – lauter – am lautesten||||
+A2|COMPARISON|sauber|sauber → ___ als …|sauberer|mehr sauber;am saubersten;mehr sauberer|COMP_ER|sauber – sauberer – am saubersten||||
+A2|COMPARISON|langweilig|langweilig → ___ als …|langweiliger|mehr langweilig;am langweiligsten;mehr langweiliger|COMP_ER|langweilig – langweiliger – am langweiligsten||||
+A2|COMPARISON|breit|breit → ___ als …|breiter|mehr breit;am breitesten;mehr breiter|COMP_ER|breit – breiter – am breitesten||||
+A2|COMPARISON|eng|eng → ___ als …|enger|mehr eng;am engsten;mehr enger|COMP_ER|eng – enger – am engsten||||
+A2|COMPARISON|hell|hell → ___ als …|heller|mehr hell;am hellsten;mehr heller|COMP_ER|hell – heller – am hellsten||||
+A2|COMPARISON|ehrlich|ehrlich → ___ als …|ehrlicher|mehr ehrlich;am ehrlichsten;mehr ehrlicher|COMP_ER|ehrlich – ehrlicher – am ehrlichsten||||
+A2|COMPARISON|faul|faul → ___ als …|fauler|fäuler;mehr faul;am faulsten|COMP_ER|faul – fauler – am faulsten||||
+A2|COMPARISON|fleißig|fleißig → ___ als …|fleißiger|mehr fleißig;am fleißigsten;mehr fleißiger|COMP_ER|fleißig – fleißiger – am fleißigsten||||
+A2|COMPARISON|freundlich|freundlich → ___ als …|freundlicher|mehr freundlich;am freundlichsten;mehr freundlicher|COMP_ER|freundlich – freundlicher – am freundlichsten||||
+A2|COMPARISON|früh|früh → ___ als …|früher|mehr früh;am frühesten;mehr früher|COMP_ER|früh – früher – am frühesten||||
+A2|COMPARISON|ruhig|ruhig → ___ als …|ruhiger|mehr ruhig;am ruhigsten;mehr ruhiger|COMP_ER|ruhig – ruhiger – am ruhigsten||||
+A2|COMPARISON|spannend|spannend → ___ als …|spannender|mehr spannend;am spannendsten;mehr spannender|COMP_ER|spannend – spannender – am spannendsten||||
+A2|COMPARISON|stolz|stolz → ___ als …|stolzer|stölzer;mehr stolz;am stolzesten|COMP_ER|stolz – stolzer – am stolzesten||||
+A2|COMPARISON|tief|tief → ___ als …|tiefer|mehr tief;am tiefsten;mehr tiefer|COMP_ER|tief – tiefer – am tiefsten||||
+A2|COMPARISON|bunt|bunt → ___ als …|bunter|bünter;mehr bunt;am buntesten|COMP_ER|bunt – bunter – am buntesten||||
+A2|COMPARISON|schnell|schnell → ___ als …|schneller|mehr schnell;am schnellsten;mehr schneller|COMP_ER|schnell – schneller – am schnellsten||||
+A2|COMPARISON|schön|schön → ___ als …|schöner|mehr schön;am schönsten;mehr schöner|COMP_ER|schön – schöner – am schönsten||||
+A2|COMPARISON|billig|billig → ___ als …|billiger|mehr billig;am billigsten;mehr billiger|COMP_ER|billig – billiger – am billigsten||||
+A2|COMPARISON|langsam|langsam → ___ als …|langsamer|mehr langsam;am langsamsten;mehr langsamer|COMP_ER|langsam – langsamer – am langsamsten||||
+A2|COMPARISON|schwer|schwer → ___ als …|schwerer|mehr schwer;am schwersten;mehr schwerer|COMP_ER|schwer – schwerer – am schwersten||||
+A2|CASES|Kassa|An ___ Kassa ist eine lange Schlange. (die Kassa)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Verein|Er spielt in ___ Verein Fußball. (der Verein)|einem|ein;einen;eine|CASE_D|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Dach|Die Katze sitzt oben auf ___ Dach und kommt nicht herunter. (das Dach)|dem|das;der;die|CASE_D|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A2|CASES|Garage|Im Winter steht unser Auto in ___ Garage. (die Garage)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Streit|Nach ___ Streit haben sich die Brüder entschuldigt. (der Streit)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Spritze|Viele Kinder haben Angst vor ___ Spritze beim Arzt. (die Spritze)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Operation|Nach ___ Operation muss sie noch eine Woche im Spital bleiben. (die Operation)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Autobahn|Auf ___ Autobahn braucht man in Österreich eine Vignette. (die Autobahn)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Abfahrt|Seien Sie bitte zehn Minuten vor ___ Abfahrt am Bahnsteig! (die Abfahrt)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Seilbahn|Wir fahren mit ___ Seilbahn auf den Berg und gehen zu Fuß hinunter. (die Seilbahn)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Bibliothek|Ich leihe mir jede Woche drei Bücher aus ___ Bibliothek aus. (die Bibliothek)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Wiese|Die Kühe stehen auf ___ Wiese und fressen Gras. (die Wiese)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Bühne|Die Sängerin steht auf ___ Bühne und das Publikum klatscht. (die Bühne)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Webseite|Die Öffnungszeiten stehen auf ___ Webseite des Museums. (die Webseite)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Werkstatt|Das Auto steht in ___ Werkstatt. (die Werkstatt)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Mahlzeit|Nehmen Sie die Tablette nach ___ Mahlzeit. (die Mahlzeit)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Tisch|Das Essen steht auf ___ Tisch. (der Tisch)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Küche|Mein Vater kocht in ___ Küche. (die Küche)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Arbeit|Nach ___ Arbeit gehe ich einkaufen. (die Arbeit)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Fahrrad|Ich fahre mit ___ Fahrrad zur Arbeit. (das Fahrrad)|dem|das;der;die|CASE_D|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A2|CASES|Gabel|Spaghetti isst man mit ___ Gabel. (die Gabel)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Sofa|Papa liegt auf ___ Sofa und schaut fern. (das Sofa)|dem|das;der;die|CASE_D|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A2|CASES|Boden|Das Baby sitzt auf ___ Boden und spielt. (der Boden)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Tasche|Mein Handy ist in ___ Tasche, neben den Schlüsseln. (die Tasche)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Termin|Ich habe morgen ___ Termin beim Zahnarzt. (der Termin)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Unfall|Auf der Autobahn gab es ___ Unfall. (der Unfall)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Erdapfel|Zum Schnitzel isst sie ___ Erdapfel. (der Erdapfel)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Sieg|Das Team feiert ___ Sieg. (der Sieg)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Müll|Kannst du bitte ___ Müll hinausbringen? (der Müll)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Pfanne|Gib zuerst etwas Öl in ___ Pfanne, dann das Schnitzel. (die Pfanne)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Licht|Mach bitte ___ Licht aus, wenn du schlafen gehst! (das Licht)|das|dem;der;die|CASE_A|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A2|CASES|Haut|Im Sommer schützt Sonnencreme ___ Haut. (die Haut)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Parkplatz|In der Innenstadt ist es schwer, ___ Parkplatz zu finden. (der Parkplatz)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Ausflug|Am Samstag machen wir ___ Ausflug an den Neusiedler See. (der Ausflug)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Stein|Au, ich habe ___ Stein im Schuh! (der Stein)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Blitz|Zuerst sieht man ___ Blitz, dann hört man den Donner. (der Blitz)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A2|CASES|Gutschein|Zum Geburtstag bekommt sie ___ Gutschein für ein Buchgeschäft. (der Gutschein)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Rollstuhl|Nach dem Unfall braucht er ___ Rollstuhl. (der Rollstuhl)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Handschuh|Im Schnee habe ich ___ Handschuh verloren. (der Handschuh)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A2|CASES|Wanderung|Für ___ Wanderung auf den Berg brauchst du gute Schuhe. (die Wanderung)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|ARTICLE|Antrag|___ Antrag|der|die;das|ART|||||
+B1|ARTICLE|Vertrag|___ Vertrag|der|die;das|ART|||||
+B1|ARTICLE|Erfolg|___ Erfolg|der|die;das|ART|||||
+B1|ARTICLE|Grund|___ Grund|der|die;das|ART|||||
+B1|ARTICLE|Beweis|___ Beweis|der|die;das|ART|||||
+B1|ARTICLE|Einfluss|___ Einfluss|der|die;das|ART|||||
+B1|ARTICLE|Vorteil|___ Vorteil|der|die;das|ART|||||
+B1|ARTICLE|Anspruch|___ Anspruch|der|die;das|ART|||||
+B1|ARTICLE|Nachweis|___ Nachweis|der|die;das|ART|||||
+B1|ARTICLE|Strom|___ Strom|der|die;das|ART|||||
+B1|ARTICLE|Frieden|___ Frieden|der|die;das|ART|||||
+B1|ARTICLE|Lehrling|___ Lehrling|der|die;das|ART_END|-ling → der||||
+B1|ARTICLE|Betrieb|___ Betrieb|der|die;das|ART|||||
+B1|ARTICLE|Regierung|___ Regierung|die|der;das|ART_END|-ung → die||||
+B1|ARTICLE|Behörde|___ Behörde|die|der;das|ART|||||
+B1|ARTICLE|Freiheit|___ Freiheit|die|der;das|ART_END|-heit → die||||
+B1|ARTICLE|Fähigkeit|___ Fähigkeit|die|der;das|ART_END|-keit → die||||
+B1|ARTICLE|Landschaft|___ Landschaft|die|der;das|ART_END|-schaft → die||||
+B1|ARTICLE|Opposition|___ Opposition|die|der;das|ART_END|-ion → die||||
+B1|ARTICLE|Industrie|___ Industrie|die|der;das|ART|||||
+B1|ARTICLE|Frist|___ Frist|die|der;das|ART|||||
+B1|ARTICLE|Auskunft|___ Auskunft|die|der;das|ART|||||
+B1|ARTICLE|Gewalt|___ Gewalt|die|der;das|ART|||||
+B1|ARTICLE|Gebühr|___ Gebühr|die|der;das|ART|||||
+B1|ARTICLE|Kritik|___ Kritik|die|der;das|ART_END|-ik → die||||
+B1|ARTICLE|Herkunft|___ Herkunft|die|der;das|ART|||||
+B1|ARTICLE|Republik|___ Republik|die|der;das|ART_END|-ik → die||||
+B1|ARTICLE|Gesetz|___ Gesetz|das|der;die|ART|||||
+B1|ARTICLE|Urteil|___ Urteil|das|der;die|ART|||||
+B1|ARTICLE|Gericht|___ Gericht|das|der;die|ART|||||
+B1|ARTICLE|Ergebnis|___ Ergebnis|das|der;die|ART|||||
+B1|ARTICLE|Ereignis|___ Ereignis|das|der;die|ART|||||
+B1|ARTICLE|Parlament|___ Parlament|das|der;die|ART_END|-ment → das||||
+B1|ARTICLE|Recht|___ Recht|das|der;die|ART|||||
+B1|ARTICLE|Klima|___ Klima|das|der;die|ART|||||
+B1|ARTICLE|Organ|___ Organ|das|der;die|ART|||||
+B1|ARTICLE|Einkommen|___ Einkommen|das|der;die|ART|||||
+B1|ARTICLE|Vermögen|___ Vermögen|das|der;die|ART|||||
+B1|ARTICLE|Symptom|___ Symptom|das|der;die|ART|||||
+B1|ARTICLE|Publikum|___ Publikum|das|der;die|ART_END|-um → das||||
+B1|PERFECT|steigen|steigen → er/sie/es ___|ist gestiegen|hat gestiegen;ist gesteigt;hat gesteigt|PERF_SEIN|steigen – stieg – ist gestiegen||||
+B1|PERFECT|sinken|sinken → er/sie/es ___|ist gesunken|hat gesunken;ist gesinkt;hat gesinkt|PERF_SEIN|sinken – sank – ist gesunken||||
+B1|PERFECT|schützen|schützen → er/sie/es ___|hat geschützt|hat geschützen;ist geschützen;hat schützen|PERF_T|schützen – schützte – hat geschützt||||
+B1|PERFECT|warnen|warnen → er/sie/es ___|hat gewarnt|hat gewarnen;ist gewarnen;hat warnen|PERF_T|warnen – warnte – hat gewarnt||||
+B1|PERFECT|berichten|berichten → er/sie/es ___|hat berichtet|hat geberichtet;hat berichten;ist berichten|PERF_NOGE|berichten – berichtete – hat berichtet||||
+B1|PERFECT|vermeiden|vermeiden → er/sie/es ___|hat vermieden|hat gevermieden;hat vermeidet;ist vermeidet|PERF_NOGE|vermeiden – vermied – hat vermieden||||
+B1|PERFECT|erreichen|erreichen → er/sie/es ___|hat erreicht|hat geerreicht;hat erreichen;ist erreichen|PERF_NOGE|erreichen – erreichte – hat erreicht||||
+B1|PERFECT|verbieten|verbieten → er/sie/es ___|hat verboten|hat geverboten;hat verbietet;ist verbietet|PERF_NOGE|verbieten – verbot – hat verboten||||
+B1|PERFECT|erlauben|erlauben → er/sie/es ___|hat erlaubt|hat geerlaubt;hat erlauben;ist erlauben|PERF_NOGE|erlauben – erlaubte – hat erlaubt||||
+B1|PERFECT|verändern|verändern → er/sie/es ___|hat verändert|hat geverändert;hat verändern;ist verändern|PERF_NOGE|verändern – veränderte – hat verändert||||
+B1|PERFECT|streiten|streiten → er/sie/es ___|hat gestritten|ist gestritten;hat gestreitet;ist gestreitet|PERF_EN|streiten – stritt – hat gestritten||||
+B1|PERFECT|ablehnen|ablehnen → er/sie/es ___|hat abgelehnt|hat geablehnt;hat abgelehnen;ist abgelehnen|PERF_SEP|ablehnen – lehnte ab – hat abgelehnt||||
+B1|PERFECT|abstimmen|abstimmen → er/sie/es ___|hat abgestimmt|hat geabstimmt;hat abgestimmen;ist abgestimmen|PERF_SEP|abstimmen – stimmte ab – hat abgestimmt||||
+B1|PERFECT|annehmen|annehmen → er/sie/es ___|hat angenommen|hat geannommen;hat angenehmt;ist angenehmt|PERF_SEP|annehmen – nahm an – hat angenommen||||
+B1|PERFECT|behandeln|behandeln → er/sie/es ___|hat behandelt|hat gebehandelt;hat behandeln;ist behandeln|PERF_NOGE|behandeln – behandelte – hat behandelt||||
+B1|PERFECT|beweisen|beweisen → er/sie/es ___|hat bewiesen|hat gebewiesen;hat beweist;ist beweist|PERF_NOGE|beweisen – bewies – hat bewiesen||||
+B1|PERFECT|entstehen|entstehen → er/sie/es ___|ist entstanden|hat entstanden;ist geentstanden;ist entsteht|PERF_SEIN|entstehen – entstand – ist entstanden||||
+B1|PERFECT|entlassen|entlassen → er/sie/es ___|hat entlassen|hat geentlassen;hat entlasst;ist entlasst|PERF_NOGE|entlassen – entließ – hat entlassen||||
+B1|PERFECT|entwickeln|entwickeln → er/sie/es ___|hat entwickelt|hat geentwickelt;hat entwickeln;ist entwickeln|PERF_NOGE|entwickeln – entwickelte – hat entwickelt||||
+B1|PERFECT|erhöhen|erhöhen → er/sie/es ___|hat erhöht|hat geerhöht;hat erhöhen;ist erhöhen|PERF_NOGE|erhöhen – erhöhte – hat erhöht||||
+B1|PERFECT|genehmigen|genehmigen → er/sie/es ___|hat genehmigt|hat gegenehmigt;hat genehmigen;ist genehmigen|PERF_NOGE|genehmigen – genehmigte – hat genehmigt||||
+B1|PERFECT|leiden|leiden → er/sie/es ___|hat gelitten|ist gelitten;hat geleidet;ist geleidet|PERF_EN|leiden – litt – hat gelitten||||
+B1|PERFECT|retten|retten → er/sie/es ___|hat gerettet|hat geretten;ist geretten;hat retten|PERF_T|retten – rettete – hat gerettet||||
+B1|PERFECT|stehlen|stehlen → er/sie/es ___|hat gestohlen|hat gestehlt;ist gestehlt;hat stehlen|PERF_EN|stehlen – stahl – hat gestohlen||||
+B1|PERFECT|verhindern|verhindern → er/sie/es ___|hat verhindert|hat geverhindert;hat verhindern;ist verhindern|PERF_NOGE|verhindern – verhinderte – hat verhindert||||
+B1|PERFECT|verzichten|verzichten → er/sie/es ___|hat verzichtet|ist verzichtet;hat geverzichtet;hat verzichten|PERF_NOGE|verzichten – verzichtete – hat verzichtet||||
+B1|PERFECT|wachsen|wachsen → er/sie/es ___|ist gewachsen|hat gewachsen;ist gewuchsen;hat gewuchsen|PERF_SEIN|wachsen – wuchs – ist gewachsen||||
+B1|PERFECT|zerstören|zerstören → er/sie/es ___|hat zerstört|hat gezerstört;hat zerstören;ist zerstören|PERF_NOGE|zerstören – zerstörte – hat zerstört||||
+B1|PERFECT|zunehmen|zunehmen → er/sie/es ___|hat zugenommen|ist zugenommen;hat gezunommen;hat zugenehmt|PERF_SEP|zunehmen – nahm zu – hat zugenommen||||
+B1|PERFECT|betreffen|betreffen → er/sie/es ___|hat betroffen|hat gebetroffen;hat betrefft;ist betrefft|PERF_NOGE|betreffen – betraf – hat betroffen||||
+B1|PERFECT|beantragen|beantragen → er/sie/es ___|hat beantragt|hat gebeantragt;hat beantragen;ist beantragen|PERF_NOGE|beantragen – beantragte – hat beantragt||||
+B1|PERFECT|verlängern|verlängern → er/sie/es ___|hat verlängert|hat geverlängert;hat verlängern;ist verlängern|PERF_NOGE|verlängern – verlängerte – hat verlängert||||
+B1|PERFECT|bewerben|bewerben → er/sie/es ___|hat beworben|hat gebeworben;hat bewerbt;ist bewerbt|PERF_NOGE|bewerben – bewarb – hat beworben||||
+B1|PERFECT|renovieren|renovieren → er/sie/es ___|hat renoviert|hat gerenoviert;hat renovieren;ist renovieren|PERF_NOGE|renovieren – renovierte – hat renoviert||||
+B1|PERFECT|überweisen|überweisen → er/sie/es ___|hat überwiesen|hat geüberwiesen;hat überweist;ist überweist|PERF_NOGE|überweisen – überwies – hat überwiesen||||
+B1|PERFECT|umtauschen|umtauschen → er/sie/es ___|hat umgetauscht|hat geumtauscht;hat umgetauschen;ist umgetauschen|PERF_SEP|umtauschen – tauschte um – hat umgetauscht||||
+B1|PERFECT|teilnehmen|teilnehmen → er/sie/es ___|hat teilgenommen|ist teilgenommen;hat geteilnommen;hat teilgenehmt|PERF_SEP|teilnehmen – nahm teil – hat teilgenommen||||
+B1|PERFECT|zustimmen|zustimmen → er/sie/es ___|hat zugestimmt|ist zugestimmt;hat gezustimmt;hat zugestimmen|PERF_SEP|zustimmen – stimmte zu – hat zugestimmt||||
+B1|PERFECT|überzeugen|überzeugen → er/sie/es ___|hat überzeugt|hat geüberzeugt;hat überzeugen;ist überzeugen|PERF_NOGE|überzeugen – überzeugte – hat überzeugt||||
+B1|PERFECT|messen|messen → er/sie/es ___|hat gemessen|hat gemesst;ist gemesst;hat messen|PERF_EN|messen – maß – hat gemessen||||
+B1|PAST|gehen|gehen → er/sie/es ___|ging|gehte;geht;gegangen|PAST_X|gehen – ging – ist gegangen||||
+B1|PAST|kommen|kommen → er/sie/es ___|kam|kommte;kommt;gekommen|PAST_X|kommen – kam – ist gekommen||||
+B1|PAST|fahren|fahren → er/sie/es ___|fuhr|fahrte;fährt;gefahren|PAST_X|fahren – fuhr – ist gefahren||||
+B1|PAST|sehen|sehen → er/sie/es ___|sah|sehte;sieht;gesehen|PAST_X|sehen – sah – hat gesehen||||
+B1|PAST|geben|geben → er/sie/es ___|gab|gebte;gibt;gegeben|PAST_X|geben – gab – hat gegeben||||
+B1|PAST|nehmen|nehmen → er/sie/es ___|nahm|nehmte;nimmt;genommen|PAST_X|nehmen – nahm – hat genommen||||
+B1|PAST|finden|finden → er/sie/es ___|fand|findete;findet;gefunden|PAST_X|finden – fand – hat gefunden||||
+B1|PAST|schreiben|schreiben → er/sie/es ___|schrieb|schreibte;schreibt;geschrieben|PAST_X|schreiben – schrieb – hat geschrieben||||
+B1|PAST|sprechen|sprechen → er/sie/es ___|sprach|sprechte;spricht;gesprochen|PAST_X|sprechen – sprach – hat gesprochen||||
+B1|PAST|lesen|lesen → er/sie/es ___|las|leste;liest;gelesen|PAST_X|lesen – las – hat gelesen||||
+B1|PAST|bringen|bringen → er/sie/es ___|brachte|bringte;bringt;gebracht|PAST_X|bringen – brachte – hat gebracht||||
+B1|PAST|bleiben|bleiben → er/sie/es ___|blieb|bleibte;bleibt;geblieben|PAST_X|bleiben – blieb – ist geblieben||||
+B1|PAST|stehen|stehen → er/sie/es ___|stand|stehte;steht;gestanden|PAST_X|stehen – stand – ist gestanden||||
+B1|PAST|beginnen|beginnen → er/sie/es ___|begann|beginnte;beginnt;begonnen|PAST_X|beginnen – begann – hat begonnen||||
+B1|PAST|helfen|helfen → er/sie/es ___|half|helfte;hilft;geholfen|PAST_X|helfen – half – hat geholfen||||
+B1|PAST|verlieren|verlieren → er/sie/es ___|verlor|verlierte;verliert;verloren|PAST_X|verlieren – verlor – hat verloren||||
+B1|PAST|vergessen|vergessen → er/sie/es ___|vergaß|vergesste;vergisst;vergessen|PAST_X|vergessen – vergaß – hat vergessen||||
+B1|PAST|tragen|tragen → er/sie/es ___|trug|tragte;trägt;getragen|PAST_X|tragen – trug – hat getragen||||
+B1|PAST|treffen|treffen → er/sie/es ___|traf|treffte;trifft;getroffen|PAST_X|treffen – traf – hat getroffen||||
+B1|PAST|einladen|einladen → er/sie/es ___|lud ein|einlud;lädt ein;eingeladen|PAST_X|einladen – lud ein – hat eingeladen||||
+B1|PAST|anrufen|anrufen → er/sie/es ___|rief an|anrief;ruft an;angerufen|PAST_X|anrufen – rief an – hat angerufen||||
+B1|PAST|umziehen|umziehen → er/sie/es ___|zog um|umzog;zieht um;umgezogen|PAST_X|umziehen – zog um – ist umgezogen||||
+B1|PAST|bitten|bitten → er/sie/es ___|bat|bittete;bittet;gebeten|PAST_X|bitten – bat – hat gebeten||||
+B1|PAST|schneiden|schneiden → er/sie/es ___|schnitt|schneidete;schneidet;geschnitten|PAST_X|schneiden – schnitt – hat geschnitten||||
+B1|PAST|steigen|steigen → er/sie/es ___|stieg|steigte;steigt;gestiegen|PAST_X|steigen – stieg – ist gestiegen||||
+B1|PAST|sinken|sinken → er/sie/es ___|sank|sinkte;sinkt;gesunken|PAST_X|sinken – sank – ist gesunken||||
+B1|PAST|vermeiden|vermeiden → er/sie/es ___|vermied|vermeidete;vermeidet;vermieden|PAST_X|vermeiden – vermied – hat vermieden||||
+B1|PAST|verbieten|verbieten → er/sie/es ___|verbot|verbietete;verbietet;verboten|PAST_X|verbieten – verbot – hat verboten||||
+B1|PAST|streiten|streiten → er/sie/es ___|stritt|streitete;streitet;gestritten|PAST_X|streiten – stritt – hat gestritten||||
+B1|PAST|annehmen|annehmen → er/sie/es ___|nahm an|annahm;nimmt an;angenommen|PAST_X|annehmen – nahm an – hat angenommen||||
+B1|PAST|beweisen|beweisen → er/sie/es ___|bewies|beweiste;beweist;bewiesen|PAST_X|beweisen – bewies – hat bewiesen||||
+B1|PAST|entstehen|entstehen → er/sie/es ___|entstand|entstehte;entsteht;entstanden|PAST_X|entstehen – entstand – ist entstanden||||
+B1|PAST|leiden|leiden → er/sie/es ___|litt|leidete;leidet;gelitten|PAST_X|leiden – litt – hat gelitten||||
+B1|PAST|wachsen|wachsen → er/sie/es ___|wuchs|wuchste;wächst;gewachsen|PAST_X|wachsen – wuchs – ist gewachsen||||
+B1|PAST|bewerben|bewerben → er/sie/es ___|bewarb|bewerbte;bewirbt;beworben|PAST_X|bewerben – bewarb – hat beworben||||
+B1|PAST|betreffen|betreffen → er/sie/es ___|betraf|betreffte;betrifft;betroffen|PAST_X|betreffen – betraf – hat betroffen||||
+B1|PAST|messen|messen → er/sie/es ___|maß|messte;misst;gemessen|PAST_X|messen – maß – hat gemessen||||
+B1|PAST|fordern|fordern → er/sie/es ___|forderte|forderten;fordert;gefordert|PAST_TE|fordern – forderte – hat gefordert||||
+B1|PAST|berichten|berichten → er/sie/es ___|berichtete|berichteten;berichtet;geberichtet|PAST_TE|berichten – berichtete – hat berichtet||||
+B1|PAST|entwickeln|entwickeln → er/sie/es ___|entwickelte|entwickelten;entwickelt;geentwickelt|PAST_TE|entwickeln – entwickelte – hat entwickelt||||
+B1|COMPARISON|beliebt|beliebt – beliebter – ___|am beliebtesten|am beliebter;am beliebtsten;am mehr beliebt|SUP|beliebt – beliebter – am beliebtesten||||
+B1|COMPARISON|wichtig|wichtig – wichtiger – ___|am wichtigsten|am wichtiger;am wichtigesten;am mehr wichtig|SUP|wichtig – wichtiger – am wichtigsten||||
+B1|COMPARISON|öffentlich|öffentlich – öffentlicher – ___|am öffentlichsten|am öffentlicher;am öffentlichesten;am mehr öffentlich|SUP|öffentlich – öffentlicher – am öffentlichsten||||
+B1|COMPARISON|nachhaltig|nachhaltig – nachhaltiger – ___|am nachhaltigsten|am nachhaltiger;am nachhaltigesten;am mehr nachhaltig|SUP|nachhaltig – nachhaltiger – am nachhaltigsten||||
+B1|COMPARISON|gerecht|gerecht – gerechter – ___|am gerechtesten|am gerechter;am gerechtsten;am mehr gerecht|SUP|gerecht – gerechter – am gerechtesten||||
+B1|COMPARISON|schwierig|schwierig – schwieriger – ___|am schwierigsten|am schwieriger;am schwierigesten;am mehr schwierig|SUP|schwierig – schwieriger – am schwierigsten||||
+B1|COMPARISON|abhängig|abhängig – abhängiger – ___|am abhängigsten|am abhängiger;am abhängigesten;am mehr abhängig|SUP|abhängig – abhängiger – am abhängigsten||||
+B1|COMPARISON|aktuell|aktuell – aktueller – ___|am aktuellsten|am aktueller;am aktuellesten;am mehr aktuell|SUP|aktuell – aktueller – am aktuellsten||||
+B1|COMPARISON|bekannt|bekannt – bekannter – ___|am bekanntesten|am bekannter;am bekanntsten;am mehr bekannt|SUP|bekannt – bekannter – am bekanntesten||||
+B1|COMPARISON|deutlich|deutlich – deutlicher – ___|am deutlichsten|am deutlicher;am deutlichesten;am mehr deutlich|SUP|deutlich – deutlicher – am deutlichsten||||
+B1|COMPARISON|dringend|dringend – dringender – ___|am dringendsten|am dringender;am dringendesten;am mehr dringend|SUP|dringend – dringender – am dringendsten||||
+B1|COMPARISON|ernst|ernst – ernster – ___|am ernstesten|am ernster;am ernststen;am mehr ernst|SUP|ernst – ernster – am ernstesten||||
+B1|COMPARISON|geheim|geheim – geheimer – ___|am geheimsten|am geheimer;am geheimesten;am mehr geheim|SUP|geheim – geheimer – am geheimsten||||
+B1|COMPARISON|gering|gering – geringer – ___|am geringsten|am geringer;am geringesten;am mehr gering|SUP|gering – geringer – am geringsten||||
+B1|COMPARISON|häufig|häufig – häufiger – ___|am häufigsten|am häufiger;am häufigesten;am mehr häufig|SUP|häufig – häufiger – am häufigsten||||
+B1|COMPARISON|künstlich|künstlich – künstlicher – ___|am künstlichsten|am künstlicher;am künstlichesten;am mehr künstlich|SUP|künstlich – künstlicher – am künstlichsten||||
+B1|COMPARISON|mutig|mutig – mutiger – ___|am mutigsten|am mutiger;am mutigesten;am mehr mutig|SUP|mutig – mutiger – am mutigsten||||
+B1|COMPARISON|notwendig|notwendig – notwendiger – ___|am notwendigsten|am notwendiger;am notwendigesten;am mehr notwendig|SUP|notwendig – notwendiger – am notwendigsten||||
+B1|COMPARISON|offiziell|offiziell – offizieller – ___|am offiziellsten|am offizieller;am offiziellesten;am mehr offiziell|SUP|offiziell – offizieller – am offiziellsten||||
+B1|COMPARISON|persönlich|persönlich – persönlicher – ___|am persönlichsten|am persönlicher;am persönlichesten;am mehr persönlich|SUP|persönlich – persönlicher – am persönlichsten||||
+B1|COMPARISON|politisch|politisch – politischer – ___|am politischsten|am politischer;am mehr politisch;politischer|SUP|politisch – politischer – am politischsten||||
+B1|COMPARISON|regional|regional – regionaler – ___|am regionalsten|am regionaler;am regionalesten;am mehr regional|SUP|regional – regionaler – am regionalsten||||
+B1|COMPARISON|sinnvoll|sinnvoll – sinnvoller – ___|am sinnvollsten|am sinnvoller;am sinnvollesten;am mehr sinnvoll|SUP|sinnvoll – sinnvoller – am sinnvollsten||||
+B1|COMPARISON|sozial|sozial – sozialer – ___|am sozialsten|am sozialer;am sozialesten;am mehr sozial|SUP|sozial – sozialer – am sozialsten||||
+B1|COMPARISON|streng|streng – strenger – ___|am strengsten|am strenger;am strengesten;am mehr streng|SUP|streng – strenger – am strengsten||||
+B1|COMPARISON|vernünftig|vernünftig – vernünftiger – ___|am vernünftigsten|am vernünftiger;am vernünftigesten;am mehr vernünftig|SUP|vernünftig – vernünftiger – am vernünftigsten||||
+B1|COMPARISON|vorsichtig|vorsichtig – vorsichtiger – ___|am vorsichtigsten|am vorsichtiger;am vorsichtigesten;am mehr vorsichtig|SUP|vorsichtig – vorsichtiger – am vorsichtigsten||||
+B1|COMPARISON|wirksam|wirksam – wirksamer – ___|am wirksamsten|am wirksamer;am wirksamesten;am mehr wirksam|SUP|wirksam – wirksamer – am wirksamsten||||
+B1|COMPARISON|heftig|heftig – heftiger – ___|am heftigsten|am heftiger;am heftigesten;am mehr heftig|SUP|heftig – heftiger – am heftigsten||||
+B1|COMPARISON|gründlich|gründlich – gründlicher – ___|am gründlichsten|am gründlicher;am gründlichesten;am mehr gründlich|SUP|gründlich – gründlicher – am gründlichsten||||
+B1|COMPARISON|gut|gut – besser – ___|am besten|am besser;am gutesten;am mehr gut|SUP_X|gut – besser – am besten||||
+B1|COMPARISON|hoch|hoch – höher – ___|am höchsten|am höher;am hochsten;am mehr hoch|SUP_X|hoch – höher – am höchsten||||
+B1|COMPARISON|groß|groß – größer – ___|am größten|am größer;am größesten;am mehr groß|SUP_X|groß – größer – am größten||||
+B1|COMPARISON|jung|jung – jünger – ___|am jüngsten|am jünger;am jüngesten;am mehr jung|SUP|jung – jünger – am jüngsten||||
+B1|COMPARISON|alt|alt – älter – ___|am ältesten|am älter;am ältsten;am mehr alt|SUP|alt – älter – am ältesten||||
+B1|COMPARISON|kurz|kurz – kürzer – ___|am kürzesten|am kürzer;am kürzsten;am mehr kurz|SUP|kurz – kürzer – am kürzesten||||
+B1|COMPARISON|stark|stark – stärker – ___|am stärksten|am stärker;am stärkesten;am mehr stark|SUP|stark – stärker – am stärksten||||
+B1|COMPARISON|hart|hart – härter – ___|am härtesten|am härter;am härtsten;am mehr hart|SUP|hart – härter – am härtesten||||
+B1|COMPARISON|heiß|heiß – heißer – ___|am heißesten|am heißer;am heißsten;am mehr heiß|SUP|heiß – heißer – am heißesten||||
+B1|COMPARISON|teuer|teuer – teurer – ___|am teuersten|am teurer;am teueresten;am mehr teuer|SUP|teuer – teurer – am teuersten||||
+B1|CASES|Streik|Bei ___ Streik fahren keine Züge. (der Streik)|einem|ein;einen;eine|CASE_D|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Grenze|An ___ Grenze gibt es Kontrollen. (die Grenze)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Krise|Die Firma steckt in ___ Krise. (die Krise)|einer|eine;ein;einen|CASE_D|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Krieg|Viele Familien sind vor ___ Krieg in ein anderes Land geflohen. (der Krieg)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Vorfall|Nach ___ Vorfall in der U-Bahn sucht die Polizei Zeugen. (der Vorfall)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Konkurrenz|Unsere Preise sind niedriger als bei ___ Konkurrenz. (die Konkurrenz)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Verpackung|Auf ___ Verpackung steht, wie lange die Milch haltbar ist. (die Verpackung)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Sucht|Das Glücksspiel ist bei ihm zu ___ Sucht geworden. (die Sucht)|einer|eine;ein;einen|CASE_D|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Niederlage|Nach ___ Niederlage waren die Spieler sehr traurig. (die Niederlage)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Umgebung|Das Hotel liegt ruhig, und in ___ Umgebung kann man gut wandern. (die Umgebung)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Bedingung|Du darfst mitkommen, aber nur unter ___ Bedingung: Du bist pünktlich! (die Bedingung)|einer|eine;ein;einen|CASE_D|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Facharzt|Mein Hausarzt schickt mich zu ___ Facharzt für Augen. (der Facharzt)|einem|ein;einen;eine|CASE_D|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Rollator|Mit ___ Rollator geht meine Oma allein in den Park. (der Rollator)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Theke|Bitte bestellen Sie direkt an ___ Theke. (die Theke)|der|die;das;den|CASE_D|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Vertrag|Lies ___ Vertrag genau, bevor du unterschreibst. (der Vertrag)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Forschung|Die Universität investiert in ___ Forschung. (die Forschung)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Kredit|Für das Haus brauchen sie ___ Kredit. (der Kredit)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Vorschlag|Ich habe ___ Vorschlag: Wir treffen uns erst um acht. (der Vorschlag)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Brand|Die Feuerwehr hat ___ Brand im Keller schnell gelöscht. (der Brand)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Verlust|Die Firma hat weniger verkauft und macht heuer ___ Verlust. (der Verlust)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Nachweis|Für den Kurs brauchen Sie ___ Nachweis über Ihre Deutschkenntnisse. (der Nachweis)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Labor|Die Ärztin schickt die Blutprobe in ___ Labor. (das Labor)|das|dem;der;die|CASE_A|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+B1|CASES|Erde|Der Mond kreist um ___ Erde. (die Erde)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Befund|Bringen Sie bitte ___ Befund vom Röntgen zum nächsten Termin mit. (der Befund)|den|der;dem;die|CASE_A|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Kompromiss|Er will ans Meer, sie in die Berge: Sie müssen ___ Kompromiss finden. (der Kompromiss)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Kritik|Der Koch ärgert sich über ___ Kritik an seinem Essen. (die Kritik)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Erwärmung|Durch ___ Erwärmung des Klimas werden die Gletscher kleiner. (die Erwärmung)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Ambulanz|Nach dem Sturz ist sie in ___ Ambulanz vom Spital gefahren. (die Ambulanz)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Prüfung|Während ___ Prüfung dürfen Sie nicht sprechen. (die Prüfung)|der|die;das;den|CASE_G|Nominativ die · Akkusativ die · Dativ der · Genitiv der|You must not talk during the exam.|لا يجوز لك التحدث أثناء الامتحان.|Під час іспиту не можна розмовляти.|Selama ujian Anda tidak boleh berbicara.
+B1|CASES|Sturm|Wegen ___ Sturms fahren heute keine Züge. (der Sturm)|des|der;den;dem|CASE_G|Nominativ der · Akkusativ den · Dativ dem · Genitiv des|Because of the storm there are no trains today.|بسبب العاصفة لا تسير القطارات اليوم.|Через бурю сьогодні не їздять поїзди.|Karena badai hari ini tidak ada kereta.
+B1|CASES|Monat|Am Ende ___ Monats kommt der Lohn. (der Monat)|des|der;den;dem|CASE_G|Nominativ der · Akkusativ den · Dativ dem · Genitiv des|The wages come at the end of the month.|يأتي الراتب في نهاية الشهر.|Зарплата приходить наприкінці місяця.|Upah datang pada akhir bulan.
+B1|CASES|Regen|Trotz ___ Regens gehen wir spazieren. (der Regen)|des|der;den;dem|CASE_G|Nominativ der · Akkusativ den · Dativ dem · Genitiv des|We go for a walk in spite of the rain.|نذهب للتنزه رغم المطر.|Попри дощ ми йдемо гуляти.|Meskipun hujan kami berjalan-jalan.
+B1|CASES|Haus|Das Dach ___ Hauses ist kaputt. (das Haus)|des|das;dem;der|CASE_G|Nominativ das · Akkusativ das · Dativ dem · Genitiv des|The roof of the house is broken.|سقف البيت متضرر.|Дах будинку пошкоджений.|Atap rumah itu rusak.
+B1|CASES|Wand|Die Farbe ___ Wand gefällt mir. (die Wand)|der|die;das;den|CASE_G|Nominativ die · Akkusativ die · Dativ der · Genitiv der|I like the colour of the wall.|يعجبني لون الجدار.|Мені подобається колір стіни.|Saya suka warna dinding itu.
+B1|CASES|Fahrkarte|Der Preis ___ Fahrkarte ist gestiegen. (die Fahrkarte)|der|die;das;den|CASE_G|Nominativ die · Akkusativ die · Dativ der · Genitiv der|The price of the ticket has gone up.|ارتفع سعر التذكرة.|Ціна квитка зросла.|Harga tiket itu naik.
+B1|CASES|Firma|Die Chefin ___ Firma kommt aus Tirol. (die Firma)|der|die;das;den|CASE_G|Nominativ die · Akkusativ die · Dativ der · Genitiv der|The boss of the company comes from Tyrol.|مديرة الشركة من تيرول.|Керівниця фірми родом із Тіролю.|Bos perusahaan itu berasal dari Tirol.
+B1|CASES|Unfall|Wegen ___ Unfalls gibt es heute Stau. (der Unfall)|eines|ein;einen;einem|CASE_G|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines|There is a traffic jam today because of an accident.|يوجد ازدحام اليوم بسبب حادث.|Через аварію сьогодні затор.|Karena kecelakaan hari ini ada kemacetan.
+B1|CASES|Freundin|Das ist das Auto ___ Freundin von mir. (die Freundin)|einer|eine;ein;einen|CASE_G|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer|That is the car of a friend of mine.|هذه سيارة صديقة لي.|Це машина моєї подруги.|Itu mobil seorang teman perempuan saya.
+B1|CASES|Gespräch|Während ___ Gesprächs läutet sein Handy. (das Gespräch)|des|das;dem;der|CASE_G|Nominativ das · Akkusativ das · Dativ dem · Genitiv des|His mobile rings during the conversation.|يرن هاتفه أثناء الحديث.|Під час розмови дзвонить його телефон.|Ponselnya berdering selama percakapan itu.
+B1|CASES|Museum|Der Eingang ___ Museums ist links. (das Museum)|des|das;dem;der|CASE_G|Nominativ das · Akkusativ das · Dativ dem · Genitiv des|The entrance of the museum is on the left.|مدخل المتحف على اليسار.|Вхід до музею ліворуч.|Pintu masuk museum itu ada di sebelah kiri.

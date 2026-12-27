@@ -47,6 +47,8 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
                 !vm.ready -> Welcome(vm)
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
+                vm.grammarRound != null -> { BackHandler { vm.closeGrammarRound() }; GrammarRoundScreen(vm, s, speak) }
+                vm.grammarOpen -> { BackHandler { vm.closeGrammar() }; GrammarScreen(vm, s) }
                 vm.reading -> { BackHandler { vm.closeText() }; ReadScreen(vm, s, speak) }
                 else -> Tabs(vm, s)
             }
@@ -133,9 +135,13 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             Full(s.newGrid, MaterialTheme.typography.headlineSmall, Ink)
             Full(if (vm.dueCount > 0) s.due(vm.dueCount) else s.newGridText, MaterialTheme.typography.bodyMedium, Ink)
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer).clickable { vm.newRound() }.padding(horizontal = 18.dp, vertical = 16.dp)) {
-            Full(s.quick, MaterialTheme.typography.headlineSmall, Color.White)
-            Full(s.quickText, MaterialTheme.typography.bodyMedium, Color.White)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+            listOf(Triple(s.quick, s.quickText, vm::newRound), Triple(s.grammar, s.grammarText, vm::openGrammar)).forEach { (title, text, open) ->
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer).clickable { open() }.padding(14.dp), Arrangement.spacedBy(4.dp)) {
+                    Full(title, MaterialTheme.typography.titleLarge, Color.White)
+                    Full(text, MaterialTheme.typography.bodySmall, Color.White)
+                }
+            }
         }
         vm.newsText?.let { t ->
             Panel(Modifier.clip(RoundedCornerShape(12.dp)).clickable { vm.openText() }) {
@@ -144,12 +150,6 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             }
         }
         ExamPanel(vm, s)
-        Panel {
-            Heading(s.jobs)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                JobArea.entries.forEach { j -> AssistChip({ vm.newGame(Topic.MIXED, job = j) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
-            }
-        }
         Heading(s.chooseTopic)
         Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
@@ -180,6 +180,11 @@ private fun ExamPanel(vm: GameViewModel, s: Strings) {
             ExamArea.entries.forEach { a -> AssistChip({ vm.newGame(Topic.MIXED, a) }, { Text(s.examAreas.getValue(a)) }) }
         }
         Full(s.examNote, MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+        HorizontalDivider()
+        Full(s.jobs, MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JobArea.entries.forEach { j -> AssistChip({ vm.newGame(Topic.MIXED, job = j) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
+        }
     }
 }
 
