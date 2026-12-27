@@ -2,7 +2,7 @@
 
 Android crossword game for learning German (A1 to B1), with clues in English, Arabic, Ukrainian or Indonesian and words from Austrian news. The app itself is in German, or in English, Arabic, Ukrainian or Indonesian if chosen.
 
-- `core/`: grid generator, spaced repetition, hints, word format, saved grids, account sync (plain Kotlin)
+- `core/`: grid generator, spaced repetition, hints, quick round questions, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose)
 - `content/words.txt`: bundled words; `content/trends.txt`: today's trend words; `content/news-words.txt`: every news word so far;
   `content/exam-b1.txt`: which words belong to the B1 exam section (our own choice, not an official list)

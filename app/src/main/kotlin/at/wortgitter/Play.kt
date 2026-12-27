@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.*
 import at.wortgitter.core.*
 
 @Composable
-private fun isSmall() = LocalConfiguration.current.screenHeightDp < 700
+internal fun isSmall() = LocalConfiguration.current.screenHeightDp < 700
 
 @Composable
 fun PlayScreen(vm: GameViewModel, s: Strings) {
@@ -133,7 +133,7 @@ private fun CluePanel(vm: GameViewModel, s: Strings) {
 }
 
 @Composable
-private fun Keyboard(type: (Char) -> Unit, erase: () -> Unit) {
+internal fun Keyboard(type: (Char) -> Unit, erase: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val keyHeight = if (isSmall()) 40.dp else 48.dp
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(5.dp)) {

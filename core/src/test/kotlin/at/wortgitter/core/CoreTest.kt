@@ -1,6 +1,7 @@
 package at.wortgitter.core
 
 import java.io.File
+import kotlin.random.Random
 import kotlin.test.*
 
 class CoreTest {
@@ -118,6 +119,35 @@ class CoreTest {
             assertEquals(9, pick.map { it.answer }.toSet().size)
             assertEquals(minOf(9, fitting), pick.count(t::fits).coerceAtMost(9), "$t $l")
         }
+    }
+
+    @Test fun quickRound() {
+        val news = WordFile.parseLenient(File(System.getProperty("contentDir"), "news-words.txt").readText())
+        val lexicon = (words + news).distinctBy { it.answer }
+        for (lang in ClueLanguage.entries) lexicon.chunked(Quiz.SIZE).forEachIndexed { i, chunk ->
+            val progress = chunk.drop(5).associate { it.text to Progress(4, 0, 4) }
+            for (listening in listOf(true, false)) {
+                val qs = Quiz.build(chunk, lexicon, progress, lang, listening, Random(i))
+                assertEquals(chunk.toSet(), qs.map { it.word }.toSet()); assertEquals(chunk.size, qs.size)
+                if (chunk.size == Quiz.SIZE) assertEquals(if (listening) listOf(4, 3, 3) else listOf(6, 4, 0), QuestionKind.entries.map { k -> qs.count { it.kind == k } })
+                assertTrue(qs.filter { it.kind == QuestionKind.LISTEN }.all { it.word.text in progress || chunk.size < Quiz.SIZE })
+                for (q in qs.filter { it.kind != QuestionKind.LISTEN }) {
+                    assertEquals(4, q.options.map { it.answer }.toSet().size); assertEquals(1, q.options.count { it == q.word })
+                    assertEquals(4, q.options.map { it.translation(lang) }.toSet().size, "$lang ${q.word.text}")
+                    assertTrue(q.options.all { a -> q.options.all { b -> a == b || !Quiz.alike(a, b, lang) } })
+                    assertTrue(q.options.all { it.kind == q.word.kind }, q.word.text)
+                    if (q.kind == QuestionKind.GAP) assertTrue(q.options.none { it != q.word && it.theme == q.word.theme }, q.word.text)
+                }
+            }
+        }
+    }
+
+    @Test fun quickRoundProgress() {
+        assertEquals(Progress(1, 102, 1), Quiz.review(null, QuestionKind.MEANING, true, 100))
+        assertEquals(Progress(0, 101, 1), Quiz.review(null, QuestionKind.GAP, false, 100))
+        assertEquals(Progress(4, 116, 3), Quiz.review(Progress(3, 100, 2), QuestionKind.LISTEN, true, 100))
+        assertEquals(Progress(3, 108, 3), Quiz.review(Progress(3, 100, 2), QuestionKind.GAP, true, 100))  // choosing proves less than writing
+        assertEquals(Progress(3, 105, 3), Quiz.review(Progress(3, 105, 2), QuestionKind.LISTEN, true, 100))  // not due yet
     }
 
     @Test fun examWords() {

@@ -49,6 +49,8 @@ data class Profile(
     val nickname: String = "",
     val settingsAt: Long = 0,
     val progress: Map<String, Progress> = emptyMap(),
+    /** Days since 1970-01-01 with a finished quick round. They count for the streak like days with a finished grid. */
+    val roundDays: Set<Long> = emptySet(),
 ) {
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
@@ -57,7 +59,7 @@ data class Profile(
             val words = (a.progress.keys + b.progress.keys).sorted().associateWith { w ->
                 listOfNotNull(a.progress[w], b.progress[w]).maxWith(best)
             }
-            return settings.copy(progress = words)
+            return settings.copy(progress = words, roundDays = (a.roundDays + b.roundDays).toSortedSet())
         }
     }
 }
@@ -68,7 +70,7 @@ object Stats {
     fun activeDays(games: Collection<Game>, zone: ZoneId): Set<LocalDate> =
         games.mapNotNull { g -> g.finishedAt?.let { day(it, zone) } }.toSet()
 
-    /** Days with a finished grid in a row. Missing a single day does not break the streak. */
+    /** Days with a finished grid or quick round in a row. Missing a single day does not break the streak. */
     fun streak(days: Set<LocalDate>, today: LocalDate): Int {
         var n = 0
         var last = today

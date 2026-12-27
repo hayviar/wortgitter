@@ -1,5 +1,6 @@
 package at.wortgitter
 
+import kotlin.random.Random
 import java.time.Instant
 import kotlinx.serialization.json.*
 import android.net.Uri
@@ -59,6 +60,12 @@ class GameViewModel(
     /** The word whose card is shown. */
     var card by mutableStateOf<Word?>(null); private set
     var quiz by mutableStateOf(false); private set
+    /** The quick round on screen. It is not saved; each answer is, as soon as it is given. */
+    var round by mutableStateOf<Round?>(null); private set
+    /** Whether the device has a German voice. */
+    var canSpeak by mutableStateOf(false)
+    private var silent = false
+    private var rounds = 0
 
     val accountsAvailable get() = backend != null
     var account by mutableStateOf(accountPrefs.getString("account", null)?.let { runCatching { SaveJson.decodeFromString<Account>(it) }.getOrNull() }); private set
@@ -69,7 +76,7 @@ class GameViewModel(
     val language get() = profile.language
     val today: Long get() = LocalDate.now().toEpochDay()
     val history: List<Game> get() = games.values.sortedByDescending { it.startedAt }
-    val activeDays get() = Stats.activeDays(games.values, ZoneId.systemDefault())
+    val activeDays get() = Stats.activeDays(games.values, ZoneId.systemDefault()) + profile.roundDays.map(LocalDate::ofEpochDay)
     val dueCount get() = profile.progress.count { (w, p) -> p.dueDay <= today && w in dictionary }
     fun word(text: String): Word? = dictionary[text]
     val metWords: List<Word> get() = profile.progress.keys.mapNotNull(dictionary::get)
@@ -322,6 +329,49 @@ class GameViewModel(
         card = null; quiz = false
         if (!finished && entries.getOrNull(selected)?.slot?.solved == true) entries.indexOfFirst { !it.slot.solved }.takeIf { it >= 0 }?.let(::select)
     }
+
+    // --- Quick round ---
+
+    fun newRound() {
+        val avoid = round?.questions?.map { it.word.text }?.toSet().orEmpty()
+        val seed = games.size + rounds++
+        val words = Planner.pick(lexicon, trending, profile.progress, profile.level, today, seed, avoid = avoid, count = Quiz.SIZE)
+        words.forEach { if (it.text !in dictionary) dictionary[it.text] = it }
+        round = Round(Quiz.build(words, lexicon, profile.progress, language, canSpeak && !silent, Random(today * 1000 + seed)))
+    }
+
+    fun typeLetter(ch: Char) { round?.let { r -> if (!r.answered && r.typed.length < (r.question?.word?.answer?.length ?: 0)) round = r.copy(typed = r.typed + ch) } }
+
+    fun eraseLetter() { round?.let { r -> if (!r.answered) round = r.copy(typed = r.typed.dropLast(1)) } }
+
+    fun checkTyped() { round?.let { r -> r.question?.let { answer(r, r.typed == it.word.answer) } } }
+
+    fun giveUp() { round?.let { answer(it, false) } }
+
+    fun pick(w: Word) { round?.let { r -> r.question?.let { if (!r.answered) answer(r.copy(picked = w), w == it.word) } } }
+
+    private fun answer(r: Round, right: Boolean) {
+        val q = r.question ?: return
+        if (r.answered) return
+        saveProfile(profile.copy(progress = profile.progress + (q.word.text to Quiz.review(profile.progress[q.word.text], q.kind, right, today))))
+        round = r.copy(results = r.results + right)
+    }
+
+    fun nextQuestion() {
+        val r = round ?: return
+        if (!r.answered) return
+        round = r.copy(index = r.index + 1, typed = "", picked = null)
+        if (r.index + 1 == r.questions.size) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+    }
+
+    /** For learners who cannot listen right now: the remaining listening questions become gap sentences. */
+    fun withoutSound() {
+        val r = round ?: return
+        silent = true
+        round = r.copy(typed = "", questions = r.questions.mapIndexed { i, q -> if (i >= r.index && q.kind == QuestionKind.LISTEN) Quiz.gap(q.word, lexicon, language, Random(i)) else q })
+    }
+
+    fun closeRound() { round = null; silent = false; closeCard(); sync() }
 
     // --- Account ---
 

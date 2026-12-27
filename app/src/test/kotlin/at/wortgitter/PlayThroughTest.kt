@@ -58,6 +58,75 @@ class PlayThroughTest {
         tab(Indonesian.profile); shot("small-profile-id")
     }
 
+    private fun GameViewModel.answerCorrectly() {
+        val q = round!!.question!!
+        if (q.kind == QuestionKind.LISTEN) { q.word.answer.forEach(::typeLetter); checkTyped() } else pick(q.word)
+    }
+
+    @Test fun quickRound() {
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        shot("quick-home")
+        rule.onNodeWithText(German.quick).performClick()
+        val seen = mutableSetOf<QuestionKind>(); var wrong: Word? = null
+        repeat(Quiz.SIZE) { i ->
+            rule.waitForIdle(); rule.onNodeWithText("${i + 1}/10").assertExists()
+            val q = vm.round!!.question!!
+            if (seen.add(q.kind)) {
+                shot("quick-${q.kind}")
+                when (q.kind) {
+                    QuestionKind.LISTEN -> {
+                        assertEquals("${q.word.text}. ${q.word.fullSentence}", said.last())
+                        rule.onNodeWithText(German.check).assertIsNotEnabled()
+                        q.word.answer.forEach { rule.onNodeWithContentDescription("Taste $it").performClick() }
+                        rule.onNodeWithText(German.check).performClick()
+                    }
+                    QuestionKind.MEANING -> { wrong = q.word; rule.onNodeWithText(q.options.first { it != q.word }.en).performScrollTo().performClick() }
+                    QuestionKind.GAP -> rule.onNodeWithText(q.word.text).performScrollTo().performClick()
+                }
+                shot("quick-${q.kind}-answered")
+                rule.onNodeWithText(if (q.word == wrong) German.solution(listOfNotNull(q.word.article, q.word.text).joinToString(" ")) else German.correct).assertExists()
+            } else vm.answerCorrectly()
+            rule.waitForIdle(); rule.onNodeWithText(German.next).performClick()
+        }
+        assertEquals(QuestionKind.entries.toSet(), seen)
+        rule.onNodeWithText("9 von 10 richtig").assertExists(); shot("quick-done")
+        assertEquals(0, vm.profile.progress.getValue(wrong!!.text).box); assertEquals(10, vm.profile.progress.size)
+        val saved = newModel(); assertEquals(vm.profile, saved.profile); assertEquals(1, saved.activeDays.size)  // counts for the streak, survives a restart
+        val first = vm.round!!.questions.map { it.word.text }.toSet()
+        rule.onNodeWithText(German.anotherRound).performClick(); rule.waitForIdle()
+        assertTrue(vm.round!!.questions.none { it.word.text in first })
+        while (vm.round!!.question!!.kind != QuestionKind.LISTEN) { vm.answerCorrectly(); vm.nextQuestion() }
+        rule.waitForIdle(); val before = vm.round!!.question!!.word
+        rule.onNodeWithText(German.noSound).performClick()
+        assertEquals(before, vm.round!!.question!!.word); assertFalse(vm.round!!.answered)
+        assertTrue(vm.round!!.let { it.questions.drop(it.index) }.none { it.kind == QuestionKind.LISTEN })
+        rule.onNodeWithContentDescription(German.back).performClick(); rule.onNodeWithText(German.newGrid).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun quickRoundSmallPhone() {
+        val vm = newModel(); vm.configure(app = AppLanguage.UK, language = ClueLanguage.UK, level = Level.B1); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) {} }
+        shot("small-quick-home")
+        val langs = mapOf(QuestionKind.LISTEN to (AppLanguage.ID to ClueLanguage.ID), QuestionKind.MEANING to (AppLanguage.UK to ClueLanguage.UK), QuestionKind.GAP to (AppLanguage.AR to ClueLanguage.AR))
+        vm.newRound(); val seen = mutableSetOf<QuestionKind>()
+        while (vm.round!!.question != null) {
+            val q = vm.round!!.question!!
+            if (seen.add(q.kind)) {
+                langs.getValue(q.kind).let { (a, l) -> vm.configure(app = a, language = l) }
+                shot("small-quick-${q.kind}")
+                if (q.kind == QuestionKind.LISTEN) vm.giveUp() else vm.answerCorrectly()
+                shot("small-quick-${q.kind}-answered"); rule.onNodeWithText(strings(vm.profile.app).next).assertIsDisplayed()
+            } else vm.answerCorrectly()
+            vm.nextQuestion()
+        }
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("small-quick-done")
+        rule.onNodeWithText(Arabic.anotherRound).assertIsDisplayed()
+        vm.canSpeak = false; vm.newRound()
+        assertTrue(vm.round!!.questions.none { it.kind == QuestionKind.LISTEN })
+    }
+
     @Test fun examSection() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A1)
         rule.setContent { WortgitterApp(vm) {} }

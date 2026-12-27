@@ -46,6 +46,7 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
             when {
                 !vm.ready -> Welcome(vm)
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
+                vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
                 else -> Tabs(vm, s)
             }
         }
@@ -130,6 +131,10 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SignalYellow).clickable { vm.newGame(Topic.MIXED) }.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Full(s.newGrid, MaterialTheme.typography.headlineSmall, Ink)
             Full(if (vm.dueCount > 0) s.due(vm.dueCount) else s.newGridText, MaterialTheme.typography.bodyMedium, Ink)
+        }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer).clickable { vm.newRound() }.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Full(s.quick, MaterialTheme.typography.headlineSmall, Color.White)
+            Full(s.quickText, MaterialTheme.typography.bodyMedium, Color.White)
         }
         ExamPanel(vm, s)
         Heading(s.chooseTopic)
