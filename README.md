@@ -65,5 +65,8 @@ Without a key, only known words that occur in the headlines are marked as trendi
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
 - Google Play requires a privacy policy and a web page for deleting an account, and Austrian law an Impressum. All are drafted in `docs/`: replace the marked
   placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`).
+- Planned with the Google Play version: a "Support Wortgitter" button on the profile page with three voluntary one-time amounts, paid through
+  Google Play (no PayPal or Ko-fi link in the app, no pop-ups, nothing locked). First clear up tax and business registration, and add payments to
+  the privacy policy and Impressum.
 
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
