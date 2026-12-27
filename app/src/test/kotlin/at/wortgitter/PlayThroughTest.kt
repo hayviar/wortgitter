@@ -103,9 +103,10 @@ class PlayThroughTest {
         val nouns = vm.entries.filter { it.word.article != null }
         vm.select(vm.entries.indexOf(nouns.firstOrNull { it.word.trendTopic != null } ?: nouns.first()))
         rule.waitForIdle()
-        repeat(3) { rule.onNodeWithText(s.hint, substring = true).performClick() }
+        rule.onNodeWithText(vm.entries[vm.selected].word.definition).assertExists()  // German description below the translation
+        repeat(2) { rule.onNodeWithText(s.hint, substring = true).performClick() }
         val target = vm.entries[vm.selected]
-        assertEquals(3, target.slot.hints)
+        assertEquals(2, target.slot.hints)
         val answer = target.word.answer
         (answer.dropLast(1) + if (answer.last() == 'X') 'Y' else 'X').forEach { rule.onNodeWithContentDescription("Taste $it").performClick() }
         assertTrue(vm.isWrong(vm.entries[vm.selected]))

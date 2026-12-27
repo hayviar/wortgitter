@@ -1,7 +1,6 @@
 package at.wortgitter.core
 
 import kotlinx.serialization.Serializable
-import java.text.Normalizer
 import kotlin.random.Random
 
 /** Spaced-repetition state. Days are counted since 1970-01-01. */
@@ -115,49 +114,22 @@ object Clues {
         else -> ClueStage.DEFINITION
     }
 
-    /** Same, but a translation spelled (almost) like the German word, e.g. "regional" or "respect", is no clue: the gap sentence replaces it. */
-    fun stage(planned: ClueStage, w: Word, lang: ClueLanguage): ClueStage =
-        if (planned == ClueStage.TRANSLATION && givesAway(w, lang)) ClueStage.GAP else planned
-
-    /** True if a word of the translation differs from the answer in at most one letter out of five. */
-    fun givesAway(w: Word, lang: ClueLanguage): Boolean {
-        val answer = plain(w.text)
-        return LETTERS.findAll(w.translation(lang)).any { distance(answer, plain(it.value)) * 5 <= answer.length }
-    }
-
-    private val LETTERS = Regex("\\p{L}+")
-    private val ACCENTS = Regex("\\p{M}+")
-
-    /** Ignores accents and spellings that differ only by language: Musik/music, Foto/photo, Hobby/hobi. */
-    private fun plain(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(ACCENTS, "")
-        .replace("ß", "ss").replace("ph", "f").replace('c', 'k').replace('y', 'i')
-
-    /** Number of letters to change, add or remove. */
-    private fun distance(a: String, b: String): Int {
-        var row = IntArray(b.length + 1) { it }
-        for (i in a.indices) {
-            val next = IntArray(b.length + 1); next[0] = i + 1
-            for (j in b.indices) next[j + 1] = minOf(row[j + 1] + 1, next[j] + 1, row[j] + if (a[i] == b[j]) 0 else 1)
-            row = next
-        }
-        return row[b.length]
-    }
-
     fun clue(w: Word, stage: ClueStage, lang: ClueLanguage): String = when (stage) {
         ClueStage.TRANSLATION -> w.translation(lang)
         ClueStage.GAP -> w.gapSentence
         ClueStage.DEFINITION -> w.definition
     }
 
-    /** Hints in the order they are offered. Never repeats what the clue already shows; a translation that gives the word away comes last. */
-    fun ladder(w: Word, stage: ClueStage, lang: ClueLanguage): List<HintKind> = buildList {
-        if (stage != ClueStage.DEFINITION) add(HintKind.DEFINITION)
+    /** Shown below a translation, so that learners also meet the word in German, above all when both languages share it. */
+    fun description(w: Word, stage: ClueStage): String? = w.definition.takeIf { stage == ClueStage.TRANSLATION }
+
+    /** Hints in the order they are offered. Never repeats what the clue already shows. */
+    fun ladder(w: Word, stage: ClueStage): List<HintKind> = buildList {
+        if (stage == ClueStage.GAP) add(HintKind.DEFINITION)  // the other two already show it
         if (w.synonyms.isNotEmpty()) add(HintKind.SYNONYM)
         if (stage != ClueStage.GAP) add(HintKind.GAP)
-        val last = givesAway(w, lang)
-        if (stage != ClueStage.TRANSLATION && !last) add(HintKind.TRANSLATION)
+        if (stage != ClueStage.TRANSLATION) add(HintKind.TRANSLATION)
         add(HintKind.FIRST_LETTER)
-        if (stage != ClueStage.TRANSLATION && last) add(HintKind.TRANSLATION)
     }
 
     fun text(w: Word, h: HintKind, lang: ClueLanguage): String = when (h) {

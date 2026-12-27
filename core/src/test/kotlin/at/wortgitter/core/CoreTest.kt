@@ -120,23 +120,6 @@ class CoreTest {
         }
     }
 
-    @Test fun clueNeverShowsTheAnswer() {
-        fun w(t: String) = words.first { it.text == t }
-        for (t in listOf("regional", "Respekt", "Musik", "Foto", "Hotel", "Republik")) {
-            assertEquals(ClueStage.GAP, Clues.stage(ClueStage.TRANSLATION, w(t), ClueLanguage.EN), t)
-            assertEquals(HintKind.TRANSLATION, Clues.ladder(w(t), ClueStage.GAP, ClueLanguage.EN).last(), t)
-        }
-        for (t in listOf("Brot", "Frist", "Haus", "Hund")) assertEquals(ClueStage.TRANSLATION, Clues.stage(ClueStage.TRANSLATION, w(t), ClueLanguage.EN), t)
-        assertEquals(ClueStage.TRANSLATION, Clues.stage(ClueStage.TRANSLATION, w("Respekt"), ClueLanguage.AR))
-        for (lang in ClueLanguage.entries) {
-            println("$lang: ${words.count { Clues.givesAway(it, lang) }} words get a gap sentence")
-            for (x in words) for (s in ClueStage.entries) {
-                val clue = Clues.clue(x, Clues.stage(s, x, lang), lang)
-                assertFalse(Regex("(?<!\\p{L})${x.text}(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn(clue), "${x.text} $lang: $clue")
-            }
-        }
-    }
-
     @Test fun examWords() {
         val exam = ExamWords.parse(File(System.getProperty("contentDir"), "exam-b1.txt").readText())
         assertEquals(ExamArea.entries.toSet(), exam.keys)
@@ -172,7 +155,12 @@ class CoreTest {
     }
 
     @Test fun hintsNeverRepeatTheClue() = words.forEach { w ->
-        ClueStage.entries.forEach { s -> assertFalse(s.name in Clues.ladder(w, s, ClueLanguage.EN).map { it.name }) }
+        ClueStage.entries.forEach { s ->
+            val hints = Clues.ladder(w, s)
+            assertFalse(s.name in hints.map { it.name }); assertTrue(hints.size >= 2)
+            // The German description is always there: as the clue, below the translation or as a hint.
+            assertEquals(1, listOf(s == ClueStage.DEFINITION, Clues.description(w, s) != null, HintKind.DEFINITION in hints).count { it })
+        }
         assertFalse(w.gapSentence.contains("[")); assertEquals(w.sentence.length - 2, w.fullSentence.length)
     }
 

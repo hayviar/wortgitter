@@ -266,8 +266,7 @@ class GameViewModel(
     private fun change(indices: Collection<Int>, f: (GameSlot) -> GameSlot): Game =
         game!!.let { g -> g.copy(slots = g.slots.mapIndexed { i, s -> if (i in indices) f(s) else s }) }
 
-    fun stage(e: Entry) = Clues.stage(e.slot.stage, e.word, language)
-    fun ladder(e: Entry) = Clues.ladder(e.word, stage(e), language)
+    fun ladder(e: Entry) = Clues.ladder(e.word, e.slot.stage)
 
     fun hint() {
         val e = entries.getOrNull(selected) ?: return
