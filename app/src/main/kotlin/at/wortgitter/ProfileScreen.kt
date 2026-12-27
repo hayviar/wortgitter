@@ -43,6 +43,7 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
         Export(vm, s)
         Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    LegalLinks(vm, s, all = true)
 }
 
 /** Everything the app knows about the learner, as a file they choose the place for (GDPR Art. 15 and 20). */
@@ -91,7 +92,10 @@ fun AccountForm(vm: GameViewModel, s: Strings, startWithSignIn: Boolean) {
         enabled = !vm.busy && email.isNotBlank() && password.isNotEmpty() && (signIn || oldEnough)) { Text(if (signIn) s.signIn else s.signUp) }
     TextButton({ signIn = !signIn; vm.cloudError = null }) { Text(if (signIn) s.toSignUp else s.toSignIn) }
     if (signIn) TextButton({ vm.sendPasswordReset(email) { resetSent = true } }, enabled = !vm.busy && email.isNotBlank()) { Text(s.forgot) }
-    else Full(s.privacy, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+    else {
+        Full(s.privacy, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+        LegalLinks(vm, s, all = false)
+    }
 }
 
 @Composable
@@ -141,6 +145,7 @@ private fun Ranking(vm: GameViewModel, a: Account, s: Strings) {
             Text("${i + 1}", Modifier.width(34.dp), style = MaterialTheme.typography.titleSmall)
             Text(r.name, Modifier.weight(1f), style = if (me) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge)
             Text(s.points(r.points), style = MaterialTheme.typography.labelMedium)
+            if (!me) ReportButton(vm, "nickname: ${r.name} (${r.uid})", s, s.reportName)
         }
     }
     if (vm.profile.nickname.isNotEmpty()) TextButton({ vm.configure(nickname = ""); vm.sync() }) { Text(s.leave) }

@@ -20,5 +20,14 @@ service cloud.firestore {
         && request.resource.data.points is int
         && request.resource.data.points >= 0 && request.resource.data.points <= 20000;
     }
+    // Reports about content, also without an account. They can only be read in the Firebase console.
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['about', 'reason', 'note', 'app', 'at'])
+        && request.resource.data.about is string && request.resource.data.about.size() <= 200
+        && request.resource.data.reason in ['MISTAKE', 'OFFENSIVE', 'OTHER']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.app is string && request.resource.data.app.size() <= 60
+        && request.resource.data.at == request.time;
+    }
   }
 }

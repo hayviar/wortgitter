@@ -49,6 +49,54 @@ class AccountTest {
         assertEquals(1, cloud.games("a@example.com").size)
     }
 
+    @Test fun reportingAndLegalLinks() {
+        cloud.signUp("b@example.com", "geheim123").let { cloud.sync(it, Profile(nickname = "Jörg"), emptyMap(), emptySet(), "", 0) }
+        val vm = newModel(cloud, "https://example.com/w/"); vm.configure(AppLanguage.DE, ClueLanguage.EN, Level.A1)
+        val opened = mutableListOf<String>()
+        rule.setContent { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides object : androidx.compose.ui.platform.UriHandler {
+            override fun openUri(uri: String) { opened += uri } }) { WortgitterApp(vm) {} } }
+        // A word, without an account
+        vm.newGame(Topic.MIXED); val w = vm.entries[0].word; vm.closeGame(); vm.openCard(w); idle()
+        rule.onNodeWithText(German.report).performScrollTo(); idle(); screenshot("report-word")
+        rule.onNodeWithText(German.report).performClick()
+        rule.onNodeWithText(German.reportSend).assertIsNotEnabled()
+        rule.onNodeWithText(German.reportReasons.getValue(ReportReason.MISTAKE)).performClick()
+        rule.onNodeWithText(German.reportNote).performTextInput("Tippfehler"); idle(); screenshot("report-form")
+        cloud.error = CloudError.OFFLINE; rule.onNodeWithText(German.reportSend).performClick()
+        rule.onNodeWithText(German.errors.getValue(CloudError.OFFLINE)).assertExists(); assertNull(vm.cloudError); cloud.error = null
+        rule.onNodeWithText(German.reportSend).performClick(); rule.onNodeWithText(German.reportSent).assertExists(); idle(); screenshot("report-sent")
+        rule.onNodeWithText(German.reportClose).performClick(); idle(); rule.onNodeWithText(German.reportSent).assertDoesNotExist()
+        rule.onNodeWithText(w.definition).assertExists()  // back at the word
+        cloud.reports.single().let { assertTrue(it.about, w.text in it.about); assertEquals("Tippfehler", it.note); assertEquals(ReportReason.MISTAKE, it.reason); assertTrue(it.app, it.app.length <= 60) }
+        vm.closeCard(); idle()
+        // Links, and a nickname in the ranking but never one's own
+        rule.onNode(hasText(German.profile) and isSelectable()).performClick()
+        rule.onAllNodesWithText(German.privacyPolicy).assertCountEquals(2)
+        rule.onNodeWithText(German.imprint).performScrollTo().performClick(); idle(); screenshot("legal-links")
+        rule.onAllNodesWithText(German.privacyPolicy)[1].performClick()
+        assertEquals(listOf("https://example.com/w/impressum.html#de", "https://example.com/w/datenschutz.html#de"), opened)
+        assertEquals("https://x/datenschutz.html#en", legalPage("https://x", "datenschutz", AppLanguage.UK))
+        vm.signUp("a@example.com", "geheim123"); vm.configure(nickname = "Lena"); vm.sync(); idle()
+        rule.onAllNodesWithContentDescription(German.reportName).assertCountEquals(1)
+        rule.onNodeWithContentDescription(German.reportName).performScrollTo(); idle(); screenshot("report-ranking")
+        rule.onNodeWithContentDescription(German.reportName).performClick()
+        rule.onNodeWithText(German.reportReasons.getValue(ReportReason.OFFENSIVE)).performClick(); rule.onNodeWithText(German.reportSend).performClick()
+        idle(); assertEquals("nickname: Jörg (uid-b@example.com)", cloud.reports.last().about)
+        rule.onNodeWithText(German.reportClose).performClick(); idle()
+        rule.onNodeWithContentDescription(German.reportName).assertExists()  // back at the ranking
+        // A grammar question in Arabic
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openGrammar(); vm.newGrammarRound(GrammarTopic.PLURAL); idle()
+        vm.pickGrammar(vm.grammarRound!!.question!!.item.right); idle()
+        rule.onNodeWithText(Arabic.report).performScrollTo().performClick(); idle(); screenshot("report-ar")
+        assertTrue(rule.onAllNodesWithText(vm.reportTitle(vm.reporting!!)).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithContentDescription(Arabic.back).performClick(); idle(); assertNotNull(vm.grammarRound!!.picked)
+    }
+
+    @Test fun noLegalLinksWithoutAddress() {
+        val vm = newModel(cloud); vm.configure(AppLanguage.DE, ClueLanguage.EN, Level.A1); rule.setContent { WortgitterApp(vm) {} }
+        rule.onNode(hasText(German.profile) and isSelectable()).performClick(); rule.onNodeWithText(German.imprint).assertDoesNotExist()
+    }
+
     @Test fun confirmationEmail() {
         val vm = played()
         cloud.mailError = CloudError.TOO_MANY_TRIES  // a failed email must not spoil the sign-up

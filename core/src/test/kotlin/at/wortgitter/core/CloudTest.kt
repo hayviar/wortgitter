@@ -135,6 +135,25 @@ class CloudTest {
         assertEquals(403, row("x".repeat(30), "1")); assertEquals(403, row("Gut", "1", ""","link":{"stringValue":"x"}"""))
     }
 
+    @Test fun reports() {
+        live()
+        val about = "word: ${System.nanoTime()}"
+        cloud().report(Report(about, ReportReason.OFFENSIVE, " so „nicht“ \n" + "ü".repeat(900), "0.17 DE EN A1"))  // no account, and too long a note is cut
+        cloud().report(Report("x".repeat(999), ReportReason.OTHER, "", "0.17"))
+        val docs = "http://$storeHost/v1/projects/demo-wortgitter/databases/(default)/documents"
+        val seen = raw("GET", "$docs/reports?pageSize=300", null, "owner").second  // the emulator's administrator
+        val mine = Json.parseToJsonElement(seen).jsonObject.getValue("documents").jsonArray.map { it.jsonObject }.single { about in it.toString() }
+        val fields = mine.getValue("fields").jsonObject
+        assertEquals(setOf("about", "reason", "note", "app", "at"), fields.keys)
+        assertEquals(500, fields.getValue("note").jsonObject.getValue("stringValue").jsonPrimitive.content.length)
+        val url = "$docs/reports/" + mine.getValue("name").jsonPrimitive.content.substringAfterLast('/')
+        assertEquals(403, raw("GET", url, null, null).first); assertEquals(403, raw("GET", "$docs/reports", null, null).first); assertEquals(403, raw("DELETE", url, null, null).first)
+        fun send(reason: String, note: String, extra: String = "", at: String = ""","updateTransforms":[{"fieldPath":"at","setToServerValue":"REQUEST_TIME"}]""") = raw("POST", "$docs:commit",
+            """{"writes":[{"update":{"name":"projects/demo-wortgitter/databases/(default)/documents/reports/r${System.nanoTime()}","fields":{"about":{"stringValue":"a"},"reason":{"stringValue":"$reason"},"note":{"stringValue":"$note"},"app":{"stringValue":"1"}$extra}}$at}]}""", null).first
+        assertEquals(200, send("OTHER", "")); assertEquals(403, send("NIX", "")); assertEquals(403, send("OTHER", "x".repeat(501)))
+        assertEquals(403, send("OTHER", "", ""","file":{"stringValue":"x"}""")); assertEquals(403, send("OTHER", "", at = ""))
+    }
+
     private fun raw(method: String, url: String, body: String?, token: String?): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
         c.requestMethod = method; token?.let { c.setRequestProperty("Authorization", "Bearer $it") }

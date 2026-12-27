@@ -96,7 +96,10 @@ fun GrammarRoundScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
                     Full(if (picked == item.right) s.correct else s.solution(item.right), MaterialTheme.typography.titleMedium)
                     Full(GrammarRules.text(item.rule, vm.language))
                     if (item.detail.isNotEmpty()) Text(item.detail, Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                    if (vm.canSpeak) OutlinedButton({ speak(spokenAnswer(item)) }) { Text(s.listen) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (vm.canSpeak) OutlinedButton({ speak(spokenAnswer(item)) }) { Text(s.listen) }
+                        ReportButton(vm, "grammar: ${item.key}", s)
+                    }
                 }
             }
             if (picked != null) Button(vm::nextGrammar, Modifier.fillMaxWidth().padding(vertical = 10.dp).heightIn(min = 52.dp)) { Text(s.next) }

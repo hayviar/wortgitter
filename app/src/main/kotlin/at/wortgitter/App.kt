@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,19 +42,21 @@ import java.time.format.TextStyle as DayStyle
 @Composable
 fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
     val s = strings(vm.profile.app)
+    val states = rememberSaveableStateHolder()  // the open tab and its position survive another screen on top
     CompositionLocalProvider(LocalLayoutDirection provides if (vm.profile.app == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {
                 !vm.ready -> Welcome(vm)
+                vm.reporting != null -> { BackHandler { vm.closeReport() }; ReportScreen(vm, vm.reporting!!, s) }
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
                 vm.grammarRound != null -> { BackHandler { vm.closeGrammarRound() }; GrammarRoundScreen(vm, s, speak) }
                 vm.grammarOpen -> { BackHandler { vm.closeGrammar() }; GrammarScreen(vm, s) }
                 vm.reading -> { BackHandler { vm.closeText() }; ReadScreen(vm, s, speak) }
-                else -> Tabs(vm, s)
+                else -> states.SaveableStateProvider("tabs") { Tabs(vm, s) }
             }
         }
-        vm.card?.let { WordSheet(vm, it, s, speak) }
+        if (vm.reporting == null) vm.card?.let { WordSheet(vm, it, s, speak) }
     }
 }
 

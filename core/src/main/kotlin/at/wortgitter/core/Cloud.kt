@@ -15,6 +15,14 @@ data class Rank(val uid: String, val name: String, val points: Int)
 
 class SyncResult(val profile: Profile, val games: Map<String, Game>, val cursor: String)
 
+enum class ReportReason { MISTAKE, OFFENSIVE, OTHER }
+/** A message from a learner about something in the app. It holds nothing about the sender. */
+class Report(about: String, val reason: ReportReason, note: String, val app: String) {
+    val about = about.take(ABOUT)
+    val note = note.trim().take(NOTE)
+    companion object { const val ABOUT = 200; const val NOTE = 500 }
+}
+
 interface Backend {
     fun signUp(email: String, password: String): Account
     fun signIn(email: String, password: String): Account
@@ -25,6 +33,7 @@ interface Backend {
     fun deleteAccount(account: Account, password: String, weeks: List<String>)
     fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult
     fun ranking(a: Account, week: String): List<Rank>
+    fun report(r: Report)
 }
 
 /** Accounts (Firebase Authentication) and storage (Cloud Firestore) over their REST interfaces. All calls block. */
@@ -184,6 +193,21 @@ class Cloud(
             Rank(name.substringAfterLast('/'), d.field("name"),
                 d.getValue("fields").jsonObject.getValue("points").jsonObject.getValue("integerValue").jsonPrimitive.content.toInt())
         }
+
+    /** Works without an account. The rules let everybody write reports, and nobody read them in the app. */
+    override fun report(r: Report) {
+        val write = buildJsonObject {
+            putJsonObject("update") {
+                put("name", "$root/reports/${java.util.UUID.randomUUID()}")
+                putJsonObject("fields") {
+                    for ((k, v) in listOf("about" to r.about, "reason" to r.reason.name, "note" to r.note, "app" to r.app)) putJsonObject(k) { put("stringValue", v) }
+                }
+            }
+            putJsonArray("updateTransforms") { addJsonObject { put("fieldPath", "at"); put("setToServerValue", "REQUEST_TIME") } }
+            putJsonObject("currentDocument") { put("exists", false) }
+        }
+        http("POST", "$store:commit?key=$apiKey", buildJsonObject { putJsonArray("writes") { add(write) } }.toString(), null)
+    }
 
     // --- Firestore ---
 

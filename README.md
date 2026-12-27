@@ -8,7 +8,8 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
   `content/exam-b1.txt`: which words belong to the B1 exam section (our own choice, not an official list); `content/jobs.txt`: words for care and hospitality;
   `content/news-text.json`: the text of the day in easy German, written by AI from headlines;
   `content/grammar.txt`: 600 grammar questions (200 per level), made by `pipeline/grammar.py` from the forms in `words.txt`
-- `firebase/`: security rules for accounts and the weekly ranking
+- `firebase/`: security rules for accounts, the weekly ranking and reports. Learners can report words, texts, grammar questions and nicknames;
+  read the reports in the Firebase console under Firestore > `reports` and delete them when done
 - `pipeline/trends.py`: builds `trends.txt` and adds its new words to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test
@@ -64,7 +65,8 @@ Without a key, only known words that occur in the headlines are marked as trendi
 - Have fluent German, Arabic, Ukrainian and Indonesian speakers check `content/words.txt`, and look through `content/news-words.txt` now and then. Lines there can be corrected by hand; delete a wrong word only if no player has met it yet.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
 - Google Play requires a privacy policy and a web page for deleting an account, and Austrian law an Impressum. All are drafted in `docs/`: replace the marked
-  placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`).
+  placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`). Then set `legalUrl` in `gradle.properties`
+  to the address of the pages, or the app shows no links to them.
 - Planned with the Google Play version: a "Support Wortgitter" button on the profile page with three voluntary one-time amounts, paid through
   Google Play (no PayPal or Ko-fi link in the app, no pop-ups, nothing locked). First clear up tax and business registration, and add payments to
   the privacy policy and Impressum.

@@ -201,6 +201,7 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
                 Full(topic)
                 w.trendUrl?.let { url -> OutlinedButton({ runCatching { uri.openUri(url) } }) { Text(s.readMore) } }
             }
+            ReportButton(vm, "word: ${listOfNotNull(w.article, w.text).joinToString(" ")}" + if (w.trendTopic != null) " (news)" else "", s)
             Button(vm::closeCard, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.next) }
         }
     }

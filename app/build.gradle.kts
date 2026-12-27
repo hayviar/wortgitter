@@ -10,11 +10,12 @@ android {
         applicationId = "at.wortgitter"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 17
+        versionName = "0.17"
         // Where content/trends.txt is published daily, e.g. a raw.githubusercontent.com link. Empty = bundled copy only.
         buildConfigField("String", "TREND_FEED_URL", "\"${findProperty("trendFeedUrl") ?: ""}\"")
         // Firebase project for accounts. These values are public identifiers, not secrets. Empty = the app works without accounts.
+        buildConfigField("String", "LEGAL_URL", "\"${findProperty("legalUrl") ?: ""}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${findProperty("firebaseApiKey") ?: ""}\"")
         buildConfigField("String", "FIREBASE_PROJECT", "\"${findProperty("firebaseProject") ?: ""}\"")
     }

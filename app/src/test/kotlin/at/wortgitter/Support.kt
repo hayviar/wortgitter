@@ -39,11 +39,13 @@ class FakeBackend : Backend {
         changed.forEach { id -> games[id]?.let { g -> u.games[id] = u.games[id]?.let { Game.merge(it, g) } ?: g } }
         return SyncResult(p, games + u.games, "x")
     }
+    val reports = mutableListOf<Report>()
+    override fun report(r: Report) { check(); reports += r }
     override fun ranking(a: Account, week: String) = users.values.filter { it.profile?.nickname?.isNotEmpty() == true }
         .map { Rank(it.account.uid, it.profile!!.nickname, Stats.weekPoints(it.games.values, System.currentTimeMillis())) }.sortedByDescending { it.points }
 }
 
-fun newModel(backend: Backend? = null) = GameViewModel(ApplicationProvider.getApplicationContext<Application>(), backend, Dispatchers.Unconfined, feedUrl = "")
+fun newModel(backend: Backend? = null, legalUrl: String = "") = GameViewModel(ApplicationProvider.getApplicationContext<Application>(), backend, Dispatchers.Unconfined, feedUrl = "", legalUrl = legalUrl)
 
 /** Like a second phone: nothing stored. */
 fun wipeDevice() {

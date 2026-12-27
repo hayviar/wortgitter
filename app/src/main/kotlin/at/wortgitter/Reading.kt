@@ -70,6 +70,7 @@ fun ReadScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
             picked?.let { Full(if (it == t.answer) s.correct else s.solution(t.options[t.answer]), MaterialTheme.typography.titleMedium) }
             Full(s.aiNote, MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
             OutlinedButton({ runCatching { uri.openUri(t.url) } }) { Text(s.readMore) }
+            ReportButton(vm, "text: ${t.date} ${t.title}", s)
             Spacer(Modifier.height(10.dp))
         }
     }

@@ -30,6 +30,7 @@ class GameViewModel(
     private val backend: Backend? = defaultBackend(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
     feedUrl: String = BuildConfig.TREND_FEED_URL,
+    val legalUrl: String = BuildConfig.LEGAL_URL,
 ) : AndroidViewModel(app) {
     @Suppress("unused") constructor(app: Application) : this(app, defaultBackend())
 
@@ -520,6 +521,26 @@ class GameViewModel(
         ready = true
         prefs.edit { putString("level", profile.level.name) }
         syncNow(b)
+    }
+
+    /** What the learner is reporting, while the form is open. */
+    var reporting by mutableStateOf<String?>(null); private set
+    fun openReport(about: String) { reporting = about }
+    fun closeReport() { reporting = null }
+    fun reportTitle(about: String): String {
+        val name = about.substringAfter(": ")
+        return when (about.substringBefore(": ")) {
+            "grammar" -> grammarItems.firstOrNull { it.key == name }?.answered ?: name
+            "nickname" -> name.substringBeforeLast(" (")
+            "text" -> name.substringAfter(" ")
+            else -> name.removeSuffix(" (news)")
+        }
+    }
+
+    fun report(about: String, reason: ReportReason, note: String, done: (CloudError?) -> Unit) {
+        val b = backend ?: return
+        val r = Report(about, reason, note, "${BuildConfig.VERSION_NAME} ${profile.app} $language ${profile.level}")
+        viewModelScope.launch { done(try { withContext(io) { b.report(r) }; null } catch (e: CloudException) { e.error }) }
     }
 
     fun sendPasswordReset(email: String, done: () -> Unit) = cloud { b ->
