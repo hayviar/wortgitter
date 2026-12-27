@@ -59,12 +59,13 @@ fun PlayScreen(vm: GameViewModel, s: Strings) {
 private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(s.done, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+        ShareButton(shareText(g, s), s)
         Text(s.points(g.points), Modifier.background(SignalYellow, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp), Ink, style = MaterialTheme.typography.titleMedium)
     }
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ vm.newGame(g.topic, g.exam) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
     }
 }
 

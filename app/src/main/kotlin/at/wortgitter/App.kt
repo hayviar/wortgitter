@@ -47,6 +47,7 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
                 !vm.ready -> Welcome(vm)
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
+                vm.reading -> { BackHandler { vm.closeText() }; ReadScreen(vm, s, speak) }
                 else -> Tabs(vm, s)
             }
         }
@@ -136,7 +137,19 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             Full(s.quick, MaterialTheme.typography.headlineSmall, Color.White)
             Full(s.quickText, MaterialTheme.typography.bodyMedium, Color.White)
         }
+        vm.newsText?.let { t ->
+            Panel(Modifier.clip(RoundedCornerShape(12.dp)).clickable { vm.openText() }) {
+                Full("${s.newsText} · ${s.date(t.date)}", MaterialTheme.typography.labelMedium, colors.onSurfaceVariant)
+                Full(t.title, MaterialTheme.typography.titleLarge)
+            }
+        }
         ExamPanel(vm, s)
+        Panel {
+            Heading(s.jobs)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                JobArea.entries.forEach { j -> AssistChip({ vm.newGame(Topic.MIXED, job = j) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
+            }
+        }
         Heading(s.chooseTopic)
         Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {

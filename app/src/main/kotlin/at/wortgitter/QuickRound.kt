@@ -24,8 +24,8 @@ data class Round(val questions: List<Question>, val index: Int = 0, val typed: S
     val answered: Boolean get() = results.size > index
 }
 
-private val Right = Color(0xFF1E6B45)
-private val Wrong = Color(0xFFB3282D)
+internal val Right = Color(0xFF1E6B45)
+internal val Wrong = Color(0xFFB3282D)
 
 private fun named(w: Word) = listOfNotNull(w.article, w.text).joinToString(" ")
 
@@ -141,7 +141,10 @@ private fun Feedback(vm: GameViewModel, r: Round, q: Question, s: Strings, speak
 private fun ColumnScope.RoundResult(vm: GameViewModel, r: Round, s: Strings) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
-        Full(s.roundResult(r.results.count { it }, r.results.size), MaterialTheme.typography.headlineSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(s.roundResult(r.results.count { it }, r.results.size), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            ShareButton(shareText(r, s), s)
+        }
         Full(s.roundText, MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
         r.questions.zip(r.results).forEach { (q, right) ->
             Row(

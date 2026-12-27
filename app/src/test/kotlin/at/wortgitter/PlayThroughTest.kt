@@ -58,6 +58,54 @@ class PlayThroughTest {
         tab(Indonesian.profile); shot("small-profile-id")
     }
 
+    private val sample = """{"date":"2026-12-27","title":"Viel Schnee in den Bergen","url":"https://example.at/1","sentences":[
+        {"de":"In den Bergen liegt jetzt viel Schnee.","en":"There is a lot of snow in the mountains now.","ar":"يوجد الآن ثلج كثير في الجبال.","uk":"У горах зараз багато снігу.","id":"Sekarang ada banyak salju di pegunungan."},
+        {"de":"Bei viel Schnee kann es eine Lawine geben.","en":"With a lot of snow there can be an avalanche.","ar":"مع الثلج الكثير قد يحدث انهيار ثلجي.","uk":"Коли багато снігу, може зійти лавина.","id":"Kalau salju banyak, bisa terjadi longsoran salju."},
+        {"de":"Eine Lawine ist sehr viel Schnee, der schnell ins Tal rutscht.","en":"An avalanche is a lot of snow sliding quickly into the valley.","ar":"الانهيار الثلجي هو ثلج كثير ينزلق بسرعة إلى الوادي.","uk":"Лавина — це дуже багато снігу, який швидко сповзає в долину.","id":"Longsoran salju adalah salju sangat banyak yang meluncur cepat ke lembah."},
+        {"de":"Vor einer Wanderung soll man den Wetterbericht lesen.","en":"Before a hike you should read the weather report.","ar":"قبل المشي في الجبال يجب قراءة النشرة الجوية.","uk":"Перед походом треба прочитати прогноз погоди.","id":"Sebelum mendaki sebaiknya membaca prakiraan cuaca."}],
+        "question":"Was soll man vor einer Wanderung lesen?","options":["den Wetterbericht","ein Rezept","einen Roman"],"answer":0}"""
+
+    @Test fun textOfTheDay() {
+        ApplicationProvider.getApplicationContext<android.app.Application>().getSharedPreferences("wortgitter", 0).edit().putString("newsText", sample).commit()
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        shot("text-home")
+        rule.onNodeWithText("Viel Schnee in den Bergen").performScrollTo().performClick()
+        rule.onNodeWithText("There is a lot of snow in the mountains now.").assertDoesNotExist()
+        rule.onNodeWithText("In den Bergen liegt jetzt viel Schnee.").performClick()
+        rule.onNodeWithText("There is a lot of snow in the mountains now.").assertExists()
+        rule.onNodeWithText(German.listen).performClick(); assertTrue(said.last().startsWith("In den Bergen liegt jetzt viel Schnee. Bei viel"))
+        assertTrue(vm.textWords().any { it.text == "Lawine" }); shot("text")
+        rule.onNodeWithText("ein Rezept").performScrollTo().performClick()
+        rule.onNodeWithText(German.solution("den Wetterbericht")).assertExists()
+        rule.onNodeWithText(German.aiNote).performScrollTo().assertIsDisplayed(); rule.onNodeWithText(German.readMore).performScrollTo(); shot("text-end")
+        rule.onNodeWithText("die Lawine").performScrollTo().performClick(); assertEquals("Lawine", vm.card!!.text); vm.closeCard()
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("text-ar")
+        rule.onNodeWithContentDescription(Arabic.back).performClick(); rule.waitForIdle(); assertEquals("", said.last())
+        rule.onNodeWithText(Arabic.newGrid).assertExists()
+    }
+
+    @Test fun jobWordsAndSharing() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A1)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(German.newsText, substring = true).assertDoesNotExist()  // no text yet: no empty card
+        rule.onNodeWithText("Pflege", substring = true).performScrollTo(); shot("job-home")
+        rule.onNodeWithText("Pflege", substring = true).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Berufswörter: Pflege").assertExists(); assertEquals(Level.B1, vm.game!!.level)
+        vm.solveAll(reveal = 1); shot("job-done")
+        assertEquals(vm.entries.size, vm.jobPractised(JobArea.CARE))
+        rule.onNodeWithContentDescription(German.share).performClick()
+        val chooser = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+        val shared = chooser.getParcelableExtra(android.content.Intent.EXTRA_INTENT, android.content.Intent::class.java)!!.getStringExtra(android.content.Intent.EXTRA_TEXT)!!
+        println(shared)
+        assertTrue(shared.startsWith("Wortgitter B1 · Berufswörter: Pflege\n") && "🟥" in shared && "🟩" in shared && German.points(vm.game!!.points) in shared)
+        rule.onNodeWithText(German.another).performClick(); assertEquals(JobArea.CARE, vm.game!!.job)
+        assertEquals("Wortgitter · Schnelle Runde\n🟩🟥\n1 von 2 richtig", shareText(Round(emptyList(), results = listOf(true, false)), German))
+        vm.closeGame()
+        for (l in listOf(AppLanguage.AR, AppLanguage.UK, AppLanguage.ID)) { vm.configure(app = l); rule.waitForIdle(); rule.onNodeWithText(strings(l).jobs).performScrollTo(); shot("job-$l") }
+    }
+
     private fun GameViewModel.answerCorrectly() {
         val q = round!!.question!!
         if (q.kind == QuestionKind.LISTEN) { q.word.answer.forEach(::typeLetter); checkTyped() } else pick(q.word)

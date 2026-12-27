@@ -51,6 +51,14 @@ enum class Topic(val themes: Set<String>) {
 /** Areas of the words for the B1 exam. The words themselves are in exam-b1.txt. */
 enum class ExamArea { ALL, OFFICE, WORK, HEALTH, HOME, SOCIETY }
 
+/** Jobs with their own word list in jobs.txt. */
+enum class JobArea { CARE, HOSPITALITY }
+
+object JobWords {
+    fun parse(text: String): Map<JobArea, Set<String>> = text.lineSequence().filter { "|" in it && !it.startsWith("#") }
+        .associate { JobArea.valueOf(it.substringBefore("|")) to it.substringAfter("|").split(",").map(String::trim).toSet() }
+}
+
 object ExamWords {
     /** One area per line: "OFFICE|word, word". ALL holds every word. */
     fun parse(text: String): Map<ExamArea, Set<String>> {
@@ -61,8 +69,8 @@ object ExamWords {
 }
 
 object Planner {
-    /** Only words of the exam list, whatever the learner's own level is. */
-    fun pickExam(
+    /** Only words of one list (exam or job), whatever the learner's own level is. */
+    fun pickFrom(
         lexicon: List<Word>, words: Set<String>, progress: Map<String, Progress>, today: Long,
         round: Int = 0, avoid: Set<String> = emptySet(), count: Int = 9,
     ): List<Word> = choose(lexicon.filter { it.text in words }, emptyList(), progress, Level.B1, today, round, avoid, count, 0)

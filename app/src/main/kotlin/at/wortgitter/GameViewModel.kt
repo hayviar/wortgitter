@@ -45,6 +45,7 @@ class GameViewModel(
     private val collectionFile = File(app.filesDir, "news-words.txt")
     private var lexicon = builtIn
     private val examWords = ExamWords.parse(asset("exam-b1.txt"))
+    private val jobWords = JobWords.parse(asset("jobs.txt"))
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
 
@@ -60,6 +61,9 @@ class GameViewModel(
     /** The word whose card is shown. */
     var card by mutableStateOf<Word?>(null); private set
     var quiz by mutableStateOf(false); private set
+    /** Today's text in easy German, if the pipeline has written one. */
+    var newsText by mutableStateOf<NewsText?>(null); private set
+    var reading by mutableStateOf(false); private set
     /** The quick round on screen. It is not saved; each answer is, as soon as it is given. */
     var round by mutableStateOf<Round?>(null); private set
     /** Whether the device has a German voice. */
@@ -82,6 +86,8 @@ class GameViewModel(
     val metWords: List<Word> get() = profile.progress.keys.mapNotNull(dictionary::get)
     fun examTotal(a: ExamArea) = examWords.getValue(a).size
     fun examPractised(a: ExamArea) = examWords.getValue(a).count { it in profile.progress }
+    fun jobTotal(j: JobArea) = jobWords.getValue(j).size
+    fun jobPractised(j: JobArea) = jobWords.getValue(j).count { it in profile.progress }
     fun newWords(t: Topic) = (trending + lexicon).distinctBy { it.answer }
         .count { t.fits(it) && it.text !in profile.progress && it.level.ordinal <= profile.level.ordinal + (if (it.trendTopic != null) 1 else 0) }
 
@@ -89,10 +95,15 @@ class GameViewModel(
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
+        newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
             .mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }.associateBy { it.id }
         games.values.forEach(::learnNewsWords)
         builtIn.forEach { dictionary[it.text] = it }
+        if (feedUrl.startsWith("https://")) viewModelScope.launch {
+            val json = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-text.json")) }.getOrNull() }
+            json?.let(NewsText::parse)?.let { if (!reading) newsText = it; prefs.edit { putString("newsText", json) } }
+        }
         if (feedUrl.startsWith("https://")) viewModelScope.launch {
             val text = withContext(io) { runCatching { download(feedUrl) }.getOrNull() }
             if (text != null && WordFile.parseLenient(text).isNotEmpty()) {
@@ -193,11 +204,12 @@ class GameViewModel(
     // --- Grids ---
 
     /** There is no daily limit: every call starts another grid. */
-    fun newGame(topic: Topic, exam: ExamArea? = null) {
+    fun newGame(topic: Topic, exam: ExamArea? = null, job: JobArea? = null) {
         val now = System.currentTimeMillis()
         val round = games.values.count { it.startedAt.toDay() == today }
         val avoid = history.firstOrNull()?.slots?.map { it.word }?.toSet().orEmpty()
-        val words = if (exam != null) Planner.pickExam(lexicon, examWords.getValue(exam), profile.progress, today, round, avoid)
+        val list = exam?.let(examWords::getValue) ?: job?.let(jobWords::getValue)
+        val words = if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid)
             else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid)
         val grid = GridGenerator.generate(words.map { it.answer }, now)
         val slots = grid.placements.map { p ->
@@ -206,7 +218,7 @@ class GameViewModel(
         }
         // Another phone of the same learner may not have loaded these words yet.
         val news = words.filter { it.answer !in builtInAnswers && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
-        val g = Game("$now-${(1000..9999).random()}", now, now, if (exam != null) Level.B1 else profile.level, topic, slots, newsWords = news, exam = exam)
+        val g = Game("$now-${(1000..9999).random()}", now, now, if (list != null) Level.B1 else profile.level, topic, slots, newsWords = news, exam = exam, job = job)
         learnNewsWords(g)
         letters = emptyMap()
         saveGame(g)
@@ -329,6 +341,12 @@ class GameViewModel(
         card = null; quiz = false
         if (!finished && entries.getOrNull(selected)?.slot?.solved == true) entries.indexOfFirst { !it.slot.solved }.takeIf { it >= 0 }?.let(::select)
     }
+
+    // --- Text of the day ---
+
+    fun openText() { reading = newsText != null }
+    fun closeText() { reading = false; closeCard() }
+    fun textWords() = newsText?.words(lexicon).orEmpty()
 
     // --- Quick round ---
 

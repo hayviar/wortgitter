@@ -121,6 +121,24 @@ class CoreTest {
         }
     }
 
+    @Test fun jobWords() {
+        val jobs = JobWords.parse(File(System.getProperty("contentDir"), "jobs.txt").readText())
+        assertEquals(JobArea.entries.toSet(), jobs.keys)
+        for ((job, list) in jobs) {
+            assertEquals(emptySet(), list - words.map { it.text }.toSet(), "$job"); assertTrue(list.size >= 50)
+            repeat(20) { r -> val pick = Planner.pickFrom(words, list, emptyMap(), 20000, r); assertEquals(9, pick.size); assertLegal(GridGenerator.generate(pick.map { it.answer }, r.toLong())) }
+        }
+    }
+
+    @Test fun newsText() {
+        fun s(de: String) = """{"de":"$de","en":"e","ar":"a"}"""
+        fun json(url: String = "https://a.at/1", answer: Int = 1) = """{"date":"2026-12-27","title":"T","url":"$url","sentences":[${s("Der Verkehr ist heute stark.")},${s("Das Brot und der Verkehr, die Umwelt!")}],"question":"?","options":["x","y"],"answer":$answer,"future":1}"""
+        val t = NewsText.parse(json())!!
+        assertEquals(listOf("Umwelt"), t.words(words).map { it.text }.filter { it == "Umwelt" }); assertTrue(t.words(words).none { it.level == Level.A1 })
+        assertEquals("e", t.sentences[0].translation(ClueLanguage.ID))
+        listOf("", "404: Not Found", json(url = "javascript:x"), json(answer = 2), "{}").forEach { assertNull(NewsText.parse(it)) }
+    }
+
     @Test fun quickRound() {
         val news = WordFile.parseLenient(File(System.getProperty("contentDir"), "news-words.txt").readText())
         val lexicon = (words + news).distinctBy { it.answer }
@@ -158,7 +176,7 @@ class CoreTest {
         for ((area, list) in exam) {
             var progress = mapOf<String, Progress>(); var last = emptySet<String>()
             repeat(60) { round ->  // goes on after every word has been seen
-                val pick = Planner.pickExam(words, list, progress, 20000, round, last)
+                val pick = Planner.pickFrom(words, list, progress, 20000, round, last)
                 assertEquals(9, pick.toSet().size); assertTrue(pick.all { it.text in list })
                 val g = GridGenerator.generate(pick.map { it.answer }, round.toLong()); assertLegal(g)
                 last = pick.map { it.text }.toSet()

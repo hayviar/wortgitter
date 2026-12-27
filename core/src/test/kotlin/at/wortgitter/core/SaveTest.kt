@@ -15,6 +15,12 @@ class SaveTest {
         assertEquals(null, SaveJson.decodeFromString(Game.serializer(), text.replace("\"WORK\"", "\"LATER\"")).exam)  // an area of a future version
     }
 
+    @Test fun jobGridStaysReadable() {
+        val g = game("1", 5).copy(job = JobArea.CARE); val text = SaveJson.encodeToString(Game.serializer(), g)
+        assertEquals(g, SaveJson.decodeFromString(Game.serializer(), text))
+        assertEquals(null, SaveJson.decodeFromString(Game.serializer(), text.replace("\"CARE\"", "\"LATER\"")).job)
+    }
+
     private fun game(id: String, at: Long, vararg s: GameSlot) = Game(id, at, at, Level.A1, Topic.MIXED, s.toList())
 
     @Test fun mergingIsOrderIndependentAndRepeatable() {

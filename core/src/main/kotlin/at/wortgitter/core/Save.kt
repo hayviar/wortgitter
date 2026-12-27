@@ -27,6 +27,8 @@ data class Game(
     val newsWords: List<String> = emptyList(),
     /** Set for a grid of exam words. Its topic is MIXED, so versions before 0.11 can still read it. */
     val exam: ExamArea? = null,
+    /** Set for a grid of job words, in the same way. */
+    val job: JobArea? = null,
 ) {
     val solvedCount: Int get() = slots.count { it.solved }
     /** 10 per word, 2 less per hint, nothing for a revealed word. */

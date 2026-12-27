@@ -25,8 +25,9 @@ class Strings(
     val exam: String, val examPractised: (Int, Int) -> String, val examNote: String, val examAreas: Map<ExamArea, String>,
     val quick: String, val quickText: String, val whatMeans: String, val whichFits: String, val listenWrite: String, val noSound: String, val dontKnow: String, val check: String,
     val solution: (String) -> String, val right: String, val wrong: String, val roundResult: (Int, Int) -> String, val roundText: String, val anotherRound: String,
+    val newsText: String, val tapSentence: String, val textWords: String, val understood: String, val aiNote: String, val share: String, val jobs: String, val jobNames: Map<JobArea, String>,
 ) {
-    fun title(g: Game) = g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: topics.getValue(g.topic)
+    fun title(g: Game) = g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: g.job?.let { "$jobs: ${jobNames.getValue(it)}" } ?: topics.getValue(g.topic)
 }
 
 val German = Strings(
@@ -62,6 +63,8 @@ val German = Strings(
     examAreas = mapOf(ExamArea.ALL to "Alle", ExamArea.OFFICE to "Ämter", ExamArea.WORK to "Arbeit", ExamArea.HEALTH to "Gesundheit", ExamArea.HOME to "Wohnen und Geld", ExamArea.SOCIETY to "Zusammenleben"),
     quick = "Schnelle Runde", quickText = "10 kurze Fragen: verstehen, ergänzen, hören", whatMeans = "Was bedeutet das Wort?", whichFits = "Welches Wort passt?", listenWrite = "Hör zu und schreib das erste Wort.", noSound = "Ich kann gerade nicht hören", dontKnow = "Weiß ich nicht", check = "Prüfen",
     solution = { "Richtig ist: $it" }, right = "richtig", wrong = "falsch", roundResult = { n, all -> "$n von $all richtig" }, roundText = "Tippe auf ein Wort, um seine Karte zu sehen. Falsche Wörter kommen morgen wieder, auch im Rätsel.", anotherRound = "Noch eine Runde",
+    newsText = "Text des Tages", tapSentence = "Tippe auf einen Satz, um die Übersetzung zu sehen.", textWords = "Wörter aus dem Text", understood = "Hast du alles verstanden?", aiNote = "Diesen Text hat eine KI automatisch aus Schlagzeilen geschrieben. Er kann Fehler enthalten. Die ganze Nachricht findest du bei der Quelle.", share = "Ergebnis teilen", jobs = "Berufswörter",
+    jobNames = mapOf(JobArea.CARE to "Pflege", JobArea.HOSPITALITY to "Gastronomie"),
     reminder = "Tägliche Erinnerung", reminderText = "Eine Nachricht am Tag, aber nur, wenn du noch nicht gespielt hast.", reminderTitle = "Zeit für Deutsch",
     reminderBlocked = "Benachrichtigungen sind für Wortgitter ausgeschaltet. Erlaube sie in den Einstellungen des Handys.", openSettings = "Einstellungen öffnen",
     export = "Meine Daten herunterladen", exportText = "Speichert deine Rätsel, Wörter, Einstellungen und Kontodaten als Datei auf deinem Gerät.", exported = "Deine Daten sind gespeichert.",
@@ -108,6 +111,8 @@ val English = Strings(
     examAreas = mapOf(ExamArea.ALL to "All", ExamArea.OFFICE to "Offices", ExamArea.WORK to "Work", ExamArea.HEALTH to "Health", ExamArea.HOME to "Home and money", ExamArea.SOCIETY to "Living together"),
     quick = "Quick round", quickText = "10 short questions: meaning, gaps, listening", whatMeans = "What does the word mean?", whichFits = "Which word fits?", listenWrite = "Listen and write the first word.", noSound = "I can’t listen right now", dontKnow = "I don’t know", check = "Check",
     solution = { "The answer is: $it" }, right = "right", wrong = "wrong", roundResult = { n, all -> "$n of $all right" }, roundText = "Tap a word to see its card. Words you got wrong come back tomorrow, also in the grids.", anotherRound = "Another round",
+    newsText = "Text of the day", tapSentence = "Tap a sentence to see the translation.", textWords = "Words from the text", understood = "Did you understand everything?", aiNote = "AI wrote this text automatically from headlines. It may contain mistakes. You can read the full story at the source.", share = "Share result", jobs = "Job words",
+    jobNames = mapOf(JobArea.CARE to "Care", JobArea.HOSPITALITY to "Hospitality"),
     reminder = "Daily reminder", reminderText = "One notification a day, but only if you haven't played yet.", reminderTitle = "Time for German",
     reminderBlocked = "Notifications are turned off for Wortgitter. Allow them in your phone's settings.", openSettings = "Open settings",
     export = "Download my data", exportText = "Saves your grids, words, settings and account details as a file on your device.", exported = "Your data has been saved.",
@@ -154,6 +159,8 @@ val Arabic = Strings(
     examAreas = mapOf(ExamArea.ALL to "الكل", ExamArea.OFFICE to "الدوائر الرسمية", ExamArea.WORK to "العمل", ExamArea.HEALTH to "الصحة", ExamArea.HOME to "السكن والمال", ExamArea.SOCIETY to "العيش المشترك"),
     quick = "جولة سريعة", quickText = "10 أسئلة قصيرة: المعنى وملء الفراغ والاستماع", whatMeans = "ما معنى الكلمة؟", whichFits = "أي كلمة تناسب الفراغ؟", listenWrite = "استمع واكتب الكلمة الأولى.", noSound = "لا أستطيع الاستماع الآن", dontKnow = "لا أعرف", check = "تحقق",
     solution = { "الإجابة الصحيحة: $it" }, right = "صحيح", wrong = "خطأ", roundResult = { n, all -> "$n من $all صحيحة" }, roundText = "اضغط على كلمة لترى بطاقتها. الكلمات التي أخطأت فيها تعود غدًا، وفي الشبكات أيضًا.", anotherRound = "جولة أخرى",
+    newsText = "نص اليوم", tapSentence = "اضغط على جملة لترى ترجمتها.", textWords = "كلمات من النص", understood = "هل فهمت كل شيء؟", aiNote = "كتب الذكاء الاصطناعي هذا النص تلقائيًا من عناوين الأخبار، وقد يحتوي على أخطاء. تجد الخبر الكامل في المصدر.", share = "مشاركة النتيجة", jobs = "كلمات المهن",
+    jobNames = mapOf(JobArea.CARE to "الرعاية والتمريض", JobArea.HOSPITALITY to "المطاعم والفنادق"),
     reminder = "تذكير يومي", reminderText = "إشعار واحد في اليوم، فقط إذا لم تلعب بعد.", reminderTitle = "حان وقت الألمانية",
     reminderBlocked = "الإشعارات متوقفة لتطبيق Wortgitter. اسمح بها في إعدادات الهاتف.", openSettings = "فتح الإعدادات",
     export = "تنزيل بياناتي", exportText = "يحفظ شبكاتك وكلماتك وإعداداتك وبيانات حسابك في ملف على جهازك.", exported = "تم حفظ بياناتك.",
@@ -207,6 +214,8 @@ val Ukrainian = Strings(
     examAreas = mapOf(ExamArea.ALL to "Усі", ExamArea.OFFICE to "Установи", ExamArea.WORK to "Робота", ExamArea.HEALTH to "Здоров’я", ExamArea.HOME to "Житло та гроші", ExamArea.SOCIETY to "Життя разом"),
     quick = "Швидкий раунд", quickText = "10 коротких запитань: значення, пропуски, слухання", whatMeans = "Що означає це слово?", whichFits = "Яке слово підходить?", listenWrite = "Послухайте й напишіть перше слово.", noSound = "Зараз не можу слухати", dontKnow = "Не знаю", check = "Перевірити",
     solution = { "Правильна відповідь: $it" }, right = "правильно", wrong = "неправильно", roundResult = { n, all -> "Правильно: $n з $all" }, roundText = "Торкніться слова, щоб побачити його картку. Слова з помилками повернуться завтра, також у кросвордах.", anotherRound = "Ще один раунд",
+    newsText = "Текст дня", tapSentence = "Торкніться речення, щоб побачити переклад.", textWords = "Слова з тексту", understood = "Чи все зрозуміло?", aiNote = "Цей текст автоматично написав ШІ на основі заголовків. У ньому можуть бути помилки. Повну новину читайте в джерелі.", share = "Поділитися результатом", jobs = "Слова для роботи",
+    jobNames = mapOf(JobArea.CARE to "Догляд", JobArea.HOSPITALITY to "Ресторани та готелі"),
     reminder = "Щоденне нагадування", reminderText = "Одне сповіщення на день, лише якщо ви ще не грали.", reminderTitle = "Час для німецької",
     reminderBlocked = "Сповіщення для Wortgitter вимкнено. Дозвольте їх у налаштуваннях телефону.", openSettings = "Відкрити налаштування",
     export = "Завантажити мої дані", exportText = "Зберігає ваші кросворди, слова, налаштування та дані облікового запису у файл на пристрої.", exported = "Ваші дані збережено.",
@@ -253,6 +262,8 @@ val Indonesian = Strings(
     examAreas = mapOf(ExamArea.ALL to "Semua", ExamArea.OFFICE to "Kantor pemerintah", ExamArea.WORK to "Pekerjaan", ExamArea.HEALTH to "Kesehatan", ExamArea.HOME to "Rumah dan uang", ExamArea.SOCIETY to "Hidup bersama"),
     quick = "Ronde cepat", quickText = "10 pertanyaan singkat: arti, isian, menyimak", whatMeans = "Apa arti kata ini?", whichFits = "Kata mana yang cocok?", listenWrite = "Dengarkan dan tulis kata pertama.", noSound = "Saya tidak bisa mendengarkan sekarang", dontKnow = "Saya tidak tahu", check = "Periksa",
     solution = { "Jawaban yang benar: $it" }, right = "benar", wrong = "salah", roundResult = { n, all -> "$n dari $all benar" }, roundText = "Ketuk sebuah kata untuk melihat kartunya. Kata yang salah muncul lagi besok, juga di teka-teki.", anotherRound = "Satu ronde lagi",
+    newsText = "Teks hari ini", tapSentence = "Ketuk sebuah kalimat untuk melihat terjemahannya.", textWords = "Kata dari teks", understood = "Apakah kamu memahami semuanya?", aiNote = "Teks ini ditulis otomatis oleh AI dari judul berita dan bisa mengandung kesalahan. Berita lengkapnya ada di sumbernya.", share = "Bagikan hasil", jobs = "Kata untuk pekerjaan",
+    jobNames = mapOf(JobArea.CARE to "Perawatan", JobArea.HOSPITALITY to "Restoran dan hotel"),
     reminder = "Pengingat harian", reminderText = "Satu notifikasi per hari, hanya jika kamu belum bermain.", reminderTitle = "Saatnya belajar bahasa Jerman",
     reminderBlocked = "Notifikasi untuk Wortgitter dimatikan. Izinkan di pengaturan ponselmu.", openSettings = "Buka pengaturan",
     export = "Unduh data saya", exportText = "Menyimpan teka-teki, kata, pengaturan, dan data akunmu sebagai file di perangkatmu.", exported = "Datamu sudah disimpan.",

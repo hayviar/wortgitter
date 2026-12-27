@@ -37,6 +37,18 @@ class Tests(unittest.TestCase):
         self.assertIn("0. beispiel: Zwei Lawinen", sent["messages"][0]["content"])
 
 
+    def test_text_of_the_day_is_checked(self):
+        s = dict(de="Heute liegt viel Schnee.", en="There is a lot of snow today.", ar="هناك ثلج كثير اليوم.", uk="Сьогодні багато снігу.", id="Hari ini banyak salju.")
+        good = dict(topic=0, title="Viel Schnee", sentences=[s] * 5, question="Was liegt heute?", options=["Sand", "Schnee", "Gras"], answer=1)
+        def write(t, topics=trends.parse_google(RSS)):
+            reply = types.SimpleNamespace(stop_reason="end_turn", content=[types.SimpleNamespace(type="text", text=json.dumps(t))])
+            return trends.write_text(topics, types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(create=lambda **k: reply))))
+        out = write(good)
+        self.assertEqual("Schnee", out["options"][out["answer"]]); self.assertEqual("https://example.at/a|b", out["url"])
+        self.assertIsNone(write({**good, "topic": -1, "sentences": []})); self.assertIsNone(write(good, [{"topic": "x", "headlines": [], "url": ""}]))
+        for bad in ({"topic": 7}, {"sentences": [s]}, {"answer": 3}, {"options": ["a", "a", "b"]}, {"title": "Zwei Lawinen nach Schnee!"}, {"sentences": [{**s, "ar": " "}] * 5}):
+            with self.assertRaises(ValueError): write({**good, **bad})
+
     def test_news_words_are_kept_once(self):
         a, b = LEX[0].split("|"), LEX[1].split("|")
         news = "|".join([*a[:13], "Thema", "https://example.at/x", *a[15:]])
