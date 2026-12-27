@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-27",
+ "title": "Neue Regeln beim Familienbonus",
+ "url": "https://kurier.at/politik/inland/familienbonus-2027-neu-hoehe-aenderung-aufteilung/403210046",
+ "sentences": [
+  {
+   "de": "Ab 2027 gibt es beim Familienbonus Plus neue und strengere Regeln.",
+   "en": "From 2027, there will be new and stricter rules for the Familienbonus Plus.",
+   "ar": "ابتداءً من عام 2027 ستكون هناك قواعد جديدة وأكثر صرامة لمكافأة العائلة «Familienbonus Plus».",
+   "uk": "З 2027 року для сімейного бонусу «Familienbonus Plus» діятимуть нові та суворіші правила.",
+   "id": "Mulai 2027 ada aturan baru yang lebih ketat untuk bonus keluarga \"Familienbonus Plus\"."
+  },
+  {
+   "de": "Der Familienbonus Plus ist eine Hilfe für Familien mit Kindern.",
+   "en": "The Familienbonus Plus is a form of support for families with children.",
+   "ar": "مكافأة العائلة «Familienbonus Plus» هي مساعدة للعائلات التي لديها أطفال.",
+   "uk": "«Familienbonus Plus» — це допомога для сімей з дітьми.",
+   "id": "Familienbonus Plus adalah bantuan untuk keluarga yang memiliki anak."
+  },
+  {
+   "de": "Viele Menschen zahlen von ihrem Lohn Steuern an den Staat.",
+   "en": "Many people pay taxes to the state from their wages.",
+   "ar": "يدفع كثير من الناس ضرائب للدولة من أجورهم.",
+   "uk": "Багато людей платять державі податки зі своєї зарплати.",
+   "id": "Banyak orang membayar pajak kepada negara dari gaji mereka."
+  },
+  {
+   "de": "Mit dem Familienbonus zahlen Eltern weniger Steuern.",
+   "en": "With the family bonus, parents pay less tax.",
+   "ar": "بفضل مكافأة العائلة يدفع الوالدان ضرائب أقل.",
+   "uk": "Завдяки сімейному бонусу батьки платять менше податків.",
+   "id": "Dengan bonus keluarga, orang tua membayar pajak lebih sedikit."
+  },
+  {
+   "de": "Die Familienbeihilfe ist etwas anderes als der Familienbonus.",
+   "en": "The family allowance (Familienbeihilfe) is something different from the family bonus.",
+   "ar": "إعانة العائلة «Familienbeihilfe» تختلف عن مكافأة العائلة.",
+   "uk": "Допомога сім'ям «Familienbeihilfe» — це не те саме, що сімейний бонус.",
+   "id": "Tunjangan keluarga \"Familienbeihilfe\" berbeda dengan bonus keluarga."
+  },
+  {
+   "de": "Eltern können beim Finanzamt nach den Regeln fragen.",
+   "en": "Parents can ask the tax office about the rules.",
+   "ar": "يمكن للوالدين أن يسألوا مكتب الضرائب عن القواعد.",
+   "uk": "Батьки можуть запитати про правила в податковій службі.",
+   "id": "Orang tua dapat bertanya tentang aturannya di kantor pajak."
+  }
+ ],
+ "question": "Was bringt der Familienbonus den Eltern?",
+ "options": [
+  "Sie bekommen eine Wohnung.",
+  "Sie bekommen mehr Urlaub.",
+  "Sie zahlen weniger Steuern."
+ ],
+ "answer": 2
+}
