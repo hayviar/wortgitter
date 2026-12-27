@@ -8,7 +8,7 @@ class CoreTest {
 
     @Test fun bundledWordsAreValidAndUnique() {
         assertEquals(words.size, words.map { it.answer }.toSet().size)
-        Level.entries.forEach { l -> assertTrue(words.count { it.level == l } == 100, "$l") }
+        Level.entries.forEach { l -> assertTrue(words.count { it.level == l } >= 300, "$l") }
         // A definition must not give the answer away, and Arabic fields must contain Arabic.
         words.forEach { w ->
             assertFalse(Regex("\\b${w.text}\\b", RegexOption.IGNORE_CASE).containsMatchIn(w.definition), w.text)
@@ -20,6 +20,11 @@ class CoreTest {
         val feed = WordFile.parse(File(System.getProperty("contentDir"), "trends.txt").readText())
         println("trend words accepted: ${feed.size}")
         assertTrue(feed.isNotEmpty() && feed.all { it.trendTopic != null && it.trendUrl != null })
+    }
+
+    @Test fun newsCollectionIsReadable() {
+        val news = WordFile.parse(File(System.getProperty("contentDir"), "news-words.txt").readText())
+        assertTrue(news.isNotEmpty() && news.all { it.trendTopic == null && it.trendUrl == null })
     }
 
     @Test fun sharpSStaysOneLetter() = assertEquals("STRAẞE", Word.gridForm("Straße"))

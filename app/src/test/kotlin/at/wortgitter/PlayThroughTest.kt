@@ -1,6 +1,8 @@
 package at.wortgitter
 
 import androidx.activity.ComponentActivity
+import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,20 @@ class PlayThroughTest {
         tab(Ukrainian.home); shot("small-home-uk")
         vm.configure(app = AppLanguage.ID); shot("small-home-id")
         tab(Indonesian.profile); shot("small-profile-id")
+    }
+
+    /** Words from earlier days stay available, also on another phone that has not loaded them. */
+    @Test fun earlierNewsWordsArePlayed() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val file = File(app.filesDir, "news-words.txt")
+        val row = "Tennis|A1|noun|das|kein Plural üblich|sport|tennis|تنس|Man spielt es mit Schläger und kleinem Ball.|Wir spielen im Sommer oft [Tennis].|We often play tennis.|نلعب التنس كثيرًا.||||теніс|Ми часто граємо в теніс.|tenis|Kami sering bermain tenis."
+        file.writeText("# x\n$row\n")
+        val vm = newModel(); vm.configure(level = Level.A1)
+        assertTrue((1..10).any { vm.newGame(Topic.CULTURE); vm.entries.any { it.word.text == "Tennis" } })
+        val g = vm.game!!; assertEquals(1, g.newsWords.count { it.startsWith("Tennis|") })
+        file.writeText("")
+        newModel().let { it.open(it.games.getValue(g.id)); assertEquals(g.id, it.game?.id) }
+        file.delete()
     }
 
     private fun play(name: String, app: String?, clues: String, level: String, s: Strings) {

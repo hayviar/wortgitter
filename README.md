@@ -4,9 +4,9 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 
 - `core/`: grid generator, spaced repetition, hints, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose)
-- `content/words.txt`: bundled words; `content/trends.txt`: today's trend words
+- `content/words.txt`: bundled words; `content/trends.txt`: today's trend words; `content/news-words.txt`: every news word so far
 - `firebase/`: security rules for accounts and the weekly ranking
-- `pipeline/trends.py`: builds `trends.txt`; `.github/workflows/trends.yml` runs it daily
+- `pipeline/trends.py`: builds `trends.txt` and adds its new words to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test
 
@@ -57,7 +57,7 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 - Launch in Austria only: in the Play Console, choose Austria as the only country. Do not add Indonesia before a lawyer has checked the
   data protection law (UU PDP, GR 33/2026), the child protection rules (PP Tunas) and the registration as a service operator (PSE).
-- Have fluent German, Arabic, Ukrainian and Indonesian speakers check `content/words.txt`.
+- Have fluent German, Arabic, Ukrainian and Indonesian speakers check `content/words.txt`, and look through `content/news-words.txt` now and then. Lines there can be corrected by hand; delete a wrong word only if no player has met it yet.
 - Check the terms of ORF, Google Trends and X for your use. The app shows original sentences and a link, never headlines or posts.
 - Google Play requires a privacy policy and a web page for deleting an account, and Austrian law an Impressum. All are drafted in `docs/`: replace the marked
   placeholders, then turn on GitHub Pages (Settings > Pages > branch `main`, folder `/docs`).

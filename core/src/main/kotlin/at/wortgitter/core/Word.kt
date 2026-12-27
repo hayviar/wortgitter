@@ -48,6 +48,7 @@ data class Word(
  */
 object WordFile {
     private val ANSWER = Regex("[A-ZÄÖÜẞ]{2,10}")
+    private val MARKED = Regex("\\[([^\\]]*)]")
 
     fun parse(text: String): List<Word> = text.lineSequence()
         .map { it.trim() }
@@ -84,7 +85,7 @@ object WordFile {
         require(ANSWER.matches(w.answer)) { "Not usable in a grid: ${w.text}" }
         require(w.kind in setOf("noun", "verb", "adj", "other")) { "Unknown kind: $line" }
         require((w.kind == "noun") == (w.article in setOf("der", "die", "das"))) { "Bad article: $line" }
-        val marked = Regex("\\[([^\\]]*)]").findAll(w.sentence).map { it.groupValues[1] }.toList()
+        val marked = MARKED.findAll(w.sentence).map { it.groupValues[1] }.toList()
         require(marked.size == 1 && Word.gridForm(marked[0]) == w.answer) { "Gap must equal the word: $line" }
         require(listOf(w.en, w.ar, w.definition, w.sentenceEn, w.sentenceAr).none { it.isEmpty() }) { "Empty field: $line" }
         return w

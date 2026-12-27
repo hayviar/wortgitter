@@ -38,7 +38,11 @@ class GameViewModel(
     private val profileFile = File(app.filesDir, "profile.json")
     private fun asset(name: String) = getApplication<Application>().assets.open(name).bufferedReader().use { it.readText() }
 
-    private val lexicon = WordFile.parse(asset("words.txt"))
+    private val builtIn = WordFile.parse(asset("words.txt"))
+    private val builtInAnswers = builtIn.map { it.answer }.toSet()
+    /** Every news word so far; grows daily and is loaded together with a new feed. */
+    private val collectionFile = File(app.filesDir, "news-words.txt")
+    private var lexicon = builtIn
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
 
@@ -73,14 +77,25 @@ class GameViewModel(
 
     init {
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
+        useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
             .mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }.associateBy { it.id }
         games.values.forEach(::learnNewsWords)
-        lexicon.forEach { dictionary[it.text] = it }
+        builtIn.forEach { dictionary[it.text] = it }
         if (feedUrl.startsWith("https://")) viewModelScope.launch {
             val text = withContext(io) { runCatching { download(feedUrl) }.getOrNull() }
-            if (text != null && WordFile.parseLenient(text).isNotEmpty()) { prefs.edit { putString("feed", text) }; useFeed(text) }
+            if (text != null && WordFile.parseLenient(text).isNotEmpty()) {
+                // The collection only changes together with the feed, so it is loaded once a day at most.
+                if (text.hashCode() != prefs.getInt("collectedFor", 0)) {
+                    val all = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-words.txt")) }.getOrNull() }
+                    if (all != null && WordFile.parseLenient(all).isNotEmpty()) { 
+                        withContext(io) { write(collectionFile, all) }; useCollection(all)
+                        prefs.edit { putInt("collectedFor", text.hashCode()) }
+                    }
+                }
+                prefs.edit { putString("feed", text) }; useFeed(text)
+            }
         }
         sync()
     }
@@ -92,12 +107,20 @@ class GameViewModel(
         )
     }
 
+    private fun useCollection(text: String) {
+        val news = WordFile.parseLenient(text).filter { it.answer !in builtInAnswers }.distinctBy { it.answer }
+        news.forEach { dictionary.putIfAbsent(it.text, it) }
+        lexicon = builtIn + news
+    }
+
     private fun useFeed(text: String) {
         trending = WordFile.parseLenient(text)
         feedDate = text.lineSequence().firstOrNull()?.takeIf { it.startsWith("# ") && trending.isNotEmpty() }?.drop(2)
     }
 
-    private fun learnNewsWords(g: Game) = WordFile.parseLenient(g.newsWords.joinToString("\n")).forEach { dictionary.putIfAbsent(it.text, it) }
+    private fun learnNewsWords(g: Game) = WordFile.parseLenient(g.newsWords.joinToString("\n")).forEach {
+        if (it.answer !in builtInAnswers && dictionary[it.text]?.trendTopic == null) dictionary[it.text] = it  // with its topic and link
+    }
 
     private fun download(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -170,7 +193,8 @@ class GameViewModel(
             val w = words.first { it.answer == p.word }
             GameSlot(w.text, p.row, p.col, p.across, p.number, Clues.stage(profile.progress[w.text]))
         }
-        val news = words.filter { it.trendTopic != null && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
+        // Another phone of the same learner may not have loaded these words yet.
+        val news = words.filter { it.answer !in builtInAnswers && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
         val g = Game("$now-${(1000..9999).random()}", now, now, profile.level, topic, slots, newsWords = news)
         learnNewsWords(g)
         letters = emptyMap()
