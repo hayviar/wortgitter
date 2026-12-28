@@ -1,1 +1,31 @@
-# none yet
+# 2026-12-28
+A1|ARTICLE|Balkon|___ Balkon|der|die;das|ART|||||
+A1|ARTICLE|Pullover|___ Pullover|der|die;das|ART|||||
+A1|ARTICLE|Supermarkt|___ Supermarkt|der|die;das|ART|||||
+A1|ARTICLE|Bein|___ Bein|das|der;die|ART|||||
+A1|ARTICLE|Butter|___ Butter|die|der;das|ART|||||
+A1|PLURAL|Seite|die Seite → die ___|Seiten|Seites;Seiter;Seite|PL_N|||||
+A1|PLURAL|Mensch|der Mensch → die ___|Menschen|Menschs;Menscher;Mensche|PL_N|||||
+A1|PLURAL|Rücken|der Rücken → die ___|Rücken|Rückenen;Rückens;Rückener|PL_0|||||
+A1|PLURAL|Feuer|das Feuer → die ___|Feuer|Feüere;Feueren;Feuers|PL_0|||||
+A1|PLURAL|Bäckerei|die Bäckerei → die ___|Bäckereien|Bäckereis;Bäckereier;Bäckereie|PL_N|||||
+A1|PRESENT|schwimmen|schwimmen → er/sie/es ___|schwimmt|schwimmen;schwimmst;geschwommen|PRES_T|||||
+A1|PRESENT|dürfen|dürfen → er/sie/es ___|darf|dürft;dürfen;darst|PRES_VOWEL|||||
+A1|PRESENT|leben|leben → er/sie/es ___|lebt|leben;lebst;gelebt|PRES_T|||||
+A1|PRESENT|sagen|sagen → er/sie/es ___|sagt|sagen;sagst;gesagt|PRES_T|||||
+A1|PRESENT|tun|tun → er/sie/es ___|tut|tun;tust;getan|PRES_T|||||
+A1|PERFECT|haben|haben → er/sie/es ___|hat gehabt|hat gehaben;ist gehaben;hat haben|PERF_T|haben – hatte – hat gehabt||||
+A1|PERFECT|zahlen|zahlen → er/sie/es ___|hat gezahlt|hat gezahlen;ist gezahlen;hat zahlen|PERF_T|zahlen – zahlte – hat gezahlt||||
+A1|PERFECT|wollen|wollen → er/sie/es ___|hat gewollt|hat gewollen;ist gewollen;hat wollen|PERF_T|wollen – wollte – hat gewollt||||
+A1|PERFECT|heißen|heißen → er/sie/es ___|hat geheißen|hat geheißt;ist geheißt;hat heißen|PERF_EN|heißen – hieß – hat geheißen||||
+A1|PERFECT|dürfen|dürfen → er/sie/es ___|hat gedurft|hat gedürft;ist gedürft;hat dürfen|PERF_EN|dürfen – durfte – hat gedurft||||
+A1|CASES|Kuchen|Meine Tante bäckt ___ Kuchen. (der Kuchen)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+A1|CASES|Feuer|Uns ist kalt, wir machen ___ Feuer im Ofen. (das Feuer)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A1|CASES|Gesicht|Wasch dir bitte die Hände und ___ Gesicht! (das Gesicht)|das|dem;der;die|CASE_A|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A1|CASES|Stunde|Die Fahrt nach Linz dauert nur ___ Stunde. (die Stunde)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A1|CASES|Rücken|Er schläft nicht auf dem Bauch, sondern auf ___ Rücken. (der Rücken)|dem|der;den;die|CASE_D|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+A1|PREPOSITION|auf-c5f45060|Die Katze springt ___ das Sofa.|auf|bei;aus;zu|PREP_WHERETO|Wohin? auf das Sofa (Akkusativ)|The cat jumps onto the sofa.|تقفز القطة على الأريكة.|Кішка стрибає на диван.|Kucing itu melompat ke atas sofa.
+A1|PREPOSITION|beim-a6c43303|Ich kaufe das Brot immer ___ Bäcker.|beim|zum;ins;nach|PREP_DAT|bei + Person · bei dem = beim|I always buy bread at the baker's.|أشتري الخبز دائمًا من عند الخبّاز.|Я завжди купую хліб у пекаря.|Saya selalu membeli roti di tukang roti.
+A1|PREPOSITION|am-8203141c|Mein Termin ist ___ 12. Mai.|am|im;um;in|PREP_TIME|am + Datum · an dem = am|My appointment is on 12 May.|موعدي في الثاني عشر من مايو.|Мій прийом призначено на 12 травня.|Janji temu saya tanggal 12 Mei.
+A1|PREPOSITION|durch-ae8a7e90|Wir fahren mit dem Auto ___ einen Tunnel.|durch|aus;bei;nach|PREP_ACC|durch + Akkusativ|We are driving through a tunnel.|نمرّ بالسيارة عبر نفق.|Ми їдемо машиною через тунель.|Kami naik mobil melewati sebuah terowongan.
+A1|PREPOSITION|im-4c4cabcf|Die Kinder spielen ___ Garten.|im|ins;zum;nach|PREP_WHERE|Wo? im Garten (Dativ) · in dem = im|The children are playing in the garden.|يلعب الأطفال في الحديقة.|Діти граються в саду.|Anak-anak bermain di kebun.
