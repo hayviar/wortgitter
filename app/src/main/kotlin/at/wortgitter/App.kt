@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -49,6 +52,7 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
     CompositionLocalProvider(LocalLayoutDirection provides if (vm.profile.app == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {
+                vm.levelTest != null -> { BackHandler { vm.closeLevelTest() }; LevelTestScreen(vm, vm.levelTest!!, s) }
                 !vm.ready -> Welcome(vm)
                 vm.reporting != null -> { BackHandler { vm.closeReport() }; if (vm.reporting == FEEDBACK) FeedbackScreen(vm, s) else ReportScreen(vm, vm.reporting!!, s) }
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s, speak) }
@@ -391,7 +395,7 @@ private fun Welcome(vm: GameViewModel) {
             Full(s.welcome, MaterialTheme.typography.headlineSmall)
             Full(s.intro)
             AppLanguageChoice(s, app) { app = it }
-            LanguageAndLevel(s, lang, level, { lang = it }, { level = it })
+            LanguageAndLevel(s, lang, level, { lang = it }, { level = it }) { vm.configure(app, lang, level, start = false); vm.startLevelTest() }
             Button({ vm.configure(app, lang, level) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.start) }
             if (vm.accountsAvailable) TextButton({ vm.configure(app, lang, level, start = false); login = true }, Modifier.fillMaxWidth()) { Text(s.haveAccount) }
         }
@@ -408,7 +412,7 @@ fun AppLanguageChoice(s: Strings, app: AppLanguage, onChange: (AppLanguage) -> U
 }
 
 @Composable
-fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (ClueLanguage) -> Unit, onLevel: (Level) -> Unit) {
+fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (ClueLanguage) -> Unit, onLevel: (Level) -> Unit, onTest: () -> Unit) {
     Full(s.clueLanguage, MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(lang == ClueLanguage.EN, { onLang(ClueLanguage.EN) }, { Text("English") })
@@ -417,5 +421,20 @@ fun LanguageAndLevel(s: Strings, lang: ClueLanguage, level: Level, onLang: (Clue
         FilterChip(lang == ClueLanguage.ID, { onLang(ClueLanguage.ID) }, { Text("Bahasa Indonesia") })
     }
     Full(s.level, MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Level.entries.forEach { l -> FilterChip(level == l, { onLevel(l) }, { Text(l.name) }) } }
+    Column(Modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(8.dp)) {
+        val colors = MaterialTheme.colorScheme
+        Level.entries.forEach { l ->
+            val chosen = level == l
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (chosen) colors.secondaryContainer else colors.surfaceContainer)
+                    .border(1.dp, if (chosen) colors.primary else colors.outlineVariant, RoundedCornerShape(12.dp))
+                    .selectable(chosen, role = Role.RadioButton) { onLevel(l) }.heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+            ) {
+                Text(l.name, style = MaterialTheme.typography.titleMedium)
+                Text(s.levelTexts.getValue(l), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    OutlinedButton(onTest, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.levelTestOffer, textAlign = TextAlign.Center) }
 }

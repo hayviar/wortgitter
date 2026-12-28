@@ -19,13 +19,14 @@ object Quiz {
         val gap = (words.size - listen) * 3 / 7
         return byBox.mapIndexed { i, w ->
             when {
-                i < words.size - listen - gap -> Question(QuestionKind.MEANING, w, options(w, lexicon, QuestionKind.MEANING, lang, rnd))
+                i < words.size - listen - gap -> meaning(w, lexicon, lang, rnd)
                 i < words.size - listen -> gap(w, lexicon, lang, rnd)
                 else -> Question(QuestionKind.LISTEN, w)
             }
         }.shuffled(rnd)
     }
 
+    fun meaning(w: Word, lexicon: List<Word>, lang: ClueLanguage, rnd: Random) = Question(QuestionKind.MEANING, w, options(w, lexicon, QuestionKind.MEANING, lang, rnd))
     fun gap(w: Word, lexicon: List<Word>, lang: ClueLanguage, rnd: Random) = Question(QuestionKind.GAP, w, options(w, lexicon, QuestionKind.GAP, lang, rnd))
 
     /** Wrong options are the same kind of word, but never mean the same. In a gap they come from another theme, so that only one fits. */

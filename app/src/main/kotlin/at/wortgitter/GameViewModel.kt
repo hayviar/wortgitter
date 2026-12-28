@@ -239,6 +239,16 @@ class GameViewModel(
         saveProfile(profile.copy(app = app, language = language, level = level, nickname = nickname, settingsAt = System.currentTimeMillis()))
     }
 
+    // --- Level test ---
+
+    var levelTest by mutableStateOf<LevelTest?>(null); private set
+    /** Uses only the built-in words and questions, which are the best checked ones. */
+    fun startLevelTest() { levelTest = LevelTest.build(builtIn, builtInGrammar, language, Random(System.nanoTime())) }
+    fun answerLevelTest(right: Boolean) { levelTest = levelTest?.answer(right) }
+    fun closeLevelTest() { levelTest = null }
+    /** Plays at this level from now on; at the first start this also begins the app. */
+    fun useLevel(l: Level) { configure(level = l); closeLevelTest() }
+
     // --- Grids ---
 
     /** There is no daily limit: every call starts another grid. */
@@ -269,7 +279,7 @@ class GameViewModel(
     private var moves = 0
     /** The learner has gone to another tab. */
     fun moved() { moves++ }
-    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, reading, reporting, moves)
+    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, levelTest != null, reading, reporting, moves)
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
     fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {

@@ -149,6 +149,42 @@ class PlayThroughTest {
         assertEquals(emptySet<String>(), lists.keys - ExamArea.entries.map { "EXAM_$it" }.toSet() - JobArea.entries.map { "JOB_$it" }.toSet())
     }
 
+    /** Answers the level test on screen; [knows] says which levels are known. */
+    private fun takeTest(vm: GameViewModel, s: Strings, knows: Set<Level>) {
+        while (vm.levelTest!!.question != null) {
+            val q = vm.levelTest!!.question!!; val n = vm.levelTest!!.results.size
+            val right = q.word?.let { if (it.kind == QuestionKind.MEANING) it.word.translation(vm.language) else it.word.text } ?: q.grammar!!.item.right
+            val button = if (q.level in knows) hasText(right) and hasClickAction() else hasText(s.dontKnow)
+            rule.onNode(button).also { if (q.level in knows) it.performScrollTo() }.performClick(); rule.waitForIdle()
+            assertEquals(n + 1, vm.levelTest!!.results.size); assertEquals(q.level in knows, vm.levelTest!!.results.last())
+        }
+    }
+
+    @Test @Config(qualifiers = "de-rAT-w392dp-h871dp-xhdpi") fun levelTestAtTheFirstStart() {
+        val vm = newModel(); rule.setContent { WortgitterApp(vm) {} }
+        shot("level-welcome"); rule.onAllNodesWithText("العربية")[1].performScrollTo().performClick()
+        rule.onNodeWithText(German.levelTestOffer).performScrollTo(); shot("level-welcome-end"); rule.onNodeWithText(German.levelTestOffer).performClick(); rule.waitForIdle()
+        assertFalse(vm.ready); assertEquals(ClueLanguage.AR, vm.language); shot("level-question")
+        takeTest(vm, German, setOf(Level.A1)); assertEquals(8, vm.levelTest!!.results.size)
+        rule.onNodeWithText(German.levelRecommended(Level.A2)).assertExists(); shot("level-result")
+        rule.onNodeWithText(German.levelChoose).performClick(); rule.waitForIdle(); assertFalse(vm.ready); rule.onNodeWithText(German.welcome).assertExists()
+        rule.onNodeWithText(German.levelTestOffer).performScrollTo().performClick(); rule.waitForIdle(); takeTest(vm, German, Level.entries.toSet()); assertEquals(15, vm.levelTest!!.results.size)
+        rule.onNodeWithText(German.levelUse(Level.B1)).performClick(); rule.waitForIdle()
+        assertTrue(vm.ready); assertEquals(Level.B1, newModel().profile.level); assertEquals(ClueLanguage.AR, newModel().language); rule.onNodeWithText(German.newGrid).assertExists()
+        assertTrue(vm.profile.progress.isEmpty() && vm.profile.grammar.isEmpty())
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun levelTestFromTheProfile() {
+        val vm = newModel(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.UK, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(Arabic.profile).performClick(); rule.onNodeWithText(Arabic.levelTestOffer).performScrollTo(); shot("level-profile")
+        rule.onNodeWithText(Arabic.levelTestOffer).performClick(); rule.waitForIdle(); shot("level-small")
+        takeTest(vm, Arabic, emptySet()); assertEquals(3, vm.levelTest!!.results.size); shot("level-small-result")
+        rule.onNodeWithContentDescription(Arabic.back).performClick(); rule.waitForIdle(); assertEquals(Level.B1, vm.profile.level)  // nothing changes without a decision
+        rule.onNodeWithText(Arabic.levelTestOffer).performScrollTo().performClick(); rule.waitForIdle(); takeTest(vm, Arabic, emptySet())
+        rule.onNodeWithText(Arabic.levelUse(Level.A1)).performClick(); rule.waitForIdle(); assertEquals(Level.A1, vm.profile.level)
+    }
+
     @Test fun everyGrammarRuleIsTranslated() {
         val text = ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("grammar.txt").bufferedReader().readText()
         assertEquals(Grammar.parse(text).map { it.rule }.toSet(), GrammarRules.rules.keys)
@@ -518,7 +554,7 @@ class PlayThroughTest {
         rule.setContent { WortgitterApp(vm) { spoken += it } }
         app?.let { rule.onAllNodesWithText(it)[0].performClick() }  // German is preselected
         rule.onAllNodesWithText(clues).onLast().performClick()
-        rule.onNodeWithText(level).performClick()
+        rule.onNodeWithText(level).performScrollTo().performClick()
         shot("$name-1-welcome")
         rule.onNodeWithText(s.start).performScrollTo().performClick()
         shot("$name-2-home-empty")

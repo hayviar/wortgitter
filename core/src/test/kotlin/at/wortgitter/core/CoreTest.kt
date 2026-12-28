@@ -202,6 +202,36 @@ class CoreTest {
         }
     }
 
+    @Test fun levelTest() {
+        val items = Grammar.parse(File(System.getProperty("contentDir"), "grammar.txt").readText())
+        for (lang in ClueLanguage.entries) repeat(100) { i ->
+            val t = LevelTest.build(words, items, lang, Random(i))
+            assertEquals(Level.entries.flatMap { l -> List(5) { l } }, t.questions.map { it.level })
+            assertEquals(6, t.questions.count { it.word?.kind == QuestionKind.MEANING }); assertEquals(3, t.questions.count { it.word?.kind == QuestionKind.GAP })
+            assertEquals(3, t.questions.count { it.grammar?.item?.topic == GrammarTopic.PREPOSITION }); assertEquals(6, t.questions.count { it.grammar != null })
+            for (q in t.questions) {
+                q.word?.let { w -> assertEquals(4, w.options.toSet().size); assertTrue(w.word in w.options && w.word.level == q.level) }
+                q.grammar?.let { g -> assertEquals(4, g.options.toSet().size); assertTrue(g.item.right in g.options && g.item.level == q.level) }
+            }
+        }
+        val hotel = words.first { it.text == "Respekt" }; assertTrue(LevelTest.looksLike(hotel, ClueLanguage.AR)); assertFalse(LevelTest.looksLike(words.first { it.text == "Tisch" }, ClueLanguage.EN))
+        val test = LevelTest.build(words, items, ClueLanguage.EN, Random(1))
+        /** Gives the answers (1 is right) until the test ends. */
+        fun run(answers: String) = answers.fold(test) { t, c -> assertNotNull(t.question, answers); t.answer(c == '1') }.also { assertNull(it.question, answers) }.recommended
+        assertEquals(Level.A1, run("000")); assertEquals(Level.A1, run("11001".take(5))); assertEquals(Level.A1, run("10100"))
+        assertEquals(Level.A2, run("11110" + "000")); assertEquals(Level.A2, run("11111" + "11100")); assertEquals(Level.A2, run("11111" + "11110" + "10000"))
+        assertEquals(Level.B1, run("11111" + "11110" + "11000")); assertEquals(Level.B1, run("11111" + "11111" + "10000")); assertEquals(Level.B1, run("1".repeat(15)))
+        // How often each kind of learner gets the right level: knows easier levels well, half of their own, and guesses one in four of the rest
+        for (own in Level.entries) {
+            val rnd = Random(7); val got = (1..4000).map {
+                var t = test
+                while (true) { val q = t.question ?: break; t = t.answer(rnd.nextDouble() < when { q.level < own -> 0.93; q.level == own -> 0.5; else -> 0.25 }) }
+                t.recommended
+            }
+            println("level test, $own learners: ${got.groupingBy { it }.eachCount().toSortedMap()}"); assertTrue(got.count { it == own } > 2600, "$own")
+        }
+    }
+
     @Test fun jobWords() {
         val jobs = JobWords.parse(File(System.getProperty("contentDir"), "jobs.txt").readText())
         assertEquals(JobArea.entries.toSet(), jobs.keys)

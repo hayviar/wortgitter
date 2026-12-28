@@ -38,7 +38,7 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
     Heading(s.settings)
     Panel {
         AppLanguageChoice(s, vm.profile.app) { vm.configure(app = it) }
-        LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) })
+        LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) }, vm::startLevelTest)
         ReminderSetting(s)
         val context = androidx.compose.ui.platform.LocalContext.current
         if (remember { WordWidget.canAdd(context) }) Panel {

@@ -150,7 +150,7 @@ class AccountTest {
     @Test @Config(qualifiers = "de-rAT-w411dp-h891dp-420dpi") fun choicesOnTheWelcomeScreenSurviveSigningUp() {
         val vm = newModel(cloud)
         rule.setContent { WortgitterApp(vm) {} }
-        rule.onAllNodesWithText("العربية")[1].performClick(); rule.onNodeWithText("B1").performClick()
+        rule.onAllNodesWithText("العربية")[1].performClick(); rule.onNodeWithText("B1").performScrollTo().performClick()
         rule.onNodeWithText(German.haveAccount).performScrollTo().performClick()
         assertFalse(vm.ready)
         vm.signUp("a@example.com", "geheim123"); idle()
