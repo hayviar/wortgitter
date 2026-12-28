@@ -397,8 +397,14 @@ class PlayThroughTest {
     @Test fun examSection() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A1)
         rule.setContent { WortgitterApp(vm) {} }
+        for (l in listOf(Level.A1, Level.A2)) {
+            vm.configure(level = l); rule.waitForIdle()
+            rule.onNodeWithText(German.exam).assertDoesNotExist(); rule.onNodeWithText("Ämter").assertDoesNotExist()
+            rule.onNodeWithText(German.jobs).performScrollTo().assertIsDisplayed(); shot("exam-hidden-$l")
+        }
+        vm.configure(level = Level.B1); rule.waitForIdle()
         rule.onNodeWithText(German.exam).performScrollTo(); shot("exam-home")
-        rule.onNodeWithText("Ämter").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Ämter").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(German.small).performClick(); rule.waitForIdle()
         assertEquals(ExamArea.OFFICE, vm.game!!.exam); assertEquals(Level.B1, vm.game!!.level)
         rule.onNodeWithText("Prüfungswörter B1: Ämter").assertExists(); shot("exam-grid")
         vm.solveAll(); rule.waitForIdle()

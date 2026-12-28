@@ -216,7 +216,8 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
                 Full(t.title, MaterialTheme.typography.titleLarge)
             }
         }
-        ExamPanel(vm, s, pick)
+        if (vm.profile.level == Level.B1) ExamPanel(vm, s, pick)  // the list is for the B1 exam
+        JobPanel(vm, s, pick)
         Heading(s.chooseTopic)
         Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
@@ -247,8 +248,13 @@ private fun ExamPanel(vm: GameViewModel, s: Strings, pick: (Choice) -> Unit) {
             ExamArea.entries.forEach { a -> AssistChip({ pick(Choice(if (a == ExamArea.ALL) s.exam else "${s.exam}: ${s.examAreas.getValue(a)}", exam = a)) }, { Text(s.examAreas.getValue(a)) }) }
         }
         Full(s.examNote, MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
-        HorizontalDivider()
-        Full(s.jobs, MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun JobPanel(vm: GameViewModel, s: Strings, pick: (Choice) -> Unit) {
+    Panel {
+        Heading(s.jobs)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             JobArea.entries.forEach { j -> AssistChip({ pick(Choice("${s.jobs}: ${s.jobNames.getValue(j)}", job = j)) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
         }
