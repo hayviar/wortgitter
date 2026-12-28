@@ -25,6 +25,9 @@ data class Entry(val slot: GameSlot, val word: Word) {
     val cells: List<Cell> = Placement(word.answer, slot.row, slot.col, slot.across).cells()
 }
 
+/** Most words of a sentence to repeat. */
+private const val MAX_SPOKEN = 9
+
 class GameViewModel(
     app: Application,
     private val backend: Backend? = defaultBackend(),
@@ -93,6 +96,8 @@ class GameViewModel(
     fun examPractised(a: ExamArea) = examWords.getValue(a).count { it in profile.progress }
     fun jobTotal(j: JobArea) = jobWords.getValue(j).size
     fun jobPractised(j: JobArea) = jobWords.getValue(j).count { it in profile.progress }
+    /** Subjects with enough words at this level. */
+    val topics get() = Topic.entries.filter { t -> t != Topic.MIXED && lexicon.count { t.fits(it) && it.level <= profile.level } >= 5 }
     fun newWords(t: Topic) = (trending + lexicon).distinctBy { it.answer }
         .count { t.fits(it) && it.text !in profile.progress && it.level.ordinal <= profile.level.ordinal + (if (it.trendTopic != null) 1 else 0) }
 
@@ -247,14 +252,15 @@ class GameViewModel(
         building = true
         val now = System.currentTimeMillis(); val level = profile.level
         val mixed = topic == Topic.MIXED && exam == null && job == null && own == null
-        // A short topic is filled up with other words by the planner. They are left out here, unless hardly anything remains.
-        val words = if (mixed) (trending + lexicon).distinctBy { it.answer }
-            else plan(topic, exam, job, own, BigGrid.LIST_CHOICE).let { all -> all.filter(topic::fits).takeIf { it.size >= 15 } ?: all }
+        // Words of the subject or list come first; other words of the level only close the gaps between them.
+        val list = if (mixed) emptyList() else plan(topic, exam, job, own, BigGrid.LIST_CHOICE).filter(topic::fits)
+        val others = (trending + lexicon).filter { mixed || it.level <= levelOf(exam) }
+        val words = (list + others).distinctBy { it.answer }
         val wanted = if (!mixed) emptyMap() else Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
         val from = place()
         bigJob = viewModelScope.launch {
             try {
-                val grid = withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(words.map { it.answer }, now) }
+                val grid = withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(list.map { it.answer }, words.map { it.answer }, BigGrid.rows(levelOf(exam)), now) }
                 val here = place() == from
                 if (grid != null && grid.placements.isNotEmpty()) {
                     val g = Game(gameId(now), now, now, if (exam != null) Level.B1 else level, topic, emptyList(), exam = exam, job = job, own = own, big = true)
@@ -480,11 +486,15 @@ class GameViewModel(
     var canRecognise by mutableStateOf(false)
     var speakRound by mutableStateOf<SpeakRound?>(null); private set
 
-    fun newSpeaking() {
+    /** The next text is read slowly. */
+    var slow = false
+
+    fun newSpeaking(sentences: Boolean = speakRound?.sentences == true) {
         val avoid = speakRound?.words?.map { it.text }?.toSet().orEmpty()
-        val words = Planner.pick(lexicon, trending, profile.progress, profile.level, today, games.size + rounds++, avoid = avoid, count = Quiz.SIZE)
+        fun fits(w: Word) = !sentences || w.fullSentence.count { it == ' ' } < MAX_SPOKEN  // long sentences are hard to repeat
+        val words = Planner.pick(lexicon.filter(::fits), trending.filter(::fits), profile.progress, profile.level, today, games.size + rounds++, avoid = avoid, count = Quiz.SIZE)
         words.forEach { if (it.text !in dictionary) dictionary[it.text] = it }
-        speakRound = SpeakRound(words)
+        speakRound = SpeakRound(words, sentences = sentences)
     }
 
     /** Saying a word that is on screen does not prove that it is known, so the review plan stays as it is. */
@@ -492,6 +502,11 @@ class GameViewModel(
         val r = speakRound ?: return
         val w = r.word ?: return
         if (r.right) return
+        if (r.sentences) {
+            val h = Speech.compare(w.fullSentence, guesses)
+            speakRound = r.copy(heard = h.guess, right = h.good, parts = h.words)
+            return
+        }
         val match = Speech.match(w, guesses)
         speakRound = r.copy(heard = match ?: guesses.firstOrNull().orEmpty(), right = match != null)
     }
@@ -499,7 +514,7 @@ class GameViewModel(
     fun nextSpeaking() {
         val r = speakRound ?: return
         if (r.word == null) return
-        speakRound = r.copy(index = r.index + 1, heard = null, right = false, results = r.results + r.right)
+        speakRound = r.copy(index = r.index + 1, heard = null, right = false, parts = emptyList(), results = r.results + r.right)
         if (r.index + 1 == r.words.size && (r.results + r.right).any { it }) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
     }
 

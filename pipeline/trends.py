@@ -23,7 +23,7 @@ FIELDS = ["word", "level", "kind", "article", "form", "theme", "en", "ar", "defi
           "sentence", "sentence_en", "sentence_ar"]
 THEMES = {"food": "Essen", "home": "Wohnen", "people": "Menschen", "time": "Zeit", "work": "Arbeit", "economy": "Wirtschaft", "education": "Bildung",
           "travel": "Unterwegs", "health": "Gesundheit", "nature": "Natur", "weather": "Wetter", "science": "Wissenschaft", "culture": "Kultur",
-          "sport": "Sport", "news": "Nachrichten", "politics": "Politik", "media": "Medien"}
+          "sport": "Sport", "tech": "Technik", "law": "Recht", "news": "Nachrichten", "politics": "Politik", "media": "Medien"}
 RETRY = "# retry"  # second line of trends.txt if Claude failed; then the next run of the day tries again
 COLUMNS = 19  # FIELDS, synonyms, topic, url, uk, sentence_uk, id, sentence_id
 
@@ -175,7 +175,7 @@ def entries_model():
         article: Literal["der", "die", "das", ""]
         form: str
         theme: Literal["food", "home", "people", "work", "economy", "education", "travel", "health", "nature", "weather",
-                       "science", "culture", "sport", "news", "politics", "media"]
+                       "science", "culture", "sport", "news", "politics", "media", "law", "tech"]
         en: str
         ar: str
         uk: str
@@ -219,7 +219,7 @@ def ask(prompt, model, client=None):
 
 
 # The big puzzle needs many words of 3 or 4 letters. Wanted number of them up to each level, and the most to add on one day.
-SHORT_WORDS = {"A2": 220, "B1": 270}
+SHORT_WORDS = {"A2": 380, "B1": 450}
 SHORT_PER_DAY = 15
 
 SHORT_PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria and are at level A1 to B1.

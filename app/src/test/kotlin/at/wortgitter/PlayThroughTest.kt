@@ -195,6 +195,14 @@ class PlayThroughTest {
         repeat(8) { val w = vm.speakRound!!.word!!.text; vm.heard(listOf("x", w)); assertEquals(w, vm.speakRound!!.heard); vm.nextSpeaking() }
         shot("speak-done"); rule.onNodeWithText(German.speakResult(9, 10)).assertExists()
         assertEquals(before, vm.profile.progress); assertTrue(vm.today in vm.profile.roundDays)
+        vm.newSpeaking(); rule.waitForIdle(); rule.onNodeWithText(German.speakSentences).performClick(); rule.waitForIdle(); shot("speak-sentence")
+        val full = vm.speakRound!!.word!!.fullSentence; assertTrue(vm.speakRound!!.sentences)
+        rule.onNodeWithText(German.listenSlowly).performClick(); assertFalse(vm.slow)
+        vm.heard(listOf(full.substringBefore(' '))); rule.waitForIdle(); shot("speak-sentence-wrong")
+        assertFalse(vm.speakRound!!.right); rule.onNodeWithText(German.missedWords).performScrollTo().assertExists()
+        vm.heard(listOf("x", full)); assertTrue(vm.speakRound!!.right)
+        while (vm.speakRound!!.word != null) vm.nextSpeaking()
+        rule.waitForIdle(); shot("speak-sentence-end"); rule.onNodeWithText(German.sentenceResult(1, vm.speakRound!!.results.size)).assertExists()
         vm.closeSpeaking(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("speak-home-ar"); vm.newSpeaking(); vm.heard(listOf("x")); shot("speak-ar")
     }
 
@@ -260,7 +268,7 @@ class PlayThroughTest {
         assertTrue(vm.game!!.big && vm.game!!.job == JobArea.CARE && vm.game!!.id != g.id); vm.closeGame(); rule.waitForIdle()
         choose("Gesundheit", German.small).also { g = vm.game!! }; assertFalse(g.big); assertEquals(ExamArea.HEALTH, g.exam); vm.closeGame(); rule.waitForIdle()
         val travel = German.topics.getValue(Topic.TRAVEL); choose(travel, German.big); g = vm.game!!
-        assertTrue(g.big && g.topic == Topic.TRAVEL && vm.entries.all { it.word.theme == "travel" }); shot("big-travel"); vm.closeGame()
+        assertTrue(g.big && g.topic == Topic.TRAVEL && vm.entries.count { it.word.theme == "travel" } >= 6); shot("big-travel"); vm.closeGame()
         vm.configure(level = Level.A1); rule.waitForIdle(); rule.onNodeWithText(travel).performScrollTo().performClick(); rule.waitForIdle()
         assertFalse(vm.game!!.big)  // no question at A1
         vm.closeGame(); vm.configure(app = AppLanguage.AR, level = Level.A2); rule.waitForIdle()
@@ -451,7 +459,7 @@ class PlayThroughTest {
         val row = "Tennis|A1|noun|das|kein Plural üblich|sport|tennis|تنس|Man spielt es mit Schläger und kleinem Ball.|Wir spielen im Sommer oft [Tennis].|We often play tennis.|نلعب التنس كثيرًا.||||теніс|Ми часто граємо в теніс.|tenis|Kami sering bermain tenis."
         file.writeText("# x\n$row\n")
         val vm = newModel(); vm.configure(level = Level.A1)
-        assertTrue((1..10).any { vm.newGame(Topic.CULTURE); vm.entries.any { it.word.text == "Tennis" } })
+        assertTrue((1..10).any { vm.newGame(Topic.SPORT); vm.entries.any { it.word.text == "Tennis" } })
         val g = vm.game!!; assertEquals(1, g.newsWords.count { it.startsWith("Tennis|") })
         file.writeText("")
         newModel().let { it.open(it.games.getValue(g.id)); assertEquals(g.id, it.game?.id) }

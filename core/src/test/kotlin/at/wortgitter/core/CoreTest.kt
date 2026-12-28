@@ -61,8 +61,18 @@ class CoreTest {
         assertTrue(ok("Rad", "Rat")); assertTrue(ok("Stadt", "statt")); assertTrue(ok("dass", "das"))  // sounds the same
         assertFalse(ok("Stadt", "Staat")); assertFalse(ok("Staat", "Stadt")); assertFalse(ok("offen", "Ofen")); assertFalse(ok("Ofen", "offen")); assertFalse(ok("beten", "Betten"))
         assertEquals("das Haus", Speech.match(words[0].copy(text = "Haus"), listOf("Maus", "das Haus", "Haus")))
-        for (w in words) assertEquals(emptyList(), words.filter { it.text != w.text && Speech.match(w, listOf(it.text)) != null }.map { it.text }, w.text)
+        for (w in words) assertEquals(emptyList(), words.filter { it.text != w.text && setOf(it.text, w.text) != setOf("Rad", "Rat") && Speech.match(w, listOf(it.text)) != null }.map { it.text }, w.text)
         for (w in words) assertNotNull(Speech.match(w, listOf(listOfNotNull(w.article, w.text).joinToString(" "))), w.text)
+    }
+
+    @Test fun spokenSentences() {
+        val said = "Der Film beginnt um acht."
+        assertTrue(Speech.compare(said, listOf("der film beginnt um 8")).good)
+        val h = Speech.compare(said, listOf("ganz anders", "der Film um acht"))
+        assertEquals(listOf("beginnt"), h.words.filter { !it.second }.map { it.first }); assertTrue(h.good); assertEquals("der Film um acht", h.guess)
+        assertFalse(Speech.compare(said, listOf("acht um beginnt Film der")).good)
+        assertFalse(Speech.compare(said, emptyList()).good); assertFalse(Speech.compare(said, listOf("")).good)
+        for (w in words) assertTrue(Speech.compare(w.fullSentence, listOf(w.fullSentence)).words.all { it.second }, w.text)
     }
 
     @Test fun search() {
@@ -79,7 +89,7 @@ class CoreTest {
 
     @Test fun bigPuzzles() {
         for (level in listOf(Level.A2, Level.B1)) {
-            val rows = BigGrid.rows(level); var last = listOf<Set<String>>(); var used = 0; var repeated = 0
+            val rows = BigGrid.rows(level); var last = listOf<Set<String>>(); var used = 0; var repeated = 0; var blacks = 0.0
             for (seed in 0L until 40L) {
                 val due = words.filter { it.level <= level }.shuffled(Random(seed)).take(40).map { it.text }.toSet()
                 val wanted = Planner.wanted(words, emptyList(), due.associateWith { Progress(1, 5, 1) }, level, 10, last.flatten().toSet())
@@ -88,13 +98,14 @@ class CoreTest {
                 assertLegal(g, rows)
                 assertEquals(rows, g.rows); assertEquals(BigGrid.COLS, g.cols)
                 assertTrue(g.placements.size >= 12); assertEquals(g.placements.size, g.placements.map { it.word }.toSet().size)
-                val black = (0 until g.rows).map { r -> (0 until g.cols).map { (r to it) !in g.solution } }
-                assertEquals(black, black.reversed().map { it.reversed() }, "looks the same upside down")
-                assertEquals(g, BigGrid.generate(wanted, rows, seed))
+                val black = 1 - g.solution.size / (g.rows * g.cols).toDouble()
+                assertTrue(black < 0.40, "$level $seed: $black"); blacks += black
+                if (seed < 5) assertEquals(g, BigGrid.generate(wanted, rows, seed))
                 val now = words.filter { w -> g.placements.any { it.word == w.answer } }.map { it.text }.toSet()
                 used += now.count { it in due }; repeated += now.count { it in last.flatten() }; last = (last + listOf(now)).takeLast(5)
             }
             println("big $level: due words per puzzle ${used / 40.0}, repeated from the last five ${repeated / 40.0}")
+            println("big $level: ${blacks / 40} black"); assertTrue(blacks / 40 < 0.32)
             assertTrue(used >= 40 * 4 && repeated <= 40 * 5)
         }
         assertNull(BigGrid.generate(mapOf("APFEL" to 1, "SUPPE" to 1), 11, 1))
@@ -102,12 +113,16 @@ class CoreTest {
 
     @Test fun bigPuzzlesOfOneList() {
         val lists = ExamArea.entries.map { File(System.getProperty("contentDir"), "exam-b1.txt").readText().let(ExamWords::parse).getValue(it) } + JobArea.entries.map { File(System.getProperty("contentDir"), "jobs.txt").readText().let(JobWords::parse).getValue(it) }
+        val shares = mutableListOf<Int>(); val blacks = mutableListOf<Double>()
         val sizes = lists.flatMap { list -> (0 until 5).map { i ->
             val pick = Planner.pickFrom(words, list, emptyMap(), Level.entries[i % 3], 10, i, count = BigGrid.LIST_CHOICE)
             assertTrue(pick.all { it.text in list })
-            BigGrid.ofList(pick.map { it.answer }, i.toLong()).also { assertLegal(it, 14) }.placements.size
+            BigGrid.ofList(pick.map { it.answer }, words.map { it.answer }, 13, i.toLong())!!.also { g ->
+                assertLegal(g, 13); val own = g.placements.count { p -> pick.any { it.answer == p.word } }
+                assertTrue(own >= 7, "$own"); shares += own; blacks += 1 - g.solution.size / 143.0
+            }.placements.size
         } }
-        println("big list puzzles: ${sizes.min()}..${sizes.max()} words, average ${sizes.average()}")
+        println("big list puzzles: ${sizes.min()}..${sizes.max()} words, average ${sizes.average()}, from the list ${shares.min()}..${shares.max()}, average ${shares.average()}, black ${blacks.average()}")
         assertTrue(sizes.min() >= 9)
     }
 

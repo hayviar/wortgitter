@@ -33,7 +33,7 @@ class Tests(unittest.TestCase):
         sent = {}
         create = lambda **k: sent.update(k) or reply
         client = types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(create=create)))
-        rows = trends.write_with_claude(trends.parse_google(RSS), LEX, client)
+        rows = trends.write_with_claude(trends.parse_google(RSS), [l for l in LEX if not l.startswith("Piste|")], client)
         self.assertEqual(["Piste"], [r.split("|")[0] for r in rows])
         self.assertEqual("Wintersport", rows[0].split("|")[13])
         self.assertEqual("гірськолижна траса", rows[0].split("|")[15])

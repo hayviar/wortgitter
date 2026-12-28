@@ -219,7 +219,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
         if (vm.profile.level == Level.B1) ExamPanel(vm, s, pick)  // the list is for the B1 exam
         JobPanel(vm, s, pick)
         Heading(s.chooseTopic)
-        Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
+        vm.topics.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                 pair.forEach { t ->
                     Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { pick(Choice(s.topics.getValue(t), t)) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {

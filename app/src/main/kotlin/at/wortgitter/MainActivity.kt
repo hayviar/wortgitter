@@ -20,12 +20,11 @@ class MainActivity : ComponentActivity() {
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) tts?.let { t ->
                 vm.canSpeak = listOf(Locale.forLanguageTag("de-AT"), Locale.GERMANY).any { t.setLanguage(it) >= TextToSpeech.LANG_AVAILABLE }
-                t.setSpeechRate(0.85f)
             }
         }
         vm.canRecognise = recogniseIntent("").resolveActivity(packageManager) != null
         if (savedInstanceState == null) openWord(intent)
-        setContent { WortgitterApp(vm) { text -> if (vm.canSpeak) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "word") } }
+        setContent { WortgitterApp(vm) { text -> if (vm.canSpeak) tts?.run { setSpeechRate(if (vm.slow) 0.5f else 0.85f); speak(text, TextToSpeech.QUEUE_FLUSH, null, "word") } } }
     }
 
     override fun onStart() { super.onStart(); vm.checkConfirmation() }

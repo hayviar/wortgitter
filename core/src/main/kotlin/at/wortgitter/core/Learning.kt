@@ -47,12 +47,15 @@ object Scheduler {
 enum class Topic(val themes: Set<String>) {
     MIXED(emptySet()),
     NEWS(setOf("news", "politics", "media")),
+    LAW(setOf("law")),
     EVERYDAY(setOf("food", "home", "people", "time")),
     WORK(setOf("work", "economy", "education")),
     TRAVEL(setOf("travel")),
     HEALTH(setOf("health")),
-    NATURE(setOf("nature", "weather", "science")),
-    CULTURE(setOf("culture", "sport"));
+    NATURE(setOf("nature", "weather")),
+    TECH(setOf("tech", "science")),
+    SPORT(setOf("sport")),
+    CULTURE(setOf("culture"));
 
     fun fits(w: Word) = this == MIXED || w.theme in themes || (this == NEWS && w.trendTopic != null)
 }
@@ -83,12 +86,12 @@ object ExamWords {
 object Planner {
     /**
      * Every word that may be in a big puzzle, with how much it is wanted: due for review, then in the news, then other words
-     * already met, then new ones. Words of the last big puzzles ([avoid]) come last.
+     * already met, then new ones. Words of the last big puzzles ([avoid]) count against a layout.
      */
     fun wanted(lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long, avoid: Set<String> = emptySet()): Map<String, Int> =
         (trending + lexicon).distinctBy { it.answer }.filter { it.level <= level || it.text in progress || (it.trendTopic != null && it.level.ordinal == level.ordinal + 1) }.associate { w ->
             w.answer to when {
-                w.text in avoid -> 0
+                w.text in avoid -> -8
                 (progress[w.text]?.dueDay ?: Long.MAX_VALUE) <= today -> 9
                 w.trendTopic != null -> 3
                 w.text in progress -> 2
