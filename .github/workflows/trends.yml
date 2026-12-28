@@ -24,17 +24,24 @@ jobs:
       - id: today
         name: Stop if today's words are already there
         if: github.event_name == 'schedule'
-        run: if [ "$(head -1 content/trends.txt)" = "# $(date -u +%F)" ] && ! grep -qx "# retry" content/trends.txt; then echo "done=yes" >> "$GITHUB_OUTPUT"; fi
+        run: |
+          if [ "$(head -1 content/trends.txt)" = "# $(date -u +%F)" ] && ! grep -qx "# retry" content/trends.txt; then echo "done=yes" >> "$GITHUB_OUTPUT"; fi
+          if [ "$(cat content/more-lists.txt content/more-grammar.txt | grep -cx "# $(date -u +%F)")" = 2 ]; then echo "grown=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: steps.today.outputs.done != 'yes'
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
         with: { python-version: "3.13" }
       - run: pip install -r pipeline/requirements.txt
-        if: steps.today.outputs.done != 'yes'
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
       - run: python pipeline/trends.py
         if: steps.today.outputs.done != 'yes'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+      - name: Add words and grammar questions
+        if: steps.today.outputs.grown != 'yes'
+        run: python pipeline/grow.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,3 +50,6 @@ jobs:
       - name: Show it if Claude failed
         if: steps.today.outputs.done != 'yes'
         run: if grep -qx "# retry" content/trends.txt; then echo "::error::Claude wrote no new words. The next run tries again."; exit 1; fi
+      - name: Show it if nothing could be added
+        if: steps.today.outputs.grown != 'yes'
+        run: if [ "$(cat content/more-lists.txt content/more-grammar.txt | grep -cx "# $(date -u +%F)")" != 2 ]; then echo "::error::Not all lists were extended. The next run tries again."; exit 1; fi

@@ -218,6 +218,8 @@ def ask(prompt, model, client=None):
         output_config={"effort": "medium", "format": {"type": "json_schema", "schema": model.model_json_schema()}},
         messages=[{"role": "user", "content": prompt}],
     )
+    if usage := getattr(response, "usage", None):
+        print(f"Claude read {usage.input_tokens} and wrote {usage.output_tokens} tokens")
     if response.stop_reason != "end_turn":
         raise RuntimeError(f"Claude stopped with {response.stop_reason}")
     return "".join(b.text for b in response.content if b.type == "text")
@@ -376,7 +378,7 @@ def collect_words(old, new, lexicon):
 
 
 def write_collection(path, rows):
-    path.write_text("# Every news word so far, and short words for the big puzzles\n" + "\n".join(rows) + "\n", "utf-8")
+    path.write_text("# Every news word so far, and the words added by grow.py and for the big puzzles\n" + "\n".join(rows) + "\n", "utf-8")
 
 
 def main():

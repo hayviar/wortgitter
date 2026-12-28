@@ -48,9 +48,15 @@ class GameViewModel(
     /** Every news word so far; grows daily and is loaded together with a new feed. */
     private val collectionFile = File(app.filesDir, "news-words.txt")
     private var lexicon = builtIn
-    private val examWords = ExamWords.parse(asset("exam-b1.txt"))
-    private val grammarItems = Grammar.parse(asset("grammar.txt"))
-    private val jobWords = JobWords.parse(asset("jobs.txt"))
+    private val builtInExam = ExamWords.parse(asset("exam-b1.txt"))
+    private val builtInJobs = JobWords.parse(asset("jobs.txt"))
+    private val builtInGrammar = Grammar.parse(asset("grammar.txt"))
+    /** Built-in lists and questions, and those that were added since. Loaded together with the collection. */
+    private var examWords by mutableStateOf(builtInExam)
+    private var jobWords by mutableStateOf(builtInJobs)
+    private var grammarItems by mutableStateOf(builtInGrammar)
+    private val listsFile = File(app.filesDir, "more-lists.txt")
+    private val grammarFile = File(app.filesDir, "more-grammar.txt")
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
 
@@ -104,6 +110,7 @@ class GameViewModel(
     init {
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
+        useAdded(saved(listsFile), saved(grammarFile))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
@@ -122,6 +129,13 @@ class GameViewModel(
                     val all = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-words.txt")) }.getOrNull() }
                     if (all != null && WordFile.parseLenient(all).isNotEmpty()) { 
                         withContext(io) { write(collectionFile, all) }; useCollection(all)
+                        val (lists, questions) = withContext(io) {
+                            listOf(listsFile, grammarFile).map { f ->
+                                // Any other answer than the file, such as an error page, keeps the saved one.
+                                runCatching { download(feedUrl.replaceAfterLast('/', f.name)) }.getOrNull()?.takeIf { it.startsWith("# ") }?.also { write(f, it) } ?: saved(f)
+                            }
+                        }
+                        useAdded(lists, questions)
                         prefs.edit { putInt("collectedFor", text.hashCode()) }
                     }
                 }
@@ -145,6 +159,17 @@ class GameViewModel(
         val news = WordFile.parseLenient(text).filter { it.answer !in builtInAnswers }.distinctBy { it.answer }
         news.forEach { dictionary.putIfAbsent(it.text, it) }
         lexicon = builtIn + news
+    }
+
+    private fun saved(f: File) = runCatching { f.readText() }.getOrNull() ?: runCatching { asset(f.name) }.getOrDefault("")
+
+    internal fun useAdded(lists: String, questions: String) {
+        val known = lexicon.map { it.text }.toSet()
+        val more = MoreWords.parse(lists).mapValues { it.value intersect known }
+        val exam = (builtInExam - ExamArea.ALL).mapValues { (a, words) -> words + more["EXAM_$a"].orEmpty() }
+        examWords = exam + (ExamArea.ALL to exam.values.flatten().toSet())
+        jobWords = builtInJobs.mapValues { (j, words) -> words + more["JOB_$j"].orEmpty() }
+        grammarItems = (builtInGrammar + Grammar.parseLenient(questions, GrammarRules.rules.keys)).distinctBy { it.key }
     }
 
     private fun useFeed(text: String) {

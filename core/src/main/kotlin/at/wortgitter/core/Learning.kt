@@ -69,6 +69,12 @@ enum class JobArea { CARE, HOSPITALITY, CLEANING, CONSTRUCTION, RETAIL, CHILDCAR
 /** Lists that come from the learner. */
 enum class OwnList { DIFFICULT, SAVED }
 
+/** Words that are added daily to exam areas and jobs (more-lists.txt): "JOB_CARE|word, word". */
+object MoreWords {
+    fun parse(text: String): Map<String, Set<String>> = text.lineSequence().filter { "|" in it && !it.startsWith("#") }
+        .associate { it.substringBefore("|") to it.substringAfter("|").split(",").map(String::trim).filter(String::isNotEmpty).toSet() }
+}
+
 object JobWords {
     fun parse(text: String): Map<JobArea, Set<String>> = text.lineSequence().filter { "|" in it && !it.startsWith("#") }
         .associate { JobArea.valueOf(it.substringBefore("|")) to it.substringAfter("|").split(",").map(String::trim).toSet() }

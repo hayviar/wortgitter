@@ -96,7 +96,7 @@ class PlayThroughTest {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
         rule.setContent { WortgitterApp(vm) { said += it } }
         rule.onNodeWithText(German.prepositions).performScrollTo(); shot("prep-home"); rule.onNodeWithText(German.prepositions).performClick(); rule.waitForIdle(); shot("prep-page")
-        rule.onNodeWithText("0/40").assertExists(); rule.onNodeWithText(German.prepositionsShort).performScrollTo(); shot("prep-page-end")
+        val all = vm.grammarTotal(GrammarTopic.PREPOSITION); assertTrue(all >= 40); rule.onNodeWithText("0/$all").assertExists(); rule.onNodeWithText(German.prepositionsShort).performScrollTo(); shot("prep-page-end")
         rule.onNodeWithText(German.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
         repeat(10) { n ->
             val i = vm.grammarRound!!.question!!.item; assertEquals(GrammarTopic.PREPOSITION, i.topic); assertEquals(Level.A2, i.level)
@@ -107,7 +107,7 @@ class PlayThroughTest {
             rule.onNodeWithText(German.next).performClick(); rule.waitForIdle()
         }
         shot("prep-done"); rule.onNodeWithText(German.back).performClick(); rule.waitForIdle()
-        rule.onNodeWithText("9/40").assertExists(); rule.onNodeWithContentDescription(German.back).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("9/$all").assertExists(); rule.onNodeWithContentDescription(German.back).performClick(); rule.waitForIdle()
         rule.onNodeWithText(German.newGrid).assertExists()
         vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openPrepositions(); rule.waitForIdle(); shot("prep-page-ar")
         vm.newGrammarRound(GrammarTopic.PREPOSITION); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("prep-ar")
@@ -123,6 +123,30 @@ class PlayThroughTest {
             rule.onNodeWithText(strings(a).next).assertIsDisplayed()
             vm.closeGrammarRound(); vm.closeGrammar()
         }
+    }
+
+    @Test fun dailyAdditionsAreUsed() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        vm.useAdded("", ""); vm.openPrepositions()
+        val care = vm.jobTotal(JobArea.CARE); val office = vm.examTotal(ExamArea.OFFICE); val exam = vm.examTotal(ExamArea.ALL); val n = vm.grammarTotal(GrammarTopic.PREPOSITION)
+        val row = "A2|PREPOSITION|mit-1a2b3c4d|Sie fährt ___ dem Rad.|mit|für;um;ohne|PREP_DAT|mit + Dativ|She goes by bike.|a|b|c"
+        vm.useAdded("# 2026-12-29\nJOB_CARE|Tisch, Gibtesnicht\nEXAM_OFFICE|Apfel\nJOB_NEW|Tisch",
+            "# 2026-12-29\n$row\n$row\n${row.replace("PREP_DAT", "PREP_NEW").replace("1a2b", "2")}\nA2|NEWTOPIC|x|___|a|b;c;d|ART|\nbroken|row\n${row.replace("für;", "mit;").replace("1a2b", "3")}")
+        assertEquals(care + 1, vm.jobTotal(JobArea.CARE)); assertEquals(office + 1, vm.examTotal(ExamArea.OFFICE)); assertEquals(exam + 1, vm.examTotal(ExamArea.ALL))
+        assertEquals(n + 1, vm.grammarTotal(GrammarTopic.PREPOSITION))
+    }
+
+    /** Everything the daily run has written so far can be shown by this version. */
+    @Test fun addedContentIsReadable() {
+        val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
+        fun text(name: String) = assets.open(name).bufferedReader().readText()
+        val added = text("more-grammar.txt"); val items = Grammar.parse(added)
+        assertEquals(items, Grammar.parseLenient(added, GrammarRules.rules.keys))
+        val all = Grammar.parse(text("grammar.txt")) + items; assertEquals(all.size, all.map { it.key }.toSet().size)
+        val known = (WordFile.parse(text("words.txt")) + WordFile.parseLenient(text("news-words.txt"))).map { it.text }.toSet()
+        assertEquals(emptySet<String>(), items.filter { it.topic != GrammarTopic.PREPOSITION }.map { it.word }.toSet() - known)
+        val lists = MoreWords.parse(text("more-lists.txt")); assertEquals(emptySet<String>(), lists.values.flatten().toSet() - known)
+        assertEquals(emptySet<String>(), lists.keys - ExamArea.entries.map { "EXAM_$it" }.toSet() - JobArea.entries.map { "JOB_$it" }.toSet())
     }
 
     @Test fun everyGrammarRuleIsTranslated() {

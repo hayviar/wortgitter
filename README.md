@@ -11,6 +11,9 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 - `firebase/`: security rules for accounts, the weekly ranking and reports. Learners can report words, texts, grammar questions and nicknames;
   feedback from the profile page is stored there too (`about` starts with `feedback:`).
   Read both in the Firebase console under Firestore > `reports` and delete them when done
+- `pipeline/grow.py`: runs daily after `trends.py`. Three of 20 lists (topics, exam areas, jobs) get new words, and one level gets new
+  questions in all grammar topics. A second request to Claude answers the questions without the solutions; only clear ones are kept.
+  Results: `news-words.txt`, `content/more-lists.txt`, `content/more-grammar.txt`. To take back a wrong question or word, delete its row there
 - `pipeline/trends.py`: builds `trends.txt` and adds its new words, and short words for the big puzzles if there are too few, to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test
