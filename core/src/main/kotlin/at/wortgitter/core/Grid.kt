@@ -88,7 +88,7 @@ object GridGenerator {
         return crossings.takeIf { it in 1 until p.word.length }
     }
 
-    private fun normalise(placed: List<Placement>): Grid {
+    internal fun normalise(placed: List<Placement>): Grid {
         val r0 = placed.minOf { it.row }; val c0 = placed.minOf { it.col }
         val moved = placed.map { it.copy(row = it.row - r0, col = it.col - c0) }
         val numbers = moved.map { it.row to it.col }.distinct()

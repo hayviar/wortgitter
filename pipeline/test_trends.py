@@ -37,6 +37,27 @@ class Tests(unittest.TestCase):
         self.assertIn("0. beispiel: Zwei Lawinen", sent["messages"][0]["content"])
 
 
+    def test_short_words_are_added_until_there_are_enough(self):
+        row = lambda w, level: "|".join([w, level] + [""] * 17)
+        few = [row("Tee", "A1"), row("Lawine", "A2"), row("Jury", "B1")]
+        self.assertEqual(("A2", trends.SHORT_PER_DAY), trends.short_gap(few))
+        a2 = [row("abc", "A2")] * trends.SHORT_WORDS["A2"]
+        self.assertEqual("B1", trends.short_gap(a2)[0])
+        self.assertEqual(("B1", 2), trends.short_gap(a2 + [row("abcd", "B1")] * (trends.SHORT_WORDS["B1"] - len(a2) - 2)))
+        self.assertIsNone(trends.short_gap(a2 + [row("abcd", "B1")] * trends.SHORT_WORDS["B1"]))
+        good = dict(word="Heck", level="B1", kind="noun", article="das", form="die Hecks", theme="travel", en="rear", ar="مؤخرة",
+                    definition="Der hintere Teil vom Auto.", sentence="Das [Heck] ist kaputt.", sentence_en="The rear is broken.", sentence_ar="المؤخرة مكسورة.",
+                    uk="задня частина", sentence_uk="Задня частина зламана.", id="bagian belakang", sentence_id="Bagian belakangnya rusak.", synonyms=[], topic=0, topic_label="")
+        long = {**good, "word": "Piste", "article": "die", "sentence": "Die [Piste] ist offen."}
+        known = {**good, "word": LEX[0].split("|")[0]}
+        reply = types.SimpleNamespace(stop_reason="end_turn", content=[types.SimpleNamespace(type="text", text=json.dumps({"entries": [good, long, known, good]}))])
+        sent = {}
+        client = types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(create=lambda **k: sent.update(k) or reply)))
+        rows = trends.write_short_words("B1", 15, LEX, client)
+        self.assertEqual(["Heck"], [r.split("|")[0] for r in rows])
+        self.assertIn("Pick 15 useful", sent["messages"][0]["content"])
+        self.assertEqual(["", ""], trends.collect_words([], rows, LEX)[0].split("|")[13:15])
+
     def test_text_of_the_day_is_checked(self):
         s = dict(de="Heute liegt viel Schnee.", en="There is a lot of snow today.", ar="هناك ثلج كثير اليوم.", uk="Сьогодні багато снігу.", id="Hari ini banyak salju.")
         good = dict(topic=0, title="Viel Schnee", sentences=[s] * 5, question="Was liegt heute?", options=["Sand", "Schnee", "Gras"], answer=1)

@@ -1,8 +1,10 @@
 name: Daily trend words
 on:
   schedule:
-    # GitHub starts scheduled runs late or drops them. The first is before breakfast in Vienna; the others only do something
-    # if no earlier run has succeeded that day (UTC).
+    # GitHub starts scheduled runs late or drops them. So the first ones are in the night in Vienna, to have the words by
+    # breakfast. A run only does something if no earlier one has succeeded that day (UTC).
+    - cron: "17 22 * * *"
+    - cron: "17 0 * * *"
     - cron: "17 3 * * *"
     - cron: "47 5 * * *"
     - cron: "24 8 * * *"

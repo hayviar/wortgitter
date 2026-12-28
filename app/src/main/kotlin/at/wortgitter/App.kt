@@ -1,5 +1,6 @@
 package at.wortgitter
 
+import androidx.compose.ui.draw.alpha
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -137,6 +138,22 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SignalYellow).clickable { vm.newGame(Topic.MIXED) }.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Full(s.newGrid, MaterialTheme.typography.headlineSmall, Ink)
             Full(if (vm.dueCount > 0) s.due(vm.dueCount) else s.newGridText, MaterialTheme.typography.bodyMedium, Ink)
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable(enabled = vm.bigAllowed && !vm.building) { vm.newBigGame() }.padding(14.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        ) {
+            Canvas(Modifier.size(52.dp).alpha(if (vm.bigAllowed) 1f else .4f).background(Color.Black)) {
+                val u = this.size.width / 5
+                listOf("....#", ".#.#.", ".....", ".#.#.", "#....").forEachIndexed { r, line -> line.forEachIndexed { c, ch ->
+                    if (ch == '.') drawRect(Color.White, Offset(u * c + 1, u * r + 1), Size(u - 2, u - 2))
+                } }
+            }
+            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                Full(s.big, MaterialTheme.typography.titleLarge, if (vm.bigAllowed) colors.onSurface else colors.onSurfaceVariant)
+                Full(if (vm.bigAllowed) s.bigText else s.bigLater, MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+            }
+            if (vm.building) CircularProgressIndicator(Modifier.size(24.dp))
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
             listOf(Triple(s.quick, s.quickText, vm::newRound), Triple(s.grammar, s.grammarText, vm::openGrammar)).forEach { (title, text, open) ->

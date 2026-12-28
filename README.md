@@ -10,7 +10,7 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
   `content/grammar.txt`: 600 grammar questions (200 per level), made by `pipeline/grammar.py` from the forms in `words.txt`
 - `firebase/`: security rules for accounts, the weekly ranking and reports. Learners can report words, texts, grammar questions and nicknames;
   read the reports in the Firebase console under Firestore > `reports` and delete them when done
-- `pipeline/trends.py`: builds `trends.txt` and adds its new words to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
+- `pipeline/trends.py`: builds `trends.txt` and adds its new words, and short words for the big puzzles if there are too few, to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test
 
@@ -51,7 +51,7 @@ Learners can play without an account. With one, grids and progress sync across d
 
 1. Add the repository secret `ANTHROPIC_API_KEY` (from the Claude Console) under Settings > Secrets and variables >
    Actions. Optionally add `X_BEARER_TOKEN` for X trends.
-2. The workflow "Daily trend words" then updates `content/trends.txt` every morning (up to five start times, because GitHub can skip one). It can also be started by hand
+2. The workflow "Daily trend words" then updates `content/trends.txt` every morning (up to seven start times, because GitHub can skip one). It can also be started by hand
    under Actions.
 
 The app loads the file from `trendFeedUrl` in `gradle.properties`, without a login, so the repository must stay public.

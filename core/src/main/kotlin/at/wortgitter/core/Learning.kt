@@ -69,6 +69,21 @@ object ExamWords {
 }
 
 object Planner {
+    /**
+     * Every word that may be in a big puzzle, with how much it is wanted: due for review, then in the news, then other words
+     * already met, then new ones. Words of the last big puzzles ([avoid]) come last.
+     */
+    fun wanted(lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long, avoid: Set<String> = emptySet()): Map<String, Int> =
+        (trending + lexicon).distinctBy { it.answer }.filter { it.level <= level || it.text in progress || (it.trendTopic != null && it.level.ordinal == level.ordinal + 1) }.associate { w ->
+            w.answer to when {
+                w.text in avoid -> 0
+                (progress[w.text]?.dueDay ?: Long.MAX_VALUE) <= today -> 9
+                w.trendTopic != null -> 3
+                w.text in progress -> 2
+                else -> 1
+            }
+        }
+
     /** Only words of one list (exam or job), whatever the learner's own level is. */
     fun pickFrom(
         lexicon: List<Word>, words: Set<String>, progress: Map<String, Progress>, today: Long,

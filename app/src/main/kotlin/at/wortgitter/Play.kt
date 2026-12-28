@@ -77,7 +77,7 @@ private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fil
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ if (g.big) vm.newBigGame() else vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
     }
 }
 
@@ -88,7 +88,8 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
     val current = entries.getOrNull(vm.selected)?.cells.orEmpty().toSet()
     val wrong = entries.filter(vm::isWrong).flatMap { it.cells }.toSet()
     val solved = entries.filter { it.slot.solved }.flatMap { it.cells }.toSet()
-    Box(Modifier.size(size * cols, size * rows)) {
+    val big = vm.game?.big == true
+    Box(Modifier.size(size * cols, size * rows).then(if (big) Modifier.background(Color.Black) else Modifier)) {
         entries.flatMap { it.cells }.distinct().forEach { cell ->
             key(cell) {
                 val (r, c) = cell
@@ -100,7 +101,7 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
                 }, label = "cell")
                 val fg = when { cell in wrong -> Color(0xFFB3282D); cell in solved -> Enamel; else -> Ink }
                 Box(
-                    Modifier.offset(size * c, size * r).size(size).padding(1.5.dp).clip(RoundedCornerShape(4.dp)).background(bg).clickable { vm.tap(cell) }
+                    Modifier.offset(size * c, size * r).size(size).padding(if (big) .75.dp else 1.5.dp).clip(RoundedCornerShape(if (big) 0.dp else 4.dp)).background(bg).clickable { vm.tap(cell) }
                         .semantics { contentDescription = "${r + 1}/${c + 1} ${vm.letters[cell] ?: ""}" },
                     Alignment.Center,
                 ) {

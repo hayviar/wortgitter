@@ -124,6 +124,24 @@ class PlayThroughTest {
         rule.onNodeWithContentDescription(German.gridDown).assertDoesNotExist()
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun bigPuzzle() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A1)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(German.bigLater).assertExists(); rule.onNodeWithText(German.big).performClick(); rule.waitForIdle(); assertNull(vm.game)
+        vm.configure(level = Level.B1); shot("big-home")
+        rule.onNodeWithText(German.big).performClick(); rule.waitForIdle()
+        val g = vm.game!!
+        assertTrue(g.big); assertFalse(vm.building); assertEquals(German.big, German.title(g)); assertEquals(g, SaveJson.decodeFromString<Game>(SaveJson.encodeToString(g)))
+        shot("big-start")
+        vm.reveal(); vm.closeCard(); vm.step(3); shot("big-play")
+        vm.closeGame(); shot("big-resume"); vm.open(vm.history.first())
+        vm.solveAll(); shot("big-done"); assertTrue(vm.finished)
+        rule.onNodeWithText(German.another).performClick(); rule.waitForIdle()
+        assertTrue(vm.game!!.big && vm.game!!.id != g.id && vm.history.size == 2)
+        vm.closeGame(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("big-home-ar")
+        vm.configure(app = AppLanguage.UK, level = Level.A1); shot("big-home-uk")
+    }
+
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun hiddenRowsHaveArrows() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
         rule.setContent { WortgitterApp(vm) {} }

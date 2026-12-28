@@ -5,6 +5,7 @@ Trends only decide WHICH words are taught. Clues and sentences are original; no 
 With ANTHROPIC_API_KEY, Claude picks new words and writes the entries. Without it, words
 from content/words.txt that occur in today's headlines are marked as trending.
 New words are also added to content/news-words.txt, which keeps every news word for good.
+If the app has too few short words for its big puzzles, Claude adds some to the same file, a few a day.
 Claude also writes content/news-text.json: one short text in easy German about one topic, with its source link.
 """
 import argparse, datetime, json, os, re, sys, urllib.request
@@ -128,14 +129,7 @@ def forms(c):
     return {c[0]} | {p.strip() for p in parts if p.strip() and " " not in p.strip()} if c[2] != "other" else {c[0]}
 
 
-PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria, are at level A1 to B1, and \
-want to follow the topics people there are talking about.
-
-Below are today's trending topics in Austria, with headlines where available. Pick 8 to 12 useful German words that \
-help a learner understand these topics, spread over different topics and levels.
-
-- Teach general vocabulary (Wahl, Lawine, Trainer), never names of people, companies or places.
-- word: dictionary form, one word of 2 to 10 letters with real ä, ö, ü, ß. Nouns capitalised.
+RULES = """- word: dictionary form, one word of 2 to 10 letters with real ä, ö, ü, ß. Nouns capitalised.
 - form: "die ..." plural for nouns, "er/sie present, preterite, perfect" for verbs, comparison for adjectives.
 - definition: easy German, without the word itself.
 - sentence: an original sentence at the word's level that contains the word once, in exactly the dictionary form, in \
@@ -144,7 +138,16 @@ do not copy headlines.
 - en, ar, uk, id, sentence_en, sentence_ar, sentence_uk, sentence_id: natural English, Modern Standard Arabic, \
 Ukrainian and Indonesian.
 - synonyms: up to 3 German synonyms, preferring Austrian usage. Empty if there is no good one.
-- Leave out topics about violence, death or private lives if a neutral word is not possible.
+"""
+
+PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria, are at level A1 to B1, and \
+want to follow the topics people there are talking about.
+
+Below are today's trending topics in Austria, with headlines where available. Pick 8 to 12 useful German words that \
+help a learner understand these topics, spread over different topics and levels.
+
+- Teach general vocabulary (Wahl, Lawine, Trainer), never names of people, companies or places.
+{rules}- Leave out topics about violence, death or private lives if a neutral word is not possible.
 - topic: the number of the topic the word belongs to. Prefer topics about Austria. If you do not know what a topic is about, skip it.
 - topic_label: 1 to 4 neutral German words naming the topic for the learner, not the headline.
 - Skip these words, the app already has them: {known}
@@ -210,9 +213,40 @@ def ask(prompt, model, client=None):
     return "".join(b.text for b in response.content if b.type == "text")
 
 
+# The big puzzle needs many words of 3 or 4 letters. Wanted number of them up to each level, and the most to add on one day.
+SHORT_WORDS = {"A2": 220, "B1": 270}
+SHORT_PER_DAY = 15
+
+SHORT_PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria and are at level A1 to B1.
+
+The app needs more very short words. Pick {count} useful everyday German words of level {level} with exactly 3 or 4 letters.
+
+- Only words that are really taught or needed at this level. Rather return fewer words than rare, dated or vulgar ones.
+- No names, abbreviations, interjections or inflected forms.
+{rules}- topic is always 0 and topic_label is empty.
+- Skip these words, the app already has them: {known}"""
+
+
+def short_gap(rows):
+    """Level and number of short words to add today, or None if there are enough."""
+    levels = [c[1] for c in (r.split("|") for r in rows) if len(c[0]) in (3, 4)]
+    for level, target in SHORT_WORDS.items():
+        missing = target - sum(l <= level for l in levels)
+        if missing > 0:
+            return level, min(missing, SHORT_PER_DAY)
+    return None
+
+
+def write_short_words(level, count, known, client=None):
+    listed = ", ".join(w for w in (line.split("|")[0] for line in known) if len(w) in (3, 4))
+    text = ask(SHORT_PROMPT.format(count=count, level=level, rules=RULES, known=listed), entries_model(), client)
+    rows = build_rows(text, [{"topic": "", "headlines": [], "url": ""}], known)
+    return [r for r in rows if len(r.split("|")[0]) in (3, 4)][:count]
+
+
 def write_with_claude(topics, lexicon, client=None):
     known = ", ".join(line.split("|")[0] for line in lexicon)
-    return build_rows(ask(PROMPT.format(known=known, topics=listing_of(topics)), entries_model(), client), topics, lexicon)
+    return build_rows(ask(PROMPT.format(rules=RULES, known=known, topics=listing_of(topics)), entries_model(), client), topics, lexicon)
 
 
 TEXT_PROMPT = """You write one short text in easy German (level A2) for people who live in Austria and learn German. It explains \
@@ -331,6 +365,10 @@ def collect_words(old, new, lexicon):
     return out
 
 
+def write_collection(path, rows):
+    path.write_text("# Every news word so far, and short words for the big puzzles\n" + "\n".join(rows) + "\n", "utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=ROOT / "content" / "trends.txt")
@@ -348,9 +386,17 @@ def main():
             new = write_with_claude(topics, known)
             rows = new + rows
             collection = collect_words(collection, new, lexicon)
-            args.collection.write_text("# Every news word so far\n" + "\n".join(collection) + "\n", "utf-8")
+            write_collection(args.collection, collection)
         except Exception as e:
             print(f"No new words today: {e}", file=sys.stderr)
+        try:
+            if gap := short_gap(lexicon + collection):
+                short = write_short_words(*gap, lexicon + collection)
+                collection = collect_words(collection, short, lexicon)
+                write_collection(args.collection, collection)
+                print(f"Added {len(short)} short words of level {gap[0]}")
+        except Exception as e:
+            print(f"No short words today: {e}", file=sys.stderr)
         try:
             if text := write_text(topics):
                 args.text.write_text(json.dumps(text, ensure_ascii=False, indent=1) + "\n", "utf-8")

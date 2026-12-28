@@ -216,14 +216,36 @@ class GameViewModel(
         val list = exam?.let(examWords::getValue) ?: job?.let(jobWords::getValue)
         val words = if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid)
             else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid)
-        val grid = GridGenerator.generate(words.map { it.answer }, now)
+        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, if (list != null) Level.B1 else profile.level, topic, emptyList(), exam = exam, job = job))
+    }
+
+    /** A big puzzle is being made. */
+    var building by mutableStateOf(false); private set
+    val bigAllowed get() = profile.level >= BigGrid.FROM
+
+    fun newBigGame() {
+        if (building || !bigAllowed) return
+        building = true
+        val now = System.currentTimeMillis(); val level = profile.level
+        val words = (trending + lexicon).distinctBy { it.answer }
+        val wanted = Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
+        viewModelScope.launch {
+            try {
+                withContext(io) { BigGrid.generate(wanted, BigGrid.rows(level), now) }?.let { start(it, words, Game(gameId(now), now, now, level, Topic.MIXED, emptyList(), big = true)) }
+            } finally { building = false }
+        }
+    }
+
+    private fun gameId(now: Long) = "$now-${(1000..9999).random()}"
+
+    private fun start(grid: Grid, words: List<Word>, empty: Game) {
         val slots = grid.placements.map { p ->
             val w = words.first { it.answer == p.word }
             GameSlot(w.text, p.row, p.col, p.across, p.number, Clues.stage(profile.progress[w.text]))
         }
         // Another phone of the same learner may not have loaded these words yet.
         val news = words.filter { it.answer !in builtInAnswers && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
-        val g = Game("$now-${(1000..9999).random()}", now, now, if (list != null) Level.B1 else profile.level, topic, slots, newsWords = news, exam = exam, job = job)
+        val g = empty.copy(slots = slots, newsWords = news)
         learnNewsWords(g)
         letters = emptyMap()
         saveGame(g)

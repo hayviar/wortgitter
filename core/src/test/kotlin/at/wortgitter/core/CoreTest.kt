@@ -31,18 +31,41 @@ class CoreTest {
     @Test fun sharpSStaysOneLetter() = assertEquals("STRAẞE", Word.gridForm("Straße"))
 
     /** Every run of 2+ letters on the finished board must be one of the placed words. */
-    private fun assertLegal(g: Grid) {
+    private fun assertLegal(g: Grid, maxRows: Int = GridGenerator.MAX_ROWS) {
         val placed = g.placements.map { it.word }.toSet()
         fun runs(lines: Int, len: Int, at: (Int, Int) -> Char?) = (0 until lines).flatMap { l ->
             (0 until len).map { at(l, it) ?: ' ' }.joinToString("").split(" ").filter { it.length > 1 }
         }
         val found = runs(g.rows, g.cols) { r, c -> g.solution[r to c] } + runs(g.cols, g.rows) { c, r -> g.solution[r to c] }
         assertEquals(placed.sorted(), found.sorted())
-        assertTrue(g.rows <= GridGenerator.MAX_ROWS && g.cols <= GridGenerator.MAX_COLS)
+        assertTrue(g.rows <= maxRows && g.cols <= GridGenerator.MAX_COLS)
         val seen = mutableSetOf(g.solution.keys.first()); val todo = ArrayDeque(seen)
         while (todo.isNotEmpty()) { val (r, c) = todo.removeFirst()
             listOf(r + 1 to c, r - 1 to c, r to c + 1, r to c - 1).filter { it in g.solution && seen.add(it) }.forEach(todo::add) }
         assertEquals(g.solution.size, seen.size, "grid is connected")
+    }
+
+    @Test fun bigPuzzles() {
+        for (level in listOf(Level.A2, Level.B1)) {
+            val rows = BigGrid.rows(level); var last = listOf<Set<String>>(); var used = 0; var repeated = 0
+            for (seed in 0L until 40L) {
+                val due = words.filter { it.level <= level }.shuffled(Random(seed)).take(40).map { it.text }.toSet()
+                val wanted = Planner.wanted(words, emptyList(), due.associateWith { Progress(1, 5, 1) }, level, 10, last.flatten().toSet())
+                assertTrue(words.filter { it.answer in wanted }.all { it.level <= level })
+                val g = assertNotNull(BigGrid.generate(wanted, rows, seed), "$level $seed")
+                assertLegal(g, rows)
+                assertEquals(rows, g.rows); assertEquals(BigGrid.COLS, g.cols)
+                assertTrue(g.placements.size >= 12); assertEquals(g.placements.size, g.placements.map { it.word }.toSet().size)
+                val black = (0 until g.rows).map { r -> (0 until g.cols).map { (r to it) !in g.solution } }
+                assertEquals(black, black.reversed().map { it.reversed() }, "looks the same upside down")
+                assertEquals(g, BigGrid.generate(wanted, rows, seed))
+                val now = words.filter { w -> g.placements.any { it.word == w.answer } }.map { it.text }.toSet()
+                used += now.count { it in due }; repeated += now.count { it in last.flatten() }; last = (last + listOf(now)).takeLast(5)
+            }
+            println("big $level: due words per puzzle ${used / 40.0}, repeated from the last five ${repeated / 40.0}")
+            assertTrue(used >= 40 * 4 && repeated <= 40 * 5)
+        }
+        assertNull(BigGrid.generate(mapOf("APFEL" to 1, "SUPPE" to 1), 11, 1))
     }
 
     @Test fun wordInsideAnotherIsNotHidden() = repeat(50) {

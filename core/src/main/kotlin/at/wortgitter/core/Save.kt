@@ -29,6 +29,8 @@ data class Game(
     val exam: ExamArea? = null,
     /** Set for a grid of job words, in the same way. */
     val job: JobArea? = null,
+    /** Set for a black-and-white puzzle from [BigGrid]. */
+    val big: Boolean = false,
 ) {
     val solvedCount: Int get() = slots.count { it.solved }
     /** 10 per word, 2 less per hint, nothing for a revealed word. */
