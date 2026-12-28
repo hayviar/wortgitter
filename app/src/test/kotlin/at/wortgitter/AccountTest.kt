@@ -49,6 +49,23 @@ class AccountTest {
         assertEquals(1, cloud.games("a@example.com").size)
     }
 
+    @Test fun feedback() {
+        val vm = newModel(cloud); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNode(hasText(German.profile) and isSelectable()).performClick(); idle()
+        rule.onNodeWithText(German.feedbackOpen).performScrollTo(); idle(); screenshot("feedback-profile"); rule.onNodeWithText(German.feedbackOpen).performClick(); idle()
+        rule.onNodeWithText(German.reportSend).assertIsNotEnabled()
+        rule.onNodeWithContentDescription("4/5").performClick(); rule.onNodeWithText(German.reportSend).assertIsEnabled()
+        rule.onNodeWithText(German.feedbackKinds.getValue(FeedbackKind.IDEA)).performClick()
+        rule.onNodeWithText(German.feedbackNote).performTextInput("Mehr Berufe bitte"); idle(); screenshot("feedback-form")
+        cloud.error = CloudError.OFFLINE; rule.onNodeWithText(German.reportSend).performScrollTo().performClick(); idle(); assertEquals(0, cloud.reports.size)
+        rule.onNodeWithText("Mehr Berufe bitte").assertExists()  // nothing typed is lost
+        cloud.error = null; rule.onNodeWithText(German.reportSend).performScrollTo().performClick(); idle(); screenshot("feedback-sent")
+        cloud.reports.single().let { assertEquals("feedback: IDEA 4/5", it.about); assertEquals("Mehr Berufe bitte", it.note); assertEquals(ReportReason.OTHER, it.reason) }
+        rule.onNodeWithText(German.reportClose).performClick(); idle(); rule.onNodeWithText(German.feedbackOpen).assertExists()  // back in the profile
+        vm.configure(app = AppLanguage.AR); vm.openReport(FEEDBACK); idle(); screenshot("feedback-ar")
+    }
+
     @Test fun reportingAndLegalLinks() {
         cloud.signUp("b@example.com", "geheim123").let { cloud.sync(it, Profile(nickname = "Jörg"), emptyMap(), emptySet(), "", 0) }
         val vm = newModel(cloud, "https://example.com/w/"); vm.configure(AppLanguage.DE, ClueLanguage.EN, Level.A1)

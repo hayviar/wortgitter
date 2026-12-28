@@ -50,7 +50,7 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {
                 !vm.ready -> Welcome(vm)
-                vm.reporting != null -> { BackHandler { vm.closeReport() }; ReportScreen(vm, vm.reporting!!, s) }
+                vm.reporting != null -> { BackHandler { vm.closeReport() }; if (vm.reporting == FEEDBACK) FeedbackScreen(vm, s) else ReportScreen(vm, vm.reporting!!, s) }
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s, speak) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
                 vm.speakRound != null -> { BackHandler { vm.closeSpeaking() }; SpeakScreen(vm, s, speak) }

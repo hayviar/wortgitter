@@ -9,7 +9,8 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
   `content/news-text.json`: the text of the day in easy German, written by AI from headlines;
   `content/grammar.txt`: 600 grammar questions (200 per level), made by `pipeline/grammar.py` from the forms in `words.txt`
 - `firebase/`: security rules for accounts, the weekly ranking and reports. Learners can report words, texts, grammar questions and nicknames;
-  read the reports in the Firebase console under Firestore > `reports` and delete them when done
+  feedback from the profile page is stored there too (`about` starts with `feedback:`).
+  Read both in the Firebase console under Firestore > `reports` and delete them when done
 - `pipeline/trends.py`: builds `trends.txt` and adds its new words, and short words for the big puzzles if there are too few, to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test

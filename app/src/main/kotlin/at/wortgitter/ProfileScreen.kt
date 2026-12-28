@@ -49,6 +49,7 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
         Export(vm, s)
         Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    FeedbackPanel(vm, s)
     LegalLinks(vm, s, all = true)
 }
 
