@@ -110,6 +110,9 @@ def problem(cols):
         return "empty field"
 
 
+BASIC = {"sein", "haben", "werden", "können", "müssen", "wollen", "dürfen", "sollen", "rund", "tun"}
+
+
 def match_lexicon(topics, lexicon):
     """The label is the theme of the word. A search term as label could be the name of a person."""
     rows, seen = [], set()
@@ -117,6 +120,8 @@ def match_lexicon(topics, lexicon):
         text = " ".join([t["topic"], *t["headlines"]])
         for line in lexicon:
             c = line.split("|")
+            if c[2] == "other" or c[0] in BASIC:  # "doch" or "werden" in a headline is no news
+                continue
             if c[0] in seen or c[1] == "A1":  # "gehen" in a headline teaches nothing about the news
                 continue
             # Nouns are matched with their capital letter, so "Wahl" does not match "wahl-".

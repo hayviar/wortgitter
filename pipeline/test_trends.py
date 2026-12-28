@@ -23,6 +23,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(set(), {l.split("|")[5] for l in LEX} - set(trends.THEMES))
         self.assertTrue(all(len(r) == 19 and trends.problem(r) is None and r[14] == "https://example.at/a%7Cb" for r in rows))
 
+    def test_basic_words_are_no_news(self):
+        topics = [{"topic": "x", "headlines": ["Lawinen werden doch über Nacht rund ums Dorf erwartet"], "url": ""}]
+        self.assertFalse({"werden", "doch", "über", "rund"} & {r.split("|")[0] for r in trends.match_lexicon(topics, LEX)})
+
     def test_claude_entries_are_checked(self):
         good = dict(word="Piste", level="A2", kind="noun", article="die", form="die Pisten", theme="sport", en="ski slope",
                     ar="منحدر تزلج", definition="Dort fährt man Ski.", sentence="Die [Piste] ist offen.",
