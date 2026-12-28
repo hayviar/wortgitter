@@ -111,7 +111,7 @@ def plural(w):
     s, right = w["word"], w["form"][4:].split(" ")[0]
     head = s[:-1] if s.endswith("e") else s
     # Umlaut on the last a, o, u (au counts as a): Apfel - Äpfel, Baum - Bäum
-    m = list(re.finditer("au|Au|[aouAOU]", s))
+    m = [x for x in re.finditer("[ae]u|[AE]u|[aouAOU]", s) if x[0].lower() != "eu"]
     uml = s[:m[-1].start()] + s[m[-1].start()].translate(UMLAUT) + s[m[-1].start() + 1:] if m else s
     toggled = right.translate(str.maketrans("äöüÄÖÜ", "aouAOU")) if right.startswith(uml[:len(uml) - 1]) and uml != s else ""
     if s in PLURAL_WRONG:

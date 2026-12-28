@@ -7,7 +7,7 @@ A1|ARTICLE|Butter|___ Butter|die|der;das|ART|||||
 A1|PLURAL|Seite|die Seite → die ___|Seiten|Seites;Seiter;Seite|PL_N|||||
 A1|PLURAL|Mensch|der Mensch → die ___|Menschen|Menschs;Menscher;Mensche|PL_N|||||
 A1|PLURAL|Rücken|der Rücken → die ___|Rücken|Rückenen;Rückens;Rückener|PL_0|||||
-A1|PLURAL|Feuer|das Feuer → die ___|Feuer|Feüere;Feueren;Feuers|PL_0|||||
+A1|PLURAL|Feuer|das Feuer → die ___|Feuer|Feuere;Feueren;Feuers|PL_0|||||
 A1|PLURAL|Bäckerei|die Bäckerei → die ___|Bäckereien|Bäckereis;Bäckereier;Bäckereie|PL_N|||||
 A1|PRESENT|schwimmen|schwimmen → er/sie/es ___|schwimmt|schwimmen;schwimmst;geschwommen|PRES_T|||||
 A1|PRESENT|dürfen|dürfen → er/sie/es ___|darf|dürft;dürfen;darst|PRES_VOWEL|||||

@@ -37,6 +37,7 @@ class Tests(unittest.TestCase):
     def test_form_questions(self):
         q = lambda t, l, w: grow.form_question(t, l, WORD[w])
         self.assertEqual(["Kinder", "hat gekauft"], [q("PLURAL", "A1", "Kind")[4], q("PERFECT", "A1", "kaufen")[4]])
+        self.assertNotIn("ü", q("PLURAL", "A1", "Feuer")[5])  # eu never gets an umlaut
         self.assertIsNone(q("PLURAL", "A1", "kaufen")); self.assertIsNone(q("CASES", "A1", "gehen")); self.assertIsNone(q("COMPARISON", "A2", "Kind"))
         for level, topics in grow.TOPICS.items():
             for t in topics:
