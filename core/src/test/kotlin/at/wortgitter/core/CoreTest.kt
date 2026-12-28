@@ -55,11 +55,14 @@ class CoreTest {
     }
 
     @Test fun speechRecognition() {
-        fun ok(word: String, vararg heard: String) = Speech.matches(words[0].copy(text = word), heard.toList())
+        fun ok(word: String, vararg heard: String) = Speech.match(words[0].copy(text = word), heard.toList()) != null
         assertTrue(ok("Haus", "haus")); assertTrue(ok("Haus", "Maus", "das Haus")); assertTrue(ok("Spielplatz", "der Spiel Platz")); assertTrue(ok("müde", "Müde."))
         assertFalse(ok("Haus", "Maus")); assertFalse(ok("Haus")); assertFalse(ok("Haus", "")); assertFalse(ok("schön", "schon")); assertFalse(ok("Haus", "Hausaufgabe"))
-        assertTrue(ok("Rad", "Rat"))  // sounds the same
-        for (w in words) assertTrue(Speech.matches(w, listOf(listOfNotNull(w.article, w.text).joinToString(" "))), w.text)
+        assertTrue(ok("Rad", "Rat")); assertTrue(ok("Stadt", "statt")); assertTrue(ok("dass", "das"))  // sounds the same
+        assertFalse(ok("Stadt", "Staat")); assertFalse(ok("Staat", "Stadt")); assertFalse(ok("offen", "Ofen")); assertFalse(ok("Ofen", "offen")); assertFalse(ok("beten", "Betten"))
+        assertEquals("das Haus", Speech.match(words[0].copy(text = "Haus"), listOf("Maus", "das Haus", "Haus")))
+        for (w in words) assertEquals(emptyList(), words.filter { it.text != w.text && Speech.match(w, listOf(it.text)) != null }.map { it.text }, w.text)
+        for (w in words) assertNotNull(Speech.match(w, listOf(listOfNotNull(w.article, w.text).joinToString(" "))), w.text)
     }
 
     @Test fun search() {
@@ -100,7 +103,7 @@ class CoreTest {
     @Test fun bigPuzzlesOfOneList() {
         val lists = ExamArea.entries.map { File(System.getProperty("contentDir"), "exam-b1.txt").readText().let(ExamWords::parse).getValue(it) } + JobArea.entries.map { File(System.getProperty("contentDir"), "jobs.txt").readText().let(JobWords::parse).getValue(it) }
         val sizes = lists.flatMap { list -> (0 until 5).map { i ->
-            val pick = Planner.pickFrom(words, list, emptyMap(), 10, i, count = BigGrid.LIST_CHOICE)
+            val pick = Planner.pickFrom(words, list, emptyMap(), Level.entries[i % 3], 10, i, count = BigGrid.LIST_CHOICE)
             assertTrue(pick.all { it.text in list })
             BigGrid.ofList(pick.map { it.answer }, i.toLong()).also { assertLegal(it, 14) }.placements.size
         } }
@@ -189,7 +192,17 @@ class CoreTest {
         assertEquals(JobArea.entries.toSet(), jobs.keys)
         for ((job, list) in jobs) {
             assertEquals(emptySet(), list - words.map { it.text }.toSet(), "$job"); assertTrue(list.size >= 50)
-            repeat(20) { r -> val pick = Planner.pickFrom(words, list, emptyMap(), 20000, r); assertEquals(9, pick.size); assertLegal(GridGenerator.generate(pick.map { it.answer }, r.toLong())) }
+            repeat(20) { r -> val pick = Planner.pickFrom(words, list, emptyMap(), Level.B1, 20000, r); assertEquals(9, pick.size); assertLegal(GridGenerator.generate(pick.map { it.answer }, r.toLong())) }
+        }
+    }
+
+    @Test fun jobWordsBeginAtTheLearnersLevel() {
+        for ((job, list) in JobWords.parse(File(System.getProperty("contentDir"), "jobs.txt").readText())) for (level in Level.entries) {
+            val all = words.filter { it.text in list }; val fitting = all.count { it.level <= level }
+            var progress = mapOf<String, Progress>()
+            val order = (0 until 12).flatMap { r -> Planner.pickFrom(words, list, progress, level, 20000, r).filter { it.text !in progress }.also { l -> progress = progress + l.associate { it.text to Progress(1, 20002, 1) } } }
+            assertTrue(order.take(fitting).all { it.level <= level }, "$job $level")
+            assertEquals(level, order.first().level, "$job"); assertEquals(list, order.map { it.text }.toSet())  // the harder ones follow
         }
     }
 
@@ -265,7 +278,7 @@ class CoreTest {
         for ((area, list) in exam) {
             var progress = mapOf<String, Progress>(); var last = emptySet<String>()
             repeat(60) { round ->  // goes on after every word has been seen
-                val pick = Planner.pickFrom(words, list, progress, 20000, round, last)
+                val pick = Planner.pickFrom(words, list, progress, Level.B1, 20000, round, last)
                 assertEquals(9, pick.toSet().size); assertTrue(pick.all { it.text in list })
                 val g = GridGenerator.generate(pick.map { it.answer }, round.toLong()); assertLegal(g)
                 last = pick.map { it.text }.toSet()

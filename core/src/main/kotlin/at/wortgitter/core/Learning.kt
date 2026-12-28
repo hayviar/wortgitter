@@ -96,11 +96,11 @@ object Planner {
             }
         }
 
-    /** Only words of one list (exam or job), whatever the learner's own level is. */
+    /** Only words of one list (exam, job or own). New words up to the learner's level come first, then harder ones step by step. */
     fun pickFrom(
-        lexicon: List<Word>, words: Set<String>, progress: Map<String, Progress>, today: Long,
+        lexicon: List<Word>, words: Set<String>, progress: Map<String, Progress>, level: Level, today: Long,
         round: Int = 0, avoid: Set<String> = emptySet(), count: Int = 9,
-    ): List<Word> = choose(lexicon.filter { it.text in words }, emptyList(), progress, Level.B1, today, round, avoid, count, 0)
+    ): List<Word> = choose(lexicon.filter { it.text in words }, emptyList(), progress, level, today, round, avoid, count, 0, harder = true)
 
     /**
      * Words for one grid: about 70 % due reviews (most overdue first) and 30 % new ones, gaps filled from either side.
@@ -120,17 +120,17 @@ object Planner {
 
     private fun choose(
         lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long,
-        round: Int, avoid: Set<String>, count: Int, maxTrending: Int,
+        round: Int, avoid: Set<String>, count: Int, maxTrending: Int, harder: Boolean = false,
     ): List<Word> {
         val rnd = Random((today * 31 + round) * 31 + level.ordinal)
         val trendTexts = trending.map { it.answer }.toSet()
         val all = (trending + lexicon.filter { it.answer !in trendTexts }).distinctBy { it.answer }
         // A trend word one level above the learner's is still fine; more than that is not.
-        fun allowed(w: Word) = w.level.ordinal <= level.ordinal + (if (w.trendTopic != null) 1 else 0)
+        fun allowed(w: Word) = harder || w.level.ordinal <= level.ordinal + (if (w.trendTopic != null) 1 else 0)
         val due = all.filter { w -> progress[w.text]?.let { it.dueDay <= today } == true }
             .sortedBy { progress.getValue(it.text).dueDay }
         val (newTrend, newBase) = all.filter { it.text !in progress && allowed(it) }.partition { it.answer in trendTexts }
-        val fresh = newTrend.take(maxTrending) + newBase.shuffled(rnd).sortedByDescending { it.level }
+        val fresh = newTrend.take(maxTrending) + newBase.shuffled(rnd).sortedBy { if (it.level <= level) level.ordinal - it.level.ordinal else 10 + it.level.ordinal }
         val dueShare = minOf(due.size, maxOf(count * 7 / 10, count - fresh.size))
         val chosen = due.take(dueShare) + fresh.take(count - dueShare)
         val again = all.filter { it.text in progress && it !in chosen }.shuffled(rnd).sortedBy { it.text in avoid }

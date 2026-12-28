@@ -53,6 +53,11 @@ class ReminderTest {
         app.getSystemService(NotificationManager::class.java).cancelAll()
         vm.newGame(Topic.MIXED); fire(); assertEquals(1, notes.size())  // an open grid is not enough
         app.getSystemService(NotificationManager::class.java).cancelAll()
+        val file = java.io.File(app.filesDir, "profile.json"); val before = file.readText(); val today = LocalDate.now().toEpochDay()
+        file.writeText(SaveJson.encodeToString(Profile(roundDays = setOf(today)))); fire(); assertEquals(0, notes.size())  // a round is
+        file.writeText(SaveJson.encodeToString(Profile(roundDays = setOf(today - 1)))); fire(); assertEquals(1, notes.size())
+        file.writeText(before)
+        app.getSystemService(NotificationManager::class.java).cancelAll()
         vm.solveAll(); fire(); assertEquals(0, notes.size()); assertEquals(1, alarms.size)
         notes.setNotificationsEnabled(false); Reminder.set(app, null); assertTrue(alarms.isEmpty())
     }

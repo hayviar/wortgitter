@@ -52,7 +52,7 @@ Learners can play without an account. With one, grids and progress sync across d
 
 1. Add the repository secret `ANTHROPIC_API_KEY` (from the Claude Console) under Settings > Secrets and variables >
    Actions. Optionally add `X_BEARER_TOKEN` for X trends.
-2. The workflow "Daily trend words" then updates `content/trends.txt` every morning (up to seven start times, because GitHub can skip one). It can also be started by hand
+2. The workflow "Daily trend words" then updates `content/trends.txt` every morning (up to seven start times, because GitHub can skip one; if Claude fails, the next one tries again and the run is marked as failed). It can also be started by hand
    under Actions.
 
 The app loads the file from `trendFeedUrl` in `gradle.properties`, without a login, so the repository must stay public.

@@ -45,17 +45,18 @@ object Reminder {
 
     fun allowed(c: Context) = c.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
-    /** Nothing on days when a grid is already finished. */
+    /** Nothing on days when a grid or a round is already finished. */
     fun show(c: Context) {
         if (!allowed(c)) return
         val today = LocalDate.now()
+        val p = runCatching { SaveJson.decodeFromString<Profile>(File(c.filesDir, "profile.json").readText()) }.getOrDefault(Profile())
+        if (today.toEpochDay() in p.roundDays) return
         val done = File(c.filesDir, "games").listFiles { f -> f.extension == "json" }.orEmpty().any { f ->
             f.lastModified() >= today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() &&
                 runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull()?.finishedAt
                     ?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() == today } == true
         }
         if (done) return
-        val p = runCatching { SaveJson.decodeFromString<Profile>(File(c.filesDir, "profile.json").readText()) }.getOrDefault(Profile())
         val s = strings(p.app)
         val due = p.progress.values.count { it.dueDay <= today.toEpochDay() }
         val manager = c.getSystemService(NotificationManager::class.java)

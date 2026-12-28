@@ -5,17 +5,17 @@ object Speech {
     private val SPLIT = Regex("[^\\p{L}]+")
     private val ENDINGS = mapOf('d' to 't', 'b' to 'p', 'g' to 'k')
 
-    /** Spellings that sound the same become equal: Rad and Rat, dass and das. */
+    /** Spellings that sound the same become equal: Rad and Rat, Stadt and statt, dass and das. Staat and Stadt, or Ofen and offen, do not. */
     private fun sound(s: String): String {
         val t = Search.fold(s.replace("ä", "ae").replace("Ä", "ae").replace("ö", "oe").replace("Ö", "oe").replace("ü", "ue").replace("Ü", "ue"))
-            .replace("dt", "t").replace("ph", "f").replace(Regex("(.)\\1"), "$1")
+            .replace("dt", "tt").replace("ph", "f").replace(Regex("ss$"), "s")
         return t.dropLast(1) + (t.lastOrNull()?.let { ENDINGS[it] ?: it } ?: "")
     }
 
-    /** True if one of the guesses holds the word, alone or in a phrase. "Spiel Platz" counts as Spielplatz. */
-    fun matches(w: Word, guesses: List<String>): Boolean {
+    /** The first guess that holds the word, or null. The word can be alone or in a phrase, and "Spiel Platz" counts as Spielplatz. */
+    fun match(w: Word, guesses: List<String>): String? {
         val goal = sound(w.text)
-        return guesses.any { g ->
+        return guesses.firstOrNull { g ->
             val parts = g.split(SPLIT).filter { it.isNotEmpty() }
             parts.indices.any { i -> (i..minOf(i + 2, parts.lastIndex)).any { j -> sound(parts.subList(i, j + 1).joinToString("")) == goal } }
         }

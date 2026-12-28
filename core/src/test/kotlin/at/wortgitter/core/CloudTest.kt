@@ -110,6 +110,31 @@ class CloudTest {
         assertEquals(0, c1.sync(again, Profile(), emptyMap(), emptySet(), "", now).games.size)
     }
 
+    @Test fun otherDeviceDoesNotBringADeletedAccountBack() {
+        live()
+        val mail = email(); val a = cloud().signUp(mail, "geheim123"); val other = cloud(); val b = other.signIn(mail, "geheim123")
+        val r = other.sync(b, Profile(nickname = "Lena"), emptyMap(), emptySet(), "", now)  // also without any grid
+        assertEquals(r.cursor, other.sync(b, r.profile, r.games, emptySet(), r.cursor, now).cursor)
+        cloud().deleteAccount(a, "geheim123", Stats.allWeeks(now))
+        fails(CloudError.SIGNED_OUT) { other.sync(b, r.profile, mapOf("g" to game("g")), setOf("g"), r.cursor, now) }
+        for (path in listOf("users/${a.uid}", "users/${a.uid}/games/g", "ranking/${Stats.week(now)}/players/${a.uid}"))
+            assertEquals(404, raw("GET", "http://$storeHost/v1/projects/demo-wortgitter/databases/(default)/documents/$path", null, "owner").first, path)
+    }
+
+    @Test fun unreadableGridIsLeftOut() {
+        live()
+        val c = cloud(); val a = c.signUp(email(), "geheim123")
+        val r = c.sync(a, Profile(), mapOf("g1" to game("g1")), setOf("g1"), "", now)
+        val root = "projects/demo-wortgitter/databases/(default)/documents"
+        fun put(data: String) = assertEquals(200, raw("POST", "http://$storeHost/v1/$root:commit", """{"writes":[{"update":{"name":"$root/users/${a.uid}/games/new",
+            "fields":{"data":{"stringValue":${kotlinx.serialization.json.JsonPrimitive(data)}},"syncedAt":{"timestampValue":"2030-01-01T00:00:00Z"}}}}]}""", "owner").first)
+        val good = SaveJson.encodeToString(game("new"))
+        put(good.replace("\"MIXED\"", "\"SPACE\""))
+        val r2 = c.sync(a, r.profile, r.games, emptySet(), r.cursor, now); assertEquals(setOf("g1"), r2.games.keys)
+        put(good)  // as after an update of the app: nothing was skipped for good
+        assertEquals(setOf("g1", "new"), c.sync(a, r2.profile, r2.games, emptySet(), r2.cursor, now).games.keys)
+    }
+
     @Test fun strangersAreLockedOut() {
         live()
         val c = cloud(); val victim = c.signUp(email(), "geheim123")

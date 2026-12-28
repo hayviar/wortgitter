@@ -214,6 +214,14 @@ class AccountTest {
         assertEquals(vm.history, SaveJson.decodeFromJsonElement<List<Game>>(o.getValue("grids")))
     }
 
+    @Test fun unreadableCloudDataDoesNotCloseTheApp() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle(); assertNull(vm.cloudError)
+        cloud.crash = true; vm.sync(); idle(); assertEquals(CloudError.OTHER, vm.cloudError); assertFalse(vm.busy); assertNotNull(vm.account)
+        val again = newModel(cloud); idle(); assertEquals(CloudError.OTHER, again.cloudError); assertEquals(1, again.games.size)
+        var e: CloudError? = null; vm.report("word: Brot", ReportReason.OTHER, "x") { e = it }; idle(); assertEquals(CloudError.OTHER, e)
+        cloud.crash = false; vm.sync(); idle(); assertNull(vm.cloudError)
+    }
+
     @Test fun deleteAccount() {
         val vm = played(); vm.signUp("a@example.com", "geheim123"); idle()
         vm.deleteAccount("falsch"); idle(); assertNotNull(vm.account); assertEquals(1, vm.games.size)

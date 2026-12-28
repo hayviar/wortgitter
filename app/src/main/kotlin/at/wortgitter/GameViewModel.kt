@@ -215,23 +215,31 @@ class GameViewModel(
     fun newGame(topic: Topic, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null, listen: Boolean = false) {
         val now = System.currentTimeMillis()
         val words = plan(topic, exam, job, own, 9)
-        if (words.isEmpty()) return
-        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, own = own, listen = listen))
+        if (words.isEmpty()) { if (own != null) newGame(Topic.MIXED, listen = listen); return }  // the learner's list has become empty
+        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, levelOf(exam), topic, emptyList(), exam = exam, job = job, own = own, listen = listen))
     }
 
-    private fun levelOf(exam: ExamArea?, job: JobArea?) = if (exam != null || job != null) Level.B1 else profile.level
+    /** Another one like [g]; a small one if big puzzles are not offered at the present level. */
+    fun another(g: Game) = if (g.big && bigAllowed) newBigGame(g.topic, g.exam, g.job, g.own) else newGame(g.topic, g.exam, g.job, g.own, g.listen)
+
+    private fun levelOf(exam: ExamArea?) = if (exam != null) Level.B1 else profile.level
 
     private fun plan(topic: Topic, exam: ExamArea?, job: JobArea?, own: OwnList?, count: Int): List<Word> {
         val round = games.values.count { it.startedAt.toDay() == today }
         val avoid = history.firstOrNull()?.slots?.map { it.word }?.toSet().orEmpty()
         val list = exam?.let(examWords::getValue) ?: job?.let(jobWords::getValue)
-        if (own != null) return ownWords(own).let { all -> Planner.pickFrom(all, all.map { it.text }.toSet(), profile.progress, today, round, avoid, count) }
-        return if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid, count)
+        if (own != null) return ownWords(own).let { all -> Planner.pickFrom(all, all.map { it.text }.toSet(), profile.progress, profile.level, today, round, avoid, count) }
+        return if (list != null) Planner.pickFrom(lexicon, list, profile.progress, levelOf(exam), today, round, avoid, count)
             else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid, count)
     }
 
     /** A big puzzle is being made. */
     var building by mutableStateOf(false); private set
+    private var bigJob: Job? = null
+    private var moves = 0
+    /** The learner has gone to another tab. */
+    fun moved() { moves++ }
+    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, reading, reporting, moves)
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
     fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {
@@ -243,25 +251,34 @@ class GameViewModel(
         val words = if (mixed) (trending + lexicon).distinctBy { it.answer }
             else plan(topic, exam, job, own, BigGrid.LIST_CHOICE).let { all -> all.filter(topic::fits).takeIf { it.size >= 15 } ?: all }
         val wanted = if (!mixed) emptyMap() else Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
-        viewModelScope.launch {
+        val from = place()
+        bigJob = viewModelScope.launch {
             try {
-                withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(words.map { it.answer }, now) }
-                    ?.let { start(it, words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, own = own, big = true)) }
+                val grid = withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(words.map { it.answer }, now) }
+                val here = place() == from
+                if (grid != null && grid.placements.isNotEmpty()) {
+                    val g = Game(gameId(now), now, now, if (exam != null) Level.B1 else level, topic, emptyList(), exam = exam, job = job, own = own, big = true)
+                    // If the learner has started something else by now, the puzzle waits on the home page.
+                    if (here) start(grid, words, g) else fill(grid, words, g).let { storeGame(it); changed = changed + it.id }
+                } else if (here) newGame(topic, exam, job, own)
             } finally { building = false }
         }
     }
 
     private fun gameId(now: Long) = "$now-${(1000..9999).random()}"
 
-    private fun start(grid: Grid, words: List<Word>, empty: Game) {
+    private fun fill(grid: Grid, words: List<Word>, empty: Game): Game {
         val slots = grid.placements.map { p ->
             val w = words.first { it.answer == p.word }
             GameSlot(w.text, p.row, p.col, p.across, p.number, Clues.stage(profile.progress[w.text]))
         }
         // Another phone of the same learner may not have loaded these words yet.
         val news = words.filter { it.answer !in builtInAnswers && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
-        val g = empty.copy(slots = slots, newsWords = news)
-        learnNewsWords(g)
+        return empty.copy(slots = slots, newsWords = news).also(::learnNewsWords)
+    }
+
+    private fun start(grid: Grid, words: List<Word>, empty: Game) {
+        val g = fill(grid, words, empty)
         letters = emptyMap()
         saveGame(g)
         select(0)
@@ -474,7 +491,9 @@ class GameViewModel(
     fun heard(guesses: List<String>) {
         val r = speakRound ?: return
         val w = r.word ?: return
-        if (!r.right) speakRound = r.copy(heard = guesses.firstOrNull().orEmpty(), right = Speech.matches(w, guesses))
+        if (r.right) return
+        val match = Speech.match(w, guesses)
+        speakRound = r.copy(heard = match ?: guesses.firstOrNull().orEmpty(), right = match != null)
     }
 
     fun nextSpeaking() {
@@ -529,15 +548,18 @@ class GameViewModel(
         if (busy) return
         busy = true; cloudError = null
         viewModelScope.launch {
-            try { block(b) } catch (e: CloudException) { fail(e) } finally { busy = false }
+            try { block(b) } catch (e: CancellationException) { throw e } catch (e: Exception) { fail(e) } finally { busy = false }
             if (again) { again = false; sync() }
         }
     }
 
-    private fun fail(e: CloudException) {
-        cloudError = e.error
+    /** Anything unexpected, such as an answer that cannot be read, is an error message too and never closes the app. */
+    private fun errorOf(e: Exception) = (e as? CloudException)?.error ?: CloudError.OTHER
+
+    private fun fail(e: Exception) {
+        cloudError = errorOf(e)
         // The grids stay on the device and still belong to "owner", so signing in again continues where it stopped.
-        if (e.error == CloudError.SIGNED_OUT) storeAccount(null)
+        if (cloudError == CloudError.SIGNED_OUT) storeAccount(null)
     }
 
     private fun storeAccount(a: Account?) {
@@ -630,7 +652,7 @@ class GameViewModel(
     fun report(about: String, reason: ReportReason, note: String, done: (CloudError?) -> Unit) {
         val b = backend ?: return
         val r = Report(about, reason, note, "${BuildConfig.VERSION_NAME} ${profile.app} $language ${profile.level}")
-        viewModelScope.launch { done(try { withContext(io) { b.report(r) }; null } catch (e: CloudException) { e.error }) }
+        viewModelScope.launch { done(try { withContext(io) { b.report(r) }; null } catch (e: CancellationException) { throw e } catch (e: Exception) { errorOf(e) }) }
     }
 
     fun sendPasswordReset(email: String, done: () -> Unit) = cloud { b ->
@@ -648,6 +670,7 @@ class GameViewModel(
     }
 
     private fun wipe() {
+        bigJob?.cancel()
         game = null; card = null; games = emptyMap()
         gameDir.listFiles().orEmpty().forEach { it.delete() }
         saveProfile(Profile(profile.app, profile.language, profile.level))

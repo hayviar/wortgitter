@@ -1,4 +1,6 @@
-import json, types, unittest
+import json, sys, tempfile, types, unittest
+from pathlib import Path
+from unittest import mock
 import trends
 
 LEX = [l for l in (trends.ROOT / "content/words.txt").read_text("utf-8").splitlines() if l and l[0] != "#"]
@@ -17,6 +19,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(["beispiel", "Nur X"], [t["topic"] for t in topics])
         rows = [r.split("|") for r in trends.match_lexicon(topics, LEX)]
         self.assertEqual({"Lawine"}, {r[0] for r in rows})  # Schnee is A1
+        self.assertEqual("Wetter" if rows[0][5] == "weather" else trends.THEMES[rows[0][5]], rows[0][13])  # not the search term, which can be a name
+        self.assertEqual(set(), {l.split("|")[5] for l in LEX} - set(trends.THEMES))
         self.assertTrue(all(len(r) == 19 and trends.problem(r) is None and r[14] == "https://example.at/a%7Cb" for r in rows))
 
     def test_claude_entries_are_checked(self):
@@ -69,6 +73,19 @@ class Tests(unittest.TestCase):
         self.assertIsNone(write({**good, "topic": -1, "sentences": []})); self.assertIsNone(write(good, [{"topic": "x", "headlines": [], "url": ""}]))
         for bad in ({"topic": 7}, {"sentences": [s]}, {"answer": 3}, {"options": ["a", "a", "b"]}, {"title": "Zwei Lawinen nach Schnee!"}, {"sentences": [{**s, "ar": " "}] * 5}):
             with self.assertRaises(ValueError): write({**good, **bad})
+
+    def test_failure_is_marked_so_that_a_later_run_tries_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, words = Path(d, "t.txt"), Path(d, "w.txt")
+            argv = ["trends.py", "--out", str(out), "--collection", str(words), "--text", str(Path(d, "n.json"))]
+            topics = trends.parse_google(RSS)
+            def run(news):
+                with mock.patch.multiple(trends, collect=lambda: topics, write_with_claude=news, write_short_words=mock.Mock(return_value=[]), write_text=lambda t: None) as _, \
+                        mock.patch.object(sys, "argv", argv), mock.patch.dict(trends.os.environ, {"ANTHROPIC_API_KEY": "x"}):
+                    trends.main(); return trends.write_short_words.called
+            self.assertFalse(run(mock.Mock(side_effect=RuntimeError("overloaded"))))
+            lines = out.read_text("utf-8").splitlines(); self.assertEqual(trends.RETRY, lines[1]); self.assertTrue(lines[2].startswith("Lawine|"))
+            self.assertTrue(run(mock.Mock(return_value=[]))); self.assertNotIn(trends.RETRY, out.read_text("utf-8"))
 
     def test_news_words_are_kept_once(self):
         a, b = LEX[0].split("|"), LEX[1].split("|")

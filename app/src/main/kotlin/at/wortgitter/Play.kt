@@ -77,7 +77,9 @@ private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fil
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ if (g.big) vm.newBigGame(g.topic, g.exam, g.job, g.own) else vm.newGame(g.topic, g.exam, g.job, g.own, g.listen) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ vm.another(g) }, Modifier.weight(1f).heightIn(min = 52.dp), enabled = !vm.building) {
+            if (vm.building) CircularProgressIndicator(Modifier.size(24.dp)) else Text(s.another)
+        }
     }
 }
 
@@ -206,7 +208,7 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
                     Full(w.translation(vm.language), MaterialTheme.typography.titleLarge)
                     Text(w.form, Modifier.fillMaxWidth(), quiet, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
                 }
-                OutlinedButton({ speak("${w.article.orEmpty()} ${w.text}. ${w.fullSentence}") }) { Text(s.listen) }
+                if (vm.canSpeak) OutlinedButton({ speak("${w.article.orEmpty()} ${w.text}. ${w.fullSentence}") }) { Text(s.listen) }
             }
             FilterChip(vm.isSaved(w), { vm.toggleSaved(w) }, { Text(if (vm.isSaved(w)) "★ ${s.isSaved}" else "☆ ${s.save}") })
             Full(w.definition)

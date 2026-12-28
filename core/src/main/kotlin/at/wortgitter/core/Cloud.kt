@@ -71,13 +71,14 @@ class Cloud(
     /** Deletes all stored data and then the account. The password is needed because Firebase wants a recent login. */
     override fun deleteAccount(account: Account, password: String, weeks: List<String>) {
         val fresh = signIn(account.email, password)
+        // The profile goes first: without it, other devices that are still signed in stop uploading (see trySync).
+        (listOf("users/${fresh.uid}") + weeks.map { "ranking/$it/players/${fresh.uid}" })
+            .map { buildJsonObject { put("delete", "$root/$it") } }.chunked(BATCH).forEach { commit(fresh, it) }
         while (true) {
             val games = query(fresh, "users/${fresh.uid}", "games", null, "__name__", "ASCENDING", 300).map { it.first }
             if (games.isEmpty()) break
             commit(fresh, games.map { buildJsonObject { put("delete", it) } })
         }
-        (weeks.map { "ranking/$it/players/${fresh.uid}" } + "users/${fresh.uid}")
-            .map { buildJsonObject { put("delete", "$root/$it") } }.chunked(BATCH).forEach { commit(fresh, it) }
         auth("delete") { put("idToken", token(fresh)) }
     }
 
@@ -111,17 +112,25 @@ class Cloud(
     private fun trySync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult {
         val mine = "users/${a.uid}"
         val remoteDoc = get(a, mine)
+        // This device has synced before, so the account was deleted on another one. The token still works for up to an hour.
+        if (remoteDoc == null && cursor.isNotEmpty()) throw CloudException(CloudError.SIGNED_OUT, "profile is gone")
         val remote = remoteDoc?.let { SaveJson.decodeFromString<Profile>(it.field("data")) }
         val profileNow = if (remote == null) profile else Profile.merge(profile, remote)
 
         val merged = games.toMutableMap()
         val upload = changed.filter { it in games }.toMutableSet()
         var newest = cursor
+        var unread: String? = null  // the first grid this version cannot read; later syncs begin there again, for after an update
         while (true) {
             // An overlap of the cursor is harmless because merging twice changes nothing.
             val page = query(a, mine, "games", newest.ifEmpty { null }, "syncedAt", "ASCENDING", PAGE)
-            for ((_, doc) in page) {
-                val g = SaveJson.decodeFromString<Game>(doc.field("data"))
+            for ((name, doc) in page) {
+                val g = runCatching { SaveJson.decodeFromString<Game>(doc.field("data")) }.getOrNull()
+                if (g == null) {
+                    upload -= name.substringAfterLast('/')
+                    if (unread == null) unread = doc.time("syncedAt")
+                    continue
+                }
                 val local = merged[g.id]
                 val best = if (local == null) g else Game.merge(local, g)
                 merged[g.id] = best
@@ -158,13 +167,15 @@ class Cloud(
         val rankDeletes = if (left) Stats.allWeeks(now).map { buildJsonObject { put("delete", "$root/ranking/$it/players/${a.uid}") } } else emptyList()
         (rankDeletes + listOfNotNull(profileWrite) + gameWrites).chunked(BATCH).forEach { commit(a, it) }
         updateRanking(a, profileNow, Stats.weekPoints(merged.values, now), Stats.week(now))
-        return SyncResult(profileNow, merged, newest)
+        return SyncResult(profileNow, merged, (unread ?: newest).ifEmpty { START })
     }
 
     private companion object {
         /** Grids written together share one server time, so a page must be larger than a batch or paging gets stuck. */
         const val BATCH = 100
         const val PAGE = 250
+        /** Cursor of an account without grids, so that it is not taken for a first sync. */
+        const val START = "1970-01-01T00:00:00Z"
     }
 
     // --- Weekly ranking ---

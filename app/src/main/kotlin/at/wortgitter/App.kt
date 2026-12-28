@@ -73,7 +73,7 @@ private fun Tabs(vm: GameViewModel, s: Strings) {
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 listOf(s.home to Icons.Filled.Home, s.history to Icons.Filled.DateRange, s.words to Icons.AutoMirrored.Filled.List, s.profile to Icons.Filled.Person)
-                    .forEachIndexed { i, (label, icon) -> NavigationBarItem(tab == i, { tab = i }, { Icon(icon, null) }, label = { Text(label) }) }
+                    .forEachIndexed { i, (label, icon) -> NavigationBarItem(tab == i, { if (tab != i) vm.moved(); tab = i }, { Icon(icon, null) }, label = { Text(label) }) }
             }
         },
     ) { pad ->

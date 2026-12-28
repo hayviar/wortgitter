@@ -192,7 +192,7 @@ class PlayThroughTest {
         vm.heard(listOf("ganz falsch")); shot("speak-wrong"); rule.onNodeWithText(German.phoneHeard("ganz falsch")).assertExists()
         vm.heard(listOf(vm.speakRound!!.word!!.text)); shot("speak-right"); rule.onNodeWithText(German.next).performClick()
         rule.onNodeWithText(German.skip).performClick()
-        repeat(8) { vm.heard(listOf("x", vm.speakRound!!.word!!.text)); vm.nextSpeaking() }
+        repeat(8) { val w = vm.speakRound!!.word!!.text; vm.heard(listOf("x", w)); assertEquals(w, vm.speakRound!!.heard); vm.nextSpeaking() }
         shot("speak-done"); rule.onNodeWithText(German.speakResult(9, 10)).assertExists()
         assertEquals(before, vm.profile.progress); assertTrue(vm.today in vm.profile.roundDays)
         vm.closeSpeaking(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("speak-home-ar"); vm.newSpeaking(); vm.heard(listOf("x")); shot("speak-ar")
@@ -267,6 +267,36 @@ class PlayThroughTest {
         rule.onNodeWithText(Arabic.topics.getValue(Topic.TRAVEL)).performScrollTo().performClick(); shot("type-ar")
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun nextPuzzleAlwaysComes() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        fun next(): Game { vm.solveAll(); val old = vm.game!!.id; rule.waitForIdle(); rule.onNodeWithText(German.another).performClick(); rule.waitForIdle(); return vm.game!!.also { assertNotEquals(old, it.id); assertFalse(vm.finished) } }
+        vm.newBigGame(job = JobArea.CARE); rule.waitForIdle(); assertEquals(Level.A2, vm.game!!.level)
+        vm.configure(level = Level.A1); next().let { assertFalse(it.big); assertEquals(JobArea.CARE, it.job); assertEquals(Level.A1, it.level) }
+        vm.closeGame(); val saved = vm.metWords.ifEmpty { listOf(vm.word("Brot")!!) }.take(1) + listOf("Haus", "Auto", "Tisch", "Lampe").map { vm.word(it)!! }
+        saved.distinct().forEach(vm::toggleSaved)
+        vm.newGame(Topic.MIXED, own = OwnList.SAVED); assertEquals(OwnList.SAVED, vm.game!!.own); saved.distinct().forEach(vm::toggleSaved)
+        assertNull(next().own)
+        // On a phone without a voice there is no dead button.
+        vm.solveAll(); vm.openCard(vm.word("Brot")!!); rule.waitForIdle(); rule.onNodeWithText(German.listen).assertDoesNotExist()
+        vm.canSpeak = true; rule.waitForIdle(); rule.onNodeWithText(German.listen).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun bigPuzzleDoesNotInterrupt() {
+        val io = kotlinx.coroutines.test.StandardTestDispatcher(); fun finish() { io.scheduler.advanceUntilIdle(); rule.waitForIdle() }
+        val vm = GameViewModel(ApplicationProvider.getApplicationContext(), null, io, feedUrl = ""); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        vm.newBigGame(); assertTrue(vm.building); vm.newGame(Topic.MIXED); val small = vm.game!!; vm.type('X'); finish()
+        assertFalse(vm.building); assertEquals(small.id, vm.game!!.id); assertEquals(2, vm.games.size)
+        val big = vm.games.values.single { it.big }; assertEquals("", big.letters)
+        vm.solveAll(); vm.closeGame(); rule.waitForIdle(); rule.onNodeWithText(German.resume).performScrollTo().performClick(); assertEquals(big.id, vm.game!!.id)  // it waits on the home page
+        vm.solveAll(); rule.waitForIdle(); rule.onNodeWithText(German.another).performClick(); rule.mainClock.autoAdvance = false; rule.mainClock.advanceTimeBy(300)
+        rule.onNodeWithText(German.another).assertDoesNotExist(); shot("next-waiting"); rule.mainClock.autoAdvance = true; finish()
+        assertTrue(vm.game!!.big && vm.game!!.id != big.id); vm.closeGame(); rule.waitForIdle()
+        vm.newBigGame(); tab(German.profile); finish(); assertNull(vm.game); tab(German.home)
+        vm.newBigGame(); finish(); assertTrue(vm.game!!.big)  // nothing else opened
+    }
+
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun hiddenRowsHaveArrows() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
         rule.setContent { WortgitterApp(vm) {} }
@@ -311,14 +341,14 @@ class PlayThroughTest {
         rule.onAllNodesWithText(German.newsText, substring = true).assertCountEquals(if (vm.newsText == null) 0 else 1)  // never an empty card
         rule.onNodeWithText("Pflege", substring = true).performScrollTo(); shot("job-home")
         rule.onNodeWithText("Pflege", substring = true).performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Berufswörter: Pflege").assertExists(); assertEquals(Level.B1, vm.game!!.level)
+        rule.onNodeWithText("Berufswörter: Pflege").assertExists(); assertEquals(Level.A1, vm.game!!.level); assertTrue(vm.entries.any { it.word.level == Level.A1 } && vm.entries.none { it.word.level == Level.B1 })  // easy job words first
         vm.solveAll(reveal = 1); shot("job-done")
         assertEquals(vm.entries.size, vm.jobPractised(JobArea.CARE))
         rule.onNodeWithContentDescription(German.share).performClick()
         val chooser = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
         val shared = chooser.getParcelableExtra(android.content.Intent.EXTRA_INTENT, android.content.Intent::class.java)!!.getStringExtra(android.content.Intent.EXTRA_TEXT)!!
         println(shared)
-        assertTrue(shared.startsWith("Wortgitter B1 · Berufswörter: Pflege\n") && "🟥" in shared && "🟩" in shared && German.points(vm.game!!.points) in shared)
+        assertTrue(shared.startsWith("Wortgitter A1 · Berufswörter: Pflege\n") && "🟥" in shared && "🟩" in shared && German.points(vm.game!!.points) in shared)
         rule.onNodeWithText(German.another).performClick(); assertEquals(JobArea.CARE, vm.game!!.job)
         assertEquals("Wortgitter · Schnelle Runde\n🟩🟥\n1 von 2 richtig", shareText(Round(emptyList(), results = listOf(true, false)), German))
         vm.closeGame()
@@ -429,7 +459,7 @@ class PlayThroughTest {
     }
 
     private fun play(name: String, app: String?, clues: String, level: String, s: Strings) {
-        val vm = newModel()
+        val vm = newModel(); vm.canSpeak = true
         val spoken = mutableListOf<String>()
         rule.setContent { WortgitterApp(vm) { spoken += it } }
         app?.let { rule.onAllNodesWithText(it)[0].performClick() }  // German is preselected

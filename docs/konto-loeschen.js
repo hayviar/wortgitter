@@ -52,13 +52,14 @@ $("form").addEventListener("submit", async e => {
   say("working");
   try {
     const { localId: uid, idToken } = await auth("signInWithPassword", { email: $("email").value.trim(), password: $("password").value, returnSecureToken: true });
+    // The profile goes first: without it, devices that are still signed in stop uploading.
+    await remove([`${ROOT}/users/${uid}`, ...allWeeks().map(w => `${ROOT}/ranking/${w}/players/${uid}`)], idToken);
     for (;;) {
       const page = await post(`${STORE}/users/${uid}:runQuery`, { structuredQuery: { from: [{ collectionId: "games" }], select: { fields: [{ fieldPath: "__name__" }] }, limit: 300 } }, idToken);
       const names = page.filter(r => r.document).map(r => r.document.name);
       if (!names.length) break;
       await remove(names, idToken);
     }
-    await remove([...allWeeks().map(w => `${ROOT}/ranking/${w}/players/${uid}`), `${ROOT}/users/${uid}`], idToken);
     await auth("delete", { idToken });  // last, so that a failure before it can be repeated
     $("form").reset();
     say("done");

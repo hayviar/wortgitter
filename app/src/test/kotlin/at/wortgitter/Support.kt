@@ -12,10 +12,12 @@ class FakeBackend : Backend {
     private class User(val account: Account, val password: String) { var profile: Profile? = null; val games = HashMap<String, Game>() }
     private val users = HashMap<String, User>()
     var error: CloudError? = null
+    /** Something that no part of the app expects, such as stored data that cannot be read. */
+    var crash = false
     val emails get() = users.keys.toSet()
     fun games(email: String) = users.getValue(email).games
 
-    private fun check() { error?.let { throw CloudException(it, "test") } }
+    private fun check() { if (crash) throw kotlinx.serialization.SerializationException("test"); error?.let { throw CloudException(it, "test") } }
     private fun of(a: Account) = users.values.firstOrNull { it.account.uid == a.uid } ?: throw CloudException(CloudError.SIGNED_OUT, "gone")
     override fun signUp(email: String, password: String): Account {
         check()

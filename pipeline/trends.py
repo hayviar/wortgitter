@@ -21,6 +21,10 @@ ORF_URL = "https://rss.orf.at/news.xml"
 HT = "{https://trends.google.com/trending/rss}"
 FIELDS = ["word", "level", "kind", "article", "form", "theme", "en", "ar", "definition",
           "sentence", "sentence_en", "sentence_ar"]
+THEMES = {"food": "Essen", "home": "Wohnen", "people": "Menschen", "time": "Zeit", "work": "Arbeit", "economy": "Wirtschaft", "education": "Bildung",
+          "travel": "Unterwegs", "health": "Gesundheit", "nature": "Natur", "weather": "Wetter", "science": "Wissenschaft", "culture": "Kultur",
+          "sport": "Sport", "news": "Nachrichten", "politics": "Politik", "media": "Medien"}
+RETRY = "# retry"  # second line of trends.txt if Claude failed; then the next run of the day tries again
 COLUMNS = 19  # FIELDS, synonyms, topic, url, uk, sentence_uk, id, sentence_id
 
 
@@ -107,6 +111,7 @@ def problem(cols):
 
 
 def match_lexicon(topics, lexicon):
+    """The label is the theme of the word. A search term as label could be the name of a person."""
     rows, seen = [], set()
     for t in topics:
         text = " ".join([t["topic"], *t["headlines"]])
@@ -117,7 +122,7 @@ def match_lexicon(topics, lexicon):
             # Nouns are matched with their capital letter, so "Wahl" does not match "wahl-".
             if any(re.search(rf"\b{re.escape(f)}\b", text) for f in forms(c)):
                 seen.add(c[0])
-                rows.append("|".join([*c[:13], t["topic"].replace("|", " "), t["url"].replace("|", "%7C"), *c[15:]]))
+                rows.append("|".join([*c[:13], THEMES.get(c[5], "Nachrichten"), t["url"].replace("|", "%7C"), *c[15:]]))
     return rows
 
 
@@ -380,7 +385,7 @@ def main():
     topics = collect()
     if not topics:
         sys.exit("No trends available; keeping the previous file.")
-    rows = match_lexicon(topics, known)
+    rows, failed = match_lexicon(topics, known), False
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
             new = write_with_claude(topics, known)
@@ -388,9 +393,10 @@ def main():
             collection = collect_words(collection, new, lexicon)
             write_collection(args.collection, collection)
         except Exception as e:
-            print(f"No new words today: {e}", file=sys.stderr)
+            failed = True
+            print(f"No new words yet: {e}", file=sys.stderr)
         try:
-            if gap := short_gap(lexicon + collection):
+            if not failed and (gap := short_gap(lexicon + collection)):  # after a failure the next run adds them
                 short = write_short_words(*gap, lexicon + collection)
                 collection = collect_words(collection, short, lexicon)
                 write_collection(args.collection, collection)
@@ -406,7 +412,7 @@ def main():
             print(f"No new text today: {e}", file=sys.stderr)
     if not rows:
         sys.exit("No usable words today; keeping the previous file.")
-    args.out.write_text(f"# {datetime.date.today()}\n" + "\n".join(rows) + "\n", "utf-8")
+    args.out.write_text("\n".join([f"# {datetime.date.today()}", *([RETRY] if failed else []), *rows]) + "\n", "utf-8")
     print(f"Wrote {len(rows)} words to {args.out}")
 
 
