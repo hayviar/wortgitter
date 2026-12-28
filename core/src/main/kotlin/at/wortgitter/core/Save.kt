@@ -29,7 +29,7 @@ data class Game(
     val exam: ExamArea? = null,
     /** Set for a grid of job words, in the same way. */
     val job: JobArea? = null,
-    /** Set for a black-and-white puzzle from [BigGrid]. */
+    /** Set for a black-and-white puzzle from [BigGrid]. It can also be about a topic, exam or job. */
     val big: Boolean = false,
 ) {
     val solvedCount: Int get() = slots.count { it.solved }

@@ -77,7 +77,7 @@ private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fil
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ if (g.big) vm.newBigGame() else vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ if (g.big) vm.newBigGame(g.topic, g.exam, g.job) else vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
     }
 }
 

@@ -142,6 +142,23 @@ class PlayThroughTest {
         vm.configure(app = AppLanguage.UK, level = Level.A1); shot("big-home-uk")
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun bigPuzzleOfOneList() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        fun choose(what: String, option: String) { rule.onAllNodesWithText(what, substring = true).onFirst().performScrollTo().performClick(); rule.waitForIdle(); if (option == German.big) shot("type-$what"); rule.onAllNodesWithText(option).onLast().performClick(); rule.waitForIdle() }
+        choose("Pflege", German.big)
+        var g = vm.game!!; assertTrue(g.big); assertEquals(JobArea.CARE, g.job); assertEquals("Großes Rätsel: Pflege", German.title(g)); shot("big-care")
+        vm.solveAll(); rule.onNodeWithText(German.another).performClick(); rule.waitForIdle()
+        assertTrue(vm.game!!.big && vm.game!!.job == JobArea.CARE && vm.game!!.id != g.id); vm.closeGame(); rule.waitForIdle()
+        choose("Gesundheit", German.small).also { g = vm.game!! }; assertFalse(g.big); assertEquals(ExamArea.HEALTH, g.exam); vm.closeGame(); rule.waitForIdle()
+        val travel = German.topics.getValue(Topic.TRAVEL); choose(travel, German.big); g = vm.game!!
+        assertTrue(g.big && g.topic == Topic.TRAVEL && vm.entries.all { it.word.theme == "travel" }); shot("big-travel"); vm.closeGame()
+        vm.configure(level = Level.A1); rule.waitForIdle(); rule.onNodeWithText(travel).performScrollTo().performClick(); rule.waitForIdle()
+        assertFalse(vm.game!!.big)  // no question at A1
+        vm.closeGame(); vm.configure(app = AppLanguage.AR, level = Level.A2); rule.waitForIdle()
+        rule.onNodeWithText(Arabic.topics.getValue(Topic.TRAVEL)).performScrollTo().performClick(); shot("type-ar")
+    }
+
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun hiddenRowsHaveArrows() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
         rule.setContent { WortgitterApp(vm) {} }
@@ -351,7 +368,9 @@ class PlayThroughTest {
         assertFalse(vm.finished)
         assertTrue(vm.game!!.slots.none { it.word in vm.profile.progress })
         vm.solveAll(); vm.closeGame(); rule.waitForIdle()
-        rule.onNodeWithText(s.topics.getValue(Topic.NATURE)).performScrollTo().performClick()
+        rule.onNodeWithText(s.topics.getValue(Topic.NATURE)).performScrollTo().performClick(); rule.waitForIdle()
+        if (vm.bigAllowed) rule.onNodeWithText(s.small).performClick()
+        rule.waitForIdle(); assertEquals(Topic.NATURE, vm.game!!.topic)
         assertTrue(vm.entries.count { Topic.NATURE.fits(it.word) } >= vm.entries.size - 3)
         vm.reveal(); vm.closeCard(); vm.closeGame()
         shot("$name-7-home")

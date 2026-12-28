@@ -10,6 +10,9 @@ object BigGrid {
     val FROM = Level.A2
     const val COLS = 11
     fun rows(level: Level) = if (level == Level.B1) 13 else 11
+    /** Words offered to [ofList]; it places about a dozen of them. */
+    const val LIST_CHOICE = 40
+    private const val LIST_ROWS = 14
     private const val MIN_WORD = 3
     private const val MAX_WORD = 10
 
@@ -31,6 +34,12 @@ object BigGrid {
             g.flatMap { it.cells() }.toSet().size + g.sumOf { 2 * wanted.getValue(it.word) - (if (it.word.length == MIN_WORD) 5 else 0) }
         }?.let(GridGenerator::normalise)
     }
+
+    /**
+     * A big puzzle of one topic or word list. Only a fifth of the words in a strict pattern would come from a short list,
+     * so this one has a freer layout with more black cells, and every word is from the list.
+     */
+    fun ofList(answers: List<String>, seed: Long): Grid = GridGenerator.generate(answers, seed, maxSize = COLS, attempts = 80, maxRows = LIST_ROWS)
 
     /** All ways to blacken cells of one line. Only cells in [free] may change; single white cells are fine where [crossed]. */
     private fun lines(base: BooleanArray, free: List<Int>, crossed: (Int) -> Boolean): List<BooleanArray> =

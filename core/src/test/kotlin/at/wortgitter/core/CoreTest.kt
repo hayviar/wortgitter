@@ -68,6 +68,17 @@ class CoreTest {
         assertNull(BigGrid.generate(mapOf("APFEL" to 1, "SUPPE" to 1), 11, 1))
     }
 
+    @Test fun bigPuzzlesOfOneList() {
+        val lists = ExamArea.entries.map { File(System.getProperty("contentDir"), "exam-b1.txt").readText().let(ExamWords::parse).getValue(it) } + JobArea.entries.map { File(System.getProperty("contentDir"), "jobs.txt").readText().let(JobWords::parse).getValue(it) }
+        val sizes = lists.flatMap { list -> (0 until 5).map { i ->
+            val pick = Planner.pickFrom(words, list, emptyMap(), 10, i, count = BigGrid.LIST_CHOICE)
+            assertTrue(pick.all { it.text in list })
+            BigGrid.ofList(pick.map { it.answer }, i.toLong()).also { assertLegal(it, 14) }.placements.size
+        } }
+        println("big list puzzles: ${sizes.min()}..${sizes.max()} words, average ${sizes.average()}")
+        assertTrue(sizes.min() >= 9)
+    }
+
     @Test fun wordInsideAnotherIsNotHidden() = repeat(50) {
         assertLegal(GridGenerator.generate(listOf("APFEL", "ERDAPFEL", "SUPPE", "REGEN"), it.toLong(), attempts = 20))
     }

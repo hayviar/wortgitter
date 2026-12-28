@@ -30,7 +30,7 @@ object GridGenerator {
     }
 
     private fun attempt(words: List<String>, rnd: Random, max: Int, maxRows: Int): Grid {
-        val order = words.shuffled(rnd).sortedByDescending { it.length + rnd.nextInt(4) }
+        val order = words.shuffled(rnd).map { it to it.length + rnd.nextInt(4) }.sortedByDescending { it.second }.map { it.first }
         val board = HashMap<Pair<Int, Int>, Char>()
         val placed = mutableListOf<Placement>()
         fun put(p: Placement) {

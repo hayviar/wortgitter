@@ -211,27 +211,37 @@ class GameViewModel(
     /** There is no daily limit: every call starts another grid. */
     fun newGame(topic: Topic, exam: ExamArea? = null, job: JobArea? = null) {
         val now = System.currentTimeMillis()
+        val words = plan(topic, exam, job, 9)
+        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job))
+    }
+
+    private fun levelOf(exam: ExamArea?, job: JobArea?) = if (exam != null || job != null) Level.B1 else profile.level
+
+    private fun plan(topic: Topic, exam: ExamArea?, job: JobArea?, count: Int): List<Word> {
         val round = games.values.count { it.startedAt.toDay() == today }
         val avoid = history.firstOrNull()?.slots?.map { it.word }?.toSet().orEmpty()
         val list = exam?.let(examWords::getValue) ?: job?.let(jobWords::getValue)
-        val words = if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid)
-            else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid)
-        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, if (list != null) Level.B1 else profile.level, topic, emptyList(), exam = exam, job = job))
+        return if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid, count)
+            else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid, count)
     }
 
     /** A big puzzle is being made. */
     var building by mutableStateOf(false); private set
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
-    fun newBigGame() {
+    fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null) {
         if (building || !bigAllowed) return
         building = true
         val now = System.currentTimeMillis(); val level = profile.level
-        val words = (trending + lexicon).distinctBy { it.answer }
-        val wanted = Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
+        val mixed = topic == Topic.MIXED && exam == null && job == null
+        // A short topic is filled up with other words by the planner. They are left out here, unless hardly anything remains.
+        val words = if (mixed) (trending + lexicon).distinctBy { it.answer }
+            else plan(topic, exam, job, BigGrid.LIST_CHOICE).let { all -> all.filter(topic::fits).takeIf { it.size >= 15 } ?: all }
+        val wanted = if (!mixed) emptyMap() else Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
         viewModelScope.launch {
             try {
-                withContext(io) { BigGrid.generate(wanted, BigGrid.rows(level), now) }?.let { start(it, words, Game(gameId(now), now, now, level, Topic.MIXED, emptyList(), big = true)) }
+                withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(words.map { it.answer }, now) }
+                    ?.let { start(it, words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, big = true)) }
             } finally { building = false }
         }
     }

@@ -117,8 +117,51 @@ fun MiniGrid(g: Game, entries: List<Entry>, size: Dp) {
 }
 
 @Composable
+private fun BigIcon(bright: Boolean = true) {
+    Canvas(Modifier.size(52.dp).alpha(if (bright) 1f else .4f).background(Color.Black)) {
+        val u = this.size.width / 5
+        listOf("....#", ".#.#.", ".....", ".#.#.", "#....").forEachIndexed { r, line -> line.forEachIndexed { c, ch ->
+            if (ch == '.') drawRect(Color.White, Offset(u * c + 1, u * r + 1), Size(u - 2, u - 2))
+        } }
+    }
+}
+
+@Composable
+private fun SmallIcon() = Canvas(Modifier.size(52.dp).background(Enamel, RoundedCornerShape(6.dp)).padding(5.dp)) {
+    val u = this.size.width / 5
+    listOf("..#..", "#####", "..#..", "..###", "..#..").forEachIndexed { r, line -> line.forEachIndexed { c, ch ->
+        if (ch == '#') drawRoundRect(Color.White, Offset(u * c + 1, u * r + 1), Size(u - 2, u - 2), CornerRadius(u * .15f))
+    } }
+}
+
+private class Choice(val title: String, val topic: Topic = Topic.MIXED, val exam: ExamArea? = null, val job: JobArea? = null)
+
+/** Small or big puzzle for one topic or word list. It stays open until the puzzle is there. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TypeSheet(vm: GameViewModel, s: Strings, c: Choice, close: () -> Unit) = ModalBottomSheet({ if (!vm.building) close() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
+        Full(c.title, MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+        Full(s.chooseType, MaterialTheme.typography.headlineSmall)
+        @Composable fun option(title: String, text: String, icon: @Composable () -> Unit, wait: Boolean, start: () -> Unit) = Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(enabled = !vm.building, onClick = start).padding(14.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        ) {
+            icon()
+            Column(Modifier.weight(1f)) { Full(title, MaterialTheme.typography.titleLarge); Full(text, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (wait) CircularProgressIndicator(Modifier.size(24.dp))
+        }
+        option(s.small, s.smallText, { SmallIcon() }, false) { vm.newGame(c.topic, c.exam, c.job) }
+        option(s.big, s.bigListText, { BigIcon() }, vm.building) { vm.newBigGame(c.topic, c.exam, c.job) }
+    }
+}
+
+@Composable
 private fun HomeScreen(vm: GameViewModel, s: Strings) {
     val colors = MaterialTheme.colorScheme
+    var choice by remember { mutableStateOf<Choice?>(null) }
+    val pick = { c: Choice -> if (vm.bigAllowed) choice = c else vm.newGame(c.topic, c.exam, c.job) }
+    choice?.let { TypeSheet(vm, s, it) { choice = null } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(14.dp)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Sign(colors.primaryContainer) { Text("Wortgitter ${vm.profile.level}", style = MaterialTheme.typography.headlineMedium) }
@@ -143,12 +186,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable(enabled = vm.bigAllowed && !vm.building) { vm.newBigGame() }.padding(14.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
         ) {
-            Canvas(Modifier.size(52.dp).alpha(if (vm.bigAllowed) 1f else .4f).background(Color.Black)) {
-                val u = this.size.width / 5
-                listOf("....#", ".#.#.", ".....", ".#.#.", "#....").forEachIndexed { r, line -> line.forEachIndexed { c, ch ->
-                    if (ch == '.') drawRect(Color.White, Offset(u * c + 1, u * r + 1), Size(u - 2, u - 2))
-                } }
-            }
+            BigIcon(vm.bigAllowed)
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Full(s.big, MaterialTheme.typography.titleLarge, if (vm.bigAllowed) colors.onSurface else colors.onSurfaceVariant)
                 Full(if (vm.bigAllowed) s.bigText else s.bigLater, MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
@@ -169,12 +207,12 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
                 Full(t.title, MaterialTheme.typography.titleLarge)
             }
         }
-        ExamPanel(vm, s)
+        ExamPanel(vm, s, pick)
         Heading(s.chooseTopic)
         Topic.entries.filter { it != Topic.MIXED }.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                 pair.forEach { t ->
-                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.newGame(t) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {
+                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { pick(Choice(s.topics.getValue(t), t)) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {
                         Full(s.topics.getValue(t), MaterialTheme.typography.titleSmall)
                         val n = vm.newWords(t)
                         Full(s.fresh(n), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
@@ -189,7 +227,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
 
 
 @Composable
-private fun ExamPanel(vm: GameViewModel, s: Strings) {
+private fun ExamPanel(vm: GameViewModel, s: Strings, pick: (Choice) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val total = vm.examTotal(ExamArea.ALL); val practised = vm.examPractised(ExamArea.ALL)
     Panel {
@@ -197,13 +235,13 @@ private fun ExamPanel(vm: GameViewModel, s: Strings) {
         Full(s.examPractised(practised, total), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
         LinearProgressIndicator({ practised.toFloat() / total }, Modifier.fillMaxWidth().clearAndSetSemantics {}, trackColor = colors.primaryContainer.copy(alpha = .2f), drawStopIndicator = {})
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ExamArea.entries.forEach { a -> AssistChip({ vm.newGame(Topic.MIXED, a) }, { Text(s.examAreas.getValue(a)) }) }
+            ExamArea.entries.forEach { a -> AssistChip({ pick(Choice(if (a == ExamArea.ALL) s.exam else "${s.exam}: ${s.examAreas.getValue(a)}", exam = a)) }, { Text(s.examAreas.getValue(a)) }) }
         }
         Full(s.examNote, MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
         HorizontalDivider()
         Full(s.jobs, MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            JobArea.entries.forEach { j -> AssistChip({ vm.newGame(Topic.MIXED, job = j) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
+            JobArea.entries.forEach { j -> AssistChip({ pick(Choice("${s.jobs}: ${s.jobNames.getValue(j)}", job = j)) }, { Text("${s.jobNames.getValue(j)} · ${vm.jobPractised(j)}/${vm.jobTotal(j)}") }) }
         }
     }
 }

@@ -27,13 +27,19 @@ class Strings(
     val solution: (String) -> String, val right: String, val wrong: String, val roundResult: (Int, Int) -> String, val roundText: String, val anotherRound: String,
     val newsText: String, val tapSentence: String, val textWords: String, val understood: String, val aiNote: String, val share: String, val jobs: String, val jobNames: Map<JobArea, String>,
     val big: String, val bigText: String, val bigLater: String,
+    val chooseType: String, val small: String, val smallText: String, val bigListText: String,
     val gridUp: String, val gridDown: String,
     val report: String, val reportName: String, val reportReasons: Map<ReportReason, String>, val reportNote: String, val reportPrivacy: String, val reportSend: String,
     val reportSent: String, val reportClose: String, val privacyPolicy: String, val imprint: String,
     val grammar: String, val grammarText: String, val grammarMixed: String, val grammarMixedText: String, val grammarDone: String, val toTopics: String,
     val grammarTopics: Map<GrammarTopic, String>, val grammarTasks: Map<GrammarTopic, String>,
 ) {
-    fun title(g: Game) = if (g.big) big else g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: g.job?.let { "$jobs: ${jobNames.getValue(it)}" } ?: topics.getValue(g.topic)
+    fun title(g: Game): String {
+        val list = g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: g.job?.let { "$jobs: ${jobNames.getValue(it)}" }
+        // The title of a big puzzle stays short enough for one line.
+        if (g.big) return listOfNotNull(big, g.exam?.let { if (it == ExamArea.ALL) exam else examAreas.getValue(it) } ?: g.job?.let(jobNames::getValue) ?: topics.getValue(g.topic).takeIf { g.topic != Topic.MIXED }).joinToString(": ")
+        return list ?: topics.getValue(g.topic)
+    }
 }
 
 val German = Strings(
@@ -80,6 +86,8 @@ val German = Strings(
     gridUp = "Rätsel nach oben", gridDown = "Rätsel nach unten",
     big = "Großes Rätsel", bigText = "Schwarz-weiß, rund 20 Wörter, mit deinen Wiederholungen",
     bigLater = "Ab Niveau A2. Das Niveau änderst du im Profil.",
+    chooseType = "Welches Rätsel möchtest du?", small = "Kleines Rätsel", smallText = "Bis zu 9 Wörter",
+    bigListText = "Schwarz-weiß, rund 12 Wörter, alle zu diesem Thema",
     reminder = "Tägliche Erinnerung", reminderText = "Eine Nachricht am Tag, aber nur, wenn du noch nicht gespielt hast.", reminderTitle = "Zeit für Deutsch",
     reminderBlocked = "Benachrichtigungen sind für Wortgitter ausgeschaltet. Erlaube sie in den Einstellungen des Handys.", openSettings = "Einstellungen öffnen",
     export = "Meine Daten herunterladen", exportText = "Speichert deine Rätsel, Wörter, Einstellungen und Kontodaten als Datei auf deinem Gerät.", exported = "Deine Daten sind gespeichert.",
@@ -137,6 +145,8 @@ val English = Strings(
     gridUp = "Scroll grid up", gridDown = "Scroll grid down",
     big = "Big puzzle", bigText = "Black and white, about 20 words, with your reviews",
     bigLater = "From level A2. You can change your level in the profile.",
+    chooseType = "Which puzzle would you like?", small = "Small puzzle", smallText = "Up to 9 words",
+    bigListText = "Black and white, about 12 words, all on this subject",
     reminder = "Daily reminder", reminderText = "One notification a day, but only if you haven't played yet.", reminderTitle = "Time for German",
     reminderBlocked = "Notifications are turned off for Wortgitter. Allow them in your phone's settings.", openSettings = "Open settings",
     export = "Download my data", exportText = "Saves your grids, words, settings and account details as a file on your device.", exported = "Your data has been saved.",
@@ -194,6 +204,8 @@ val Arabic = Strings(
     gridUp = "تحريك الشبكة إلى الأعلى", gridDown = "تحريك الشبكة إلى الأسفل",
     big = "الشبكة الكبيرة", bigText = "بالأبيض والأسود، نحو 20 كلمة، مع مراجعاتك",
     bigLater = "ابتداءً من المستوى A2. يمكنك تغيير مستواك في الملف الشخصي.",
+    chooseType = "أي شبكة تريد؟", small = "الشبكة الصغيرة", smallText = "حتى 9 كلمات",
+    bigListText = "بالأبيض والأسود، نحو 12 كلمة، كلها من هذا الموضوع",
     reminder = "تذكير يومي", reminderText = "إشعار واحد في اليوم، فقط إذا لم تلعب بعد.", reminderTitle = "حان وقت الألمانية",
     reminderBlocked = "الإشعارات متوقفة لتطبيق Wortgitter. اسمح بها في إعدادات الهاتف.", openSettings = "فتح الإعدادات",
     export = "تنزيل بياناتي", exportText = "يحفظ شبكاتك وكلماتك وإعداداتك وبيانات حسابك في ملف على جهازك.", exported = "تم حفظ بياناتك.",
@@ -258,6 +270,8 @@ val Ukrainian = Strings(
     gridUp = "Прокрутити кросворд угору", gridDown = "Прокрутити кросворд униз",
     big = "Великий кросворд", bigText = "Чорно-білий, близько 20 слів, з вашими повтореннями",
     bigLater = "Від рівня A2. Рівень можна змінити у профілі.",
+    chooseType = "Який кросворд ви хочете?", small = "Малий кросворд", smallText = "До 9 слів",
+    bigListText = "Чорно-білий, близько 12 слів, усі на цю тему",
     reminder = "Щоденне нагадування", reminderText = "Одне сповіщення на день, лише якщо ви ще не грали.", reminderTitle = "Час для німецької",
     reminderBlocked = "Сповіщення для Wortgitter вимкнено. Дозвольте їх у налаштуваннях телефону.", openSettings = "Відкрити налаштування",
     export = "Завантажити мої дані", exportText = "Зберігає ваші кросворди, слова, налаштування та дані облікового запису у файл на пристрої.", exported = "Ваші дані збережено.",
@@ -315,6 +329,8 @@ val Indonesian = Strings(
     gridUp = "Gulir teka-teki ke atas", gridDown = "Gulir teka-teki ke bawah",
     big = "Teka-teki besar", bigText = "Hitam putih, sekitar 20 kata, dengan kata yang perlu diulang",
     bigLater = "Mulai level A2. Level bisa diubah di profil.",
+    chooseType = "Mau teka-teki yang mana?", small = "Teka-teki kecil", smallText = "Sampai 9 kata",
+    bigListText = "Hitam putih, sekitar 12 kata, semuanya tentang topik ini",
     reminder = "Pengingat harian", reminderText = "Satu notifikasi per hari, hanya jika kamu belum bermain.", reminderTitle = "Saatnya belajar bahasa Jerman",
     reminderBlocked = "Notifikasi untuk Wortgitter dimatikan. Izinkan di pengaturan ponselmu.", openSettings = "Buka pengaturan",
     export = "Unduh data saya", exportText = "Menyimpan teka-teki, kata, pengaturan, dan data akunmu sebagai file di perangkatmu.", exported = "Datamu sudah disimpan.",
