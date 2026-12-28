@@ -124,6 +124,46 @@ class PlayThroughTest {
         rule.onNodeWithContentDescription(German.gridDown).assertDoesNotExist()
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun ownWordsAndSearch() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        tab(German.words); rule.waitForIdle()
+        rule.onNodeWithText(German.search).performTextInput("tired"); shot("own-search")
+        rule.onNodeWithText("müde").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("☆ ${German.save}").performClick(); shot("own-card"); rule.onNodeWithText("★ ${German.isSaved}").assertExists()
+        assertEquals(listOf("müde"), vm.ownWords(OwnList.SAVED).map { it.text }); vm.toggleSaved(vm.word("müde")!!); assertEquals(emptyList<Word>(), vm.ownWords(OwnList.SAVED))
+        vm.closeCard(); rule.onNode(hasSetTextAction()).performTextReplacement("qqq"); rule.waitForIdle(); rule.onNodeWithText(German.nothingFound).assertExists()
+        rule.onNodeWithContentDescription(German.clear).performClick()
+        rule.onNodeWithText(German.isSaved).performClick(); rule.waitForIdle(); rule.onNodeWithText(German.savedText).assertExists(); rule.onNodeWithText(German.practise).assertDoesNotExist()
+        val mine = listOf("müde", "Haus", "Brot", "Lawine", "gehen", "Schule"); mine.forEach { vm.toggleSaved(vm.word(it)!!) }; shot("own-saved")
+        rule.onNodeWithText(German.practise).performClick(); rule.waitForIdle()
+        assertEquals(OwnList.SAVED, vm.game!!.own); assertTrue(vm.game!!.slots.size >= 4 && vm.game!!.slots.all { it.word in mine }); shot("own-grid")
+        // Two failures make a word difficult.
+        repeat(2) { vm.solveAll(reveal = 9); vm.newGame(Topic.MIXED, own = OwnList.SAVED) }
+        vm.closeGame(); assertTrue(vm.ownWords(OwnList.DIFFICULT).size >= 4)
+        rule.waitForIdle(); rule.onNodeWithText(German.difficultFilter).performClick(); shot("own-difficult")
+        assertEquals(vm.profile.saved, newModel().profile.saved)
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("own-ar")
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun listeningGrid() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        val said = mutableListOf<String>()
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        rule.onNodeWithText(German.noVoice).assertExists(); rule.onNodeWithText(German.listenGrid).performClick(); rule.waitForIdle(); assertNull(vm.game)
+        vm.canSpeak = true; shot("listen-home")
+        rule.onNodeWithText(German.listenGrid).performClick(); rule.waitForIdle()
+        val w = vm.entries[vm.selected].word; assertTrue(vm.game!!.listen); assertEquals(spoken(w), said.single()); shot("listen-grid")
+        rule.onAllNodesWithText(w.translation(ClueLanguage.EN)).assertCountEquals(0)  // the clue is only heard
+        rule.onNodeWithText(German.listen).performClick(); assertEquals(2, said.size)
+        repeat(9) { vm.hint() }; assertEquals(4, vm.entries[vm.selected].slot.hints); shot("listen-hints")
+        vm.step(1); rule.waitForIdle(); assertEquals(spoken(vm.entries[vm.selected].word), said.last())
+        rule.onNodeWithText(German.noSound).performClick(); rule.waitForIdle(); assertFalse(vm.game!!.listen); rule.onNodeWithText(German.noSound).assertDoesNotExist()
+        assertTrue(vm.entries.all { it.slot.hints <= vm.ladder(it).size }); vm.solveAll(); assertTrue(vm.finished)
+        vm.newGame(Topic.MIXED, listen = true); vm.solveAll(); rule.waitForIdle(); rule.onNodeWithText(German.another).performClick(); assertTrue(vm.game!!.listen && !vm.finished)
+        vm.canSpeak = false; rule.waitForIdle(); rule.onNodeWithText(German.listen).assertDoesNotExist()  // written clues without a voice
+    }
+
     @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun bigPuzzle() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A1)
         rule.setContent { WortgitterApp(vm) {} }

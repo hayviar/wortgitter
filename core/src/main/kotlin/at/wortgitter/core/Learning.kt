@@ -5,12 +5,20 @@ import kotlin.random.Random
 
 /** Spaced-repetition state. Days are counted since 1970-01-01. */
 @Serializable
-data class Progress(val box: Int, val dueDay: Long, val seen: Int)
+data class Progress(
+    val box: Int, val dueDay: Long, val seen: Int,
+    /** How often the word was not known, since it last reached [Scheduler.EASY_BOX]. */
+    val misses: Int = 0,
+) {
+    val difficult: Boolean get() = misses >= 2
+}
 
 object Scheduler {
     /** Days until the next review for each box. */
     val INTERVALS = listOf(1, 2, 4, 8, 16, 35, 90)
     const val MASTERED_BOX = 5
+    /** Here a word stops being difficult. */
+    const val EASY_BOX = 3
 
     fun review(old: Progress?, hintsUsed: Int, revealed: Boolean, today: Long): Progress {
         // Extra practice before the due day must not push a word further away; only a failure counts.
@@ -22,7 +30,8 @@ object Scheduler {
             hintsUsed == 1 -> box
             else -> box - 1
         }.coerceIn(0, INTERVALS.lastIndex)
-        return Progress(next, today + INTERVALS[next], (old?.seen ?: 0) + 1)
+        val misses = if (next >= EASY_BOX) 0 else (old?.misses ?: 0) + (if (revealed || hintsUsed > 1) 1 else 0)
+        return Progress(next, today + INTERVALS[next], (old?.seen ?: 0) + 1, misses)
     }
 
     /** Reads the format of app version 0.1. */
@@ -53,6 +62,9 @@ enum class ExamArea { ALL, OFFICE, WORK, HEALTH, HOME, SOCIETY }
 
 /** Jobs with their own word list in jobs.txt. */
 enum class JobArea { CARE, HOSPITALITY }
+
+/** Lists that come from the learner. */
+enum class OwnList { DIFFICULT, SAVED }
 
 object JobWords {
     fun parse(text: String): Map<JobArea, Set<String>> = text.lineSequence().filter { "|" in it && !it.startsWith("#") }
@@ -145,6 +157,9 @@ object Clues {
 
     /** Shown below a translation, so that learners also meet the word in German, above all when both languages share it. */
     fun description(w: Word, stage: ClueStage): String? = w.definition.takeIf { stage == ClueStage.TRANSLATION }
+
+    /** Hints for a word that is only heard. */
+    val LISTEN_LADDER = listOf(HintKind.TRANSLATION, HintKind.DEFINITION, HintKind.GAP, HintKind.FIRST_LETTER)
 
     /** Hints in the order they are offered. Never repeats what the clue already shows. */
     fun ladder(w: Word, stage: ClueStage): List<HintKind> = buildList {

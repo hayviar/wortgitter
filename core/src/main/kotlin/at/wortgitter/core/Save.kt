@@ -31,6 +31,10 @@ data class Game(
     val job: JobArea? = null,
     /** Set for a black-and-white puzzle from [BigGrid]. It can also be about a topic, exam or job. */
     val big: Boolean = false,
+    /** Set for a grid of the learner's own words. */
+    val own: OwnList? = null,
+    /** The clues are heard, not read. */
+    val listen: Boolean = false,
 ) {
     val solvedCount: Int get() = slots.count { it.solved }
     /** 10 per word, 2 less per hint, nothing for a revealed word. */
@@ -57,13 +61,16 @@ data class Profile(
     val roundDays: Set<Long> = emptySet(),
     /** Grammar questions by [GrammarItem.key]. */
     val grammar: Map<String, Progress> = emptyMap(),
+    /** Words with a star and when it was set. A negative time means that the star was taken away then. */
+    val saved: Map<String, Long> = emptyMap(),
 ) {
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
             val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}" }))
-            val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box })
+            val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box }, { it.misses })
             fun join(x: Map<String, Progress>, y: Map<String, Progress>) = (x.keys + y.keys).sorted().associateWith { listOfNotNull(x[it], y[it]).maxWith(best) }
-            return settings.copy(progress = join(a.progress, b.progress), grammar = join(a.grammar, b.grammar), roundDays = (a.roundDays + b.roundDays).toSortedSet())
+            return settings.copy(progress = join(a.progress, b.progress), grammar = join(a.grammar, b.grammar), roundDays = (a.roundDays + b.roundDays).toSortedSet(),
+                saved = (a.saved.keys + b.saved.keys).sorted().associateWith { listOfNotNull(a.saved[it], b.saved[it]).maxWith(compareBy({ kotlin.math.abs(it) }, { it })) })
         }
     }
 }

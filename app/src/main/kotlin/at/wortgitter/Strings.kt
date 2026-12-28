@@ -27,6 +27,9 @@ class Strings(
     val solution: (String) -> String, val right: String, val wrong: String, val roundResult: (Int, Int) -> String, val roundText: String, val anotherRound: String,
     val newsText: String, val tapSentence: String, val textWords: String, val understood: String, val aiNote: String, val share: String, val jobs: String, val jobNames: Map<JobArea, String>,
     val big: String, val bigText: String, val bigLater: String,
+    val listenGrid: String, val listenGridText: String, val noVoice: String,
+    val save: String, val isSaved: String, val difficultFilter: String, val ownLists: Map<OwnList, String>, val difficultText: String, val savedText: String, val practise: String, val bigOwnText: String,
+    val search: String, val clear: String, val nothingFound: String, val notPractised: (Level) -> String,
     val chooseType: String, val small: String, val smallText: String, val bigListText: String,
     val gridUp: String, val gridDown: String,
     val report: String, val reportName: String, val reportReasons: Map<ReportReason, String>, val reportNote: String, val reportPrivacy: String, val reportSend: String,
@@ -36,6 +39,8 @@ class Strings(
 ) {
     fun title(g: Game): String {
         val list = g.exam?.let { if (it == ExamArea.ALL) exam else "$exam: ${examAreas.getValue(it)}" } ?: g.job?.let { "$jobs: ${jobNames.getValue(it)}" }
+        g.own?.let { return ownLists.getValue(it) }
+        if (g.listen) return listenGrid
         // The title of a big puzzle stays short enough for one line.
         if (g.big) return listOfNotNull(big, g.exam?.let { if (it == ExamArea.ALL) exam else examAreas.getValue(it) } ?: g.job?.let(jobNames::getValue) ?: topics.getValue(g.topic).takeIf { g.topic != Topic.MIXED }).joinToString(": ")
         return list ?: topics.getValue(g.topic)
@@ -88,6 +93,10 @@ val German = Strings(
     bigLater = "Ab Niveau A2. Das Niveau änderst du im Profil.",
     chooseType = "Welches Rätsel möchtest du?", small = "Kleines Rätsel", smallText = "Bis zu 9 Wörter",
     bigListText = "Schwarz-weiß, rund 12 Wörter, alle zu diesem Thema",
+    listenGrid = "Hörrätsel", listenGridText = "Wörter hören statt lesen", noVoice = "Auf diesem Handy fehlt eine deutsche Stimme.",
+    save = "Merken", isSaved = "Gemerkt", difficultFilter = "Schwierig", ownLists = mapOf(OwnList.DIFFICULT to "Schwierige Wörter", OwnList.SAVED to "Gemerkte Wörter"),
+    difficultText = "Hier sammeln wir Wörter, die du mindestens zweimal nicht gewusst hast. Ab 5 Wörtern kannst du nur diese üben.", savedText = "Tippe auf der Karte eines Wortes auf „Merken“. Ab 5 Wörtern kannst du nur diese üben.",
+    practise = "Diese Wörter üben", bigOwnText = "Schwarz-weiß, rund 12 Wörter, alle aus dieser Liste", search = "Wort suchen", clear = "Suche löschen", nothingFound = "Dieses Wort ist noch nicht in der App.", notPractised = { "Noch nicht geübt · $it" },
     reminder = "Tägliche Erinnerung", reminderText = "Eine Nachricht am Tag, aber nur, wenn du noch nicht gespielt hast.", reminderTitle = "Zeit für Deutsch",
     reminderBlocked = "Benachrichtigungen sind für Wortgitter ausgeschaltet. Erlaube sie in den Einstellungen des Handys.", openSettings = "Einstellungen öffnen",
     export = "Meine Daten herunterladen", exportText = "Speichert deine Rätsel, Wörter, Einstellungen und Kontodaten als Datei auf deinem Gerät.", exported = "Deine Daten sind gespeichert.",
@@ -147,6 +156,10 @@ val English = Strings(
     bigLater = "From level A2. You can change your level in the profile.",
     chooseType = "Which puzzle would you like?", small = "Small puzzle", smallText = "Up to 9 words",
     bigListText = "Black and white, about 12 words, all on this subject",
+    listenGrid = "Listening grid", listenGridText = "Hear the words instead of reading clues", noVoice = "This phone has no German voice.",
+    save = "Save", isSaved = "Saved", difficultFilter = "Difficult", ownLists = mapOf(OwnList.DIFFICULT to "Difficult words", OwnList.SAVED to "Saved words"),
+    difficultText = "Words you did not know at least twice are collected here. With 5 or more you can practise only these.", savedText = "Tap “Save” on a word’s card. With 5 or more you can practise only these.",
+    practise = "Practise these words", bigOwnText = "Black and white, about 12 words, all from this list", search = "Find a word", clear = "Clear search", nothingFound = "This word is not in the app yet.", notPractised = { "Not practised yet · $it" },
     reminder = "Daily reminder", reminderText = "One notification a day, but only if you haven't played yet.", reminderTitle = "Time for German",
     reminderBlocked = "Notifications are turned off for Wortgitter. Allow them in your phone's settings.", openSettings = "Open settings",
     export = "Download my data", exportText = "Saves your grids, words, settings and account details as a file on your device.", exported = "Your data has been saved.",
@@ -206,6 +219,10 @@ val Arabic = Strings(
     bigLater = "ابتداءً من المستوى A2. يمكنك تغيير مستواك في الملف الشخصي.",
     chooseType = "أي شبكة تريد؟", small = "الشبكة الصغيرة", smallText = "حتى 9 كلمات",
     bigListText = "بالأبيض والأسود، نحو 12 كلمة، كلها من هذا الموضوع",
+    listenGrid = "شبكة الاستماع", listenGridText = "استمع إلى الكلمات بدل قراءتها", noVoice = "لا يوجد صوت ألماني على هذا الهاتف.",
+    save = "حفظ", isSaved = "محفوظة", difficultFilter = "صعبة", ownLists = mapOf(OwnList.DIFFICULT to "كلمات صعبة", OwnList.SAVED to "كلمات محفوظة"),
+    difficultText = "هنا نجمع الكلمات التي لم تعرفها مرتين على الأقل. ابتداءً من 5 كلمات يمكنك التدرب عليها وحدها.", savedText = "اضغط على «حفظ» في بطاقة الكلمة. ابتداءً من 5 كلمات يمكنك التدرب عليها وحدها.",
+    practise = "تدرب على هذه الكلمات", bigOwnText = "بالأبيض والأسود، نحو 12 كلمة، كلها من هذه القائمة", search = "ابحث عن كلمة", clear = "مسح البحث", nothingFound = "هذه الكلمة ليست في التطبيق بعد.", notPractised = { "لم تتدرب عليها بعد · $it" },
     reminder = "تذكير يومي", reminderText = "إشعار واحد في اليوم، فقط إذا لم تلعب بعد.", reminderTitle = "حان وقت الألمانية",
     reminderBlocked = "الإشعارات متوقفة لتطبيق Wortgitter. اسمح بها في إعدادات الهاتف.", openSettings = "فتح الإعدادات",
     export = "تنزيل بياناتي", exportText = "يحفظ شبكاتك وكلماتك وإعداداتك وبيانات حسابك في ملف على جهازك.", exported = "تم حفظ بياناتك.",
@@ -272,6 +289,10 @@ val Ukrainian = Strings(
     bigLater = "Від рівня A2. Рівень можна змінити у профілі.",
     chooseType = "Який кросворд ви хочете?", small = "Малий кросворд", smallText = "До 9 слів",
     bigListText = "Чорно-білий, близько 12 слів, усі на цю тему",
+    listenGrid = "Кросворд на слух", listenGridText = "Слухайте слова замість читання", noVoice = "На цьому телефоні немає німецького голосу.",
+    save = "Зберегти", isSaved = "Збережені", difficultFilter = "Складні", ownLists = mapOf(OwnList.DIFFICULT to "Складні слова", OwnList.SAVED to "Збережені слова"),
+    difficultText = "Тут збираються слова, яких ви не знали щонайменше двічі. Від 5 слів можна вправляти лише їх.", savedText = "Натисніть «Зберегти» на картці слова. Від 5 слів можна вправляти лише їх.",
+    practise = "Вправляти ці слова", bigOwnText = "Чорно-білий, близько 12 слів, усі з цього списку", search = "Знайти слово", clear = "Очистити пошук", nothingFound = "Цього слова ще немає в застосунку.", notPractised = { "Ще не вправляли · $it" },
     reminder = "Щоденне нагадування", reminderText = "Одне сповіщення на день, лише якщо ви ще не грали.", reminderTitle = "Час для німецької",
     reminderBlocked = "Сповіщення для Wortgitter вимкнено. Дозвольте їх у налаштуваннях телефону.", openSettings = "Відкрити налаштування",
     export = "Завантажити мої дані", exportText = "Зберігає ваші кросворди, слова, налаштування та дані облікового запису у файл на пристрої.", exported = "Ваші дані збережено.",
@@ -331,6 +352,10 @@ val Indonesian = Strings(
     bigLater = "Mulai level A2. Level bisa diubah di profil.",
     chooseType = "Mau teka-teki yang mana?", small = "Teka-teki kecil", smallText = "Sampai 9 kata",
     bigListText = "Hitam putih, sekitar 12 kata, semuanya tentang topik ini",
+    listenGrid = "Teka-teki dengar", listenGridText = "Dengarkan katanya, bukan membaca petunjuk", noVoice = "Ponsel ini tidak punya suara bahasa Jerman.",
+    save = "Simpan", isSaved = "Tersimpan", difficultFilter = "Sulit", ownLists = mapOf(OwnList.DIFFICULT to "Kata sulit", OwnList.SAVED to "Kata tersimpan"),
+    difficultText = "Di sini terkumpul kata yang minimal dua kali tidak kamu ketahui. Mulai 5 kata, kamu bisa melatih kata-kata ini saja.", savedText = "Ketuk “Simpan” di kartu kata. Mulai 5 kata, kamu bisa melatih kata-kata ini saja.",
+    practise = "Latih kata-kata ini", bigOwnText = "Hitam putih, sekitar 12 kata, semuanya dari daftar ini", search = "Cari kata", clear = "Hapus pencarian", nothingFound = "Kata ini belum ada di aplikasi.", notPractised = { "Belum dilatih · $it" },
     reminder = "Pengingat harian", reminderText = "Satu notifikasi per hari, hanya jika kamu belum bermain.", reminderTitle = "Saatnya belajar bahasa Jerman",
     reminderBlocked = "Notifikasi untuk Wortgitter dimatikan. Izinkan di pengaturan ponselmu.", openSettings = "Buka pengaturan",
     export = "Unduh data saya", exportText = "Menyimpan teka-teki, kata, pengaturan, dan data akunmu sebagai file di perangkatmu.", exported = "Datamu sudah disimpan.",

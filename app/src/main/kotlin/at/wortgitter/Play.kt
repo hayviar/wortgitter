@@ -29,7 +29,7 @@ import at.wortgitter.core.*
 internal fun isSmall() = LocalConfiguration.current.screenHeightDp < 700
 
 @Composable
-fun PlayScreen(vm: GameViewModel, s: Strings) {
+fun PlayScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     val g = vm.game ?: return
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = if (isSmall()) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -61,7 +61,7 @@ fun PlayScreen(vm: GameViewModel, s: Strings) {
             }
         }
         if (vm.finished) Result(vm, g, s) else {
-            CluePanel(vm, s)
+            CluePanel(vm, s, speak)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Keyboard(vm::type, vm::erase) }
         }
     }
@@ -77,7 +77,7 @@ private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fil
     Full(s.doneText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(vm::closeGame, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.toHome) }
-        Button({ if (g.big) vm.newBigGame(g.topic, g.exam, g.job) else vm.newGame(g.topic, g.exam, g.job) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
+        Button({ if (g.big) vm.newBigGame(g.topic, g.exam, g.job, g.own) else vm.newGame(g.topic, g.exam, g.job, g.own, g.listen) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.another) }
     }
 }
 
@@ -114,7 +114,7 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
 }
 
 @Composable
-private fun CluePanel(vm: GameViewModel, s: Strings) {
+private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     val e = vm.entries.getOrNull(vm.selected) ?: return
     val slot = e.slot
     val ladder = vm.ladder(e)
@@ -130,8 +130,17 @@ private fun CluePanel(vm: GameViewModel, s: Strings) {
             IconButton({ vm.step(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, s.following) }
         }
         Column(Modifier.padding(end = 10.dp).heightIn(max = if (isSmall()) 84.dp else 150.dp).verticalScroll(scroll), Arrangement.spacedBy(3.dp)) {
-            Full(Clues.clue(e.word, slot.stage, vm.language), MaterialTheme.typography.titleLarge)
-            Clues.description(e.word, slot.stage)?.let { Full(it, color = quiet) }
+            if (vm.listening) {
+                LaunchedEffect(vm.selected) { if (!slot.solved) speak(spoken(e.word)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button({ speak(spoken(e.word)) }, Modifier.heightIn(min = 48.dp)) { Text(s.listen) }
+                    TextButton(vm::readInstead, Modifier.heightIn(min = 48.dp)) { Text(s.noSound) }
+                }
+                if (slot.hints == 0) Full(s.listenWrite, color = quiet)
+            } else {
+                Full(Clues.clue(e.word, slot.stage, vm.language), MaterialTheme.typography.titleLarge)
+                Clues.description(e.word, slot.stage)?.let { Full(it, color = quiet) }
+            }
             ladder.take(slot.hints).forEach { h ->
                 Full(s.hints.getValue(h), MaterialTheme.typography.labelSmall, quiet)
                 Full(Clues.text(e.word, h, vm.language))
@@ -199,6 +208,7 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
                 }
                 OutlinedButton({ speak("${w.article.orEmpty()} ${w.text}. ${w.fullSentence}") }) { Text(s.listen) }
             }
+            FilterChip(vm.isSaved(w), { vm.toggleSaved(w) }, { Text(if (vm.isSaved(w)) "★ ${s.isSaved}" else "☆ ${s.save}") })
             Full(w.definition)
             HorizontalDivider()
             Full(w.fullSentence, MaterialTheme.typography.titleSmall)

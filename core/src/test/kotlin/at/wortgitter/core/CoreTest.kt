@@ -45,6 +45,27 @@ class CoreTest {
         assertEquals(g.solution.size, seen.size, "grid is connected")
     }
 
+    @Test fun difficultWords() {
+        var p = Scheduler.review(null, 0, true, 1); assertFalse(p.difficult)
+        p = Scheduler.review(p, 0, true, 1); assertTrue(p.difficult)
+        for (i in 1..2) { p = Scheduler.review(p, 0, false, p.dueDay); assertTrue(p.difficult) }
+        p = Scheduler.review(p, 0, false, p.dueDay); assertEquals(3, p.box); assertFalse(p.difficult)
+        assertEquals(1, Scheduler.review(p, 0, true, p.dueDay).misses)
+        assertEquals(Progress(2, 5, 7), SaveJson.decodeFromString<Progress>("""{"box":2,"dueDay":5,"seen":7}"""))  // saved before 0.21
+    }
+
+    @Test fun search() {
+        fun first(q: String, l: ClueLanguage = ClueLanguage.EN) = Search.find(words, q, l).firstOrNull()?.text
+        val muede = words.first { it.text == "müde" }
+        listOf("müde", "MUDE", "muede", "tired").forEach { assertEquals("müde", first(it), it) }
+        assertEquals("müde", first(muede.uk, ClueLanguage.UK)); assertEquals("müde", first(muede.id, ClueLanguage.ID))
+        assertTrue(muede in Search.find(words, muede.ar, ClueLanguage.AR))
+        assertEquals("Haus", first("Häuser")); assertTrue(Search.find(words, "ging", ClueLanguage.EN).any { it.text == "gehen" })
+        assertEquals(emptyList(), Search.find(words, "  ", ClueLanguage.EN)); assertEquals(emptyList(), Search.find(words, "xyzq", ClueLanguage.EN))
+        assertTrue(Search.find(words, "e", ClueLanguage.EN).size <= Search.LIMIT)
+        for (w in words) assertTrue(w in Search.find(words, w.text, ClueLanguage.EN), w.text)
+    }
+
     @Test fun bigPuzzles() {
         for (level in listOf(Level.A2, Level.B1)) {
             val rows = BigGrid.rows(level); var last = listOf<Set<String>>(); var used = 0; var repeated = 0
@@ -222,7 +243,7 @@ class CoreTest {
 
     @Test fun quickRoundProgress() {
         assertEquals(Progress(1, 102, 1), Quiz.review(null, QuestionKind.MEANING, true, 100))
-        assertEquals(Progress(0, 101, 1), Quiz.review(null, QuestionKind.GAP, false, 100))
+        assertEquals(Progress(0, 101, 1, 1), Quiz.review(null, QuestionKind.GAP, false, 100))
         assertEquals(Progress(4, 116, 3), Quiz.review(Progress(3, 100, 2), QuestionKind.LISTEN, true, 100))
         assertEquals(Progress(3, 108, 3), Quiz.review(Progress(3, 100, 2), QuestionKind.GAP, true, 100))  // choosing proves less than writing
         assertEquals(Progress(3, 105, 3), Quiz.review(Progress(3, 105, 2), QuestionKind.LISTEN, true, 100))  // not due yet
@@ -256,7 +277,7 @@ class CoreTest {
         val a = Scheduler.review(null, 0, false, 100)
         assertEquals(Progress(1, 102, 1), a)
         assertEquals(a.copy(seen = 2), Scheduler.review(a, 0, false, 100))
-        assertEquals(Progress(0, 101, 2), Scheduler.review(a, 0, true, 100))
+        assertEquals(Progress(0, 101, 2, 1), Scheduler.review(a, 0, true, 100))
         assertEquals(Progress(2, 106, 2), Scheduler.review(a, 0, false, 102))
         assertEquals(6, Scheduler.review(a.copy(box = 6), 0, false, 102).box)
         assertEquals(mapOf("Straße" to a), Scheduler.decode("Straße|1|102|1\ngarbage\na|b|c|d"))

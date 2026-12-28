@@ -1,5 +1,7 @@
 package at.wortgitter
 
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.draw.alpha
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
@@ -49,7 +51,7 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
             when {
                 !vm.ready -> Welcome(vm)
                 vm.reporting != null -> { BackHandler { vm.closeReport() }; ReportScreen(vm, vm.reporting!!, s) }
-                vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s) }
+                vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s, speak) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
                 vm.grammarRound != null -> { BackHandler { vm.closeGrammarRound() }; GrammarRoundScreen(vm, s, speak) }
                 vm.grammarOpen -> { BackHandler { vm.closeGrammar() }; GrammarScreen(vm, s) }
@@ -134,7 +136,9 @@ private fun SmallIcon() = Canvas(Modifier.size(52.dp).background(Enamel, Rounded
     } }
 }
 
-private class Choice(val title: String, val topic: Topic = Topic.MIXED, val exam: ExamArea? = null, val job: JobArea? = null)
+private data class Tile(val title: String, val text: String, val enabled: Boolean = true, val open: () -> Unit)
+
+private class Choice(val title: String, val topic: Topic = Topic.MIXED, val exam: ExamArea? = null, val job: JobArea? = null, val own: OwnList? = null)
 
 /** Small or big puzzle for one topic or word list. It stays open until the puzzle is there. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,8 +155,8 @@ private fun TypeSheet(vm: GameViewModel, s: Strings, c: Choice, close: () -> Uni
             Column(Modifier.weight(1f)) { Full(title, MaterialTheme.typography.titleLarge); Full(text, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant) }
             if (wait) CircularProgressIndicator(Modifier.size(24.dp))
         }
-        option(s.small, s.smallText, { SmallIcon() }, false) { vm.newGame(c.topic, c.exam, c.job) }
-        option(s.big, s.bigListText, { BigIcon() }, vm.building) { vm.newBigGame(c.topic, c.exam, c.job) }
+        option(s.small, s.smallText, { SmallIcon() }, false) { vm.newGame(c.topic, c.exam, c.job, c.own) }
+        option(s.big, if (c.own != null) s.bigOwnText else s.bigListText, { BigIcon() }, vm.building) { vm.newBigGame(c.topic, c.exam, c.job, c.own) }
     }
 }
 
@@ -193,14 +197,17 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             }
             if (vm.building) CircularProgressIndicator(Modifier.size(24.dp))
         }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
-            listOf(Triple(s.quick, s.quickText, vm::newRound), Triple(s.grammar, s.grammarText, vm::openGrammar)).forEach { (title, text, open) ->
-                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer).clickable { open() }.padding(14.dp), Arrangement.spacedBy(4.dp)) {
+        listOf(
+            Tile(s.quick, s.quickText) { vm.newRound() }, Tile(s.grammar, s.grammarText) { vm.openGrammar() },
+            Tile(s.listenGrid, if (vm.canSpeak) s.listenGridText else s.noVoice, vm.canSpeak) { vm.newGame(Topic.MIXED, listen = true) },
+        ).chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+            row.forEach { (title, text, enabled, open) ->
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer.copy(alpha = if (enabled) 1f else .6f)).clickable(enabled) { open() }.padding(14.dp), Arrangement.spacedBy(4.dp)) {
                     Full(title, MaterialTheme.typography.titleLarge, Color.White)
                     Full(text, MaterialTheme.typography.bodySmall, Color.White)
                 }
             }
-        }
+        } }
         vm.newsText?.let { t ->
             Panel(Modifier.clip(RoundedCornerShape(12.dp)).clickable { vm.openText() }) {
                 Full("${s.newsText} · ${s.date(t.date)}", MaterialTheme.typography.labelMedium, colors.onSurfaceVariant)
@@ -295,32 +302,55 @@ private fun HistoryScreen(vm: GameViewModel, s: Strings) {
     }
 }
 
+/** Below this, a list is too short for a grid; from the second number on, it is enough for a big one. */
+private const val OWN_MIN = 5
+private const val OWN_BIG = 20
+
 @Composable
 private fun WordsScreen(vm: GameViewModel, s: Strings) {
     val colors = MaterialTheme.colorScheme
     var filter by rememberSaveable { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var choice by remember { mutableStateOf<Choice?>(null) }
+    choice?.let { TypeSheet(vm, s, it) { choice = null } }
     val progress = vm.profile.progress
     val met = vm.metWords.sortedWith(compareBy({ progress.getValue(it.text).dueDay }, { it.text }))
     fun mastered(w: Word) = progress.getValue(w.text).box >= Scheduler.MASTERED_BOX
-    val shown = when (filter) { 1 -> met.filter { progress.getValue(it.text).dueDay <= vm.today }; 2 -> met.filter(::mastered); else -> met }
+    val own = when (filter) { 2 -> OwnList.DIFFICULT; 3 -> OwnList.SAVED; else -> null }
+    val searching = query.isNotBlank()
+    val shown = when {
+        searching -> remember(query, vm.language) { vm.search(query) }
+        own != null -> vm.ownWords(own)
+        filter == 1 -> met.filter { progress.getValue(it.text).dueDay <= vm.today }
+        filter == 4 -> met.filter(::mastered)
+        else -> met
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Heading(s.words)
+            OutlinedTextField(query, { query = it.take(30) }, Modifier.fillMaxWidth().padding(vertical = 8.dp), label = { Text(s.search) }, singleLine = true,
+                leadingIcon = { Icon(Icons.Filled.Search, null) }, trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Filled.Clear, s.clear) } })
+            if (searching) { if (shown.isEmpty()) Full(s.nothingFound, color = colors.onSurfaceVariant); return@item }
             Full(if (met.isEmpty()) s.noWords else s.mastered(met.count(::mastered), met.size), color = colors.onSurfaceVariant)
-            Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
-                listOf(s.all, s.dueFilter, s.masteredFilter).forEachIndexed { i, t -> FilterChip(filter == i, { filter = i }, { Text(t) }) }
+            FlowRow(Modifier.padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
+                listOf(s.all, s.dueFilter, s.difficultFilter, s.isSaved, s.masteredFilter).forEachIndexed { i, t -> FilterChip(filter == i, { filter = i }, { Text(t) }) }
+            }
+            if (own != null) {
+                val title = s.ownLists.getValue(own)
+                if (shown.size < OWN_MIN) Full(if (own == OwnList.DIFFICULT) s.difficultText else s.savedText, MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+                else Button({ if (vm.bigAllowed && shown.size >= OWN_BIG) choice = Choice(title, own = own) else vm.newGame(Topic.MIXED, own = own) }, Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp)) { Text(s.practise) }
             }
         }
         items(shown, key = { it.answer }) { w ->
-            val p = progress.getValue(w.text)
+            val p = progress[w.text]
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.openCard(w) }.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(8.dp).fillMaxHeight().background(signColor(w.article)))
                 Column(Modifier.weight(1f).padding(12.dp)) {
-                    Text(listOfNotNull(w.article, w.text).joinToString(" "), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
+                    Text(listOfNotNull(w.article, w.text).joinToString(" ") + if (vm.isSaved(w)) " ★" else "", Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
                     Full(w.translation(vm.language), MaterialTheme.typography.bodyMedium)
-                    Full(s.nextReview(p.dueDay - vm.today), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                    Full(p?.let { s.nextReview(it.dueDay - vm.today) } ?: s.notPractised(w.level), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                 }
-                Row(Modifier.padding(end = 14.dp), Arrangement.spacedBy(3.dp)) {
+                if (p != null) Row(Modifier.padding(end = 14.dp), Arrangement.spacedBy(3.dp)) {
                     repeat(Scheduler.MASTERED_BOX) { i ->
                         Box(Modifier.size(9.dp).background(if (i < p.box) SignalYellow else colors.surfaceContainerHighest, RoundedCornerShape(2.dp)))
                     }

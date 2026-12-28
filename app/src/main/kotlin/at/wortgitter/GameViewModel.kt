@@ -209,18 +209,20 @@ class GameViewModel(
     // --- Grids ---
 
     /** There is no daily limit: every call starts another grid. */
-    fun newGame(topic: Topic, exam: ExamArea? = null, job: JobArea? = null) {
+    fun newGame(topic: Topic, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null, listen: Boolean = false) {
         val now = System.currentTimeMillis()
-        val words = plan(topic, exam, job, 9)
-        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job))
+        val words = plan(topic, exam, job, own, 9)
+        if (words.isEmpty()) return
+        start(GridGenerator.generate(words.map { it.answer }, now), words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, own = own, listen = listen))
     }
 
     private fun levelOf(exam: ExamArea?, job: JobArea?) = if (exam != null || job != null) Level.B1 else profile.level
 
-    private fun plan(topic: Topic, exam: ExamArea?, job: JobArea?, count: Int): List<Word> {
+    private fun plan(topic: Topic, exam: ExamArea?, job: JobArea?, own: OwnList?, count: Int): List<Word> {
         val round = games.values.count { it.startedAt.toDay() == today }
         val avoid = history.firstOrNull()?.slots?.map { it.word }?.toSet().orEmpty()
         val list = exam?.let(examWords::getValue) ?: job?.let(jobWords::getValue)
+        if (own != null) return ownWords(own).let { all -> Planner.pickFrom(all, all.map { it.text }.toSet(), profile.progress, today, round, avoid, count) }
         return if (list != null) Planner.pickFrom(lexicon, list, profile.progress, today, round, avoid, count)
             else Planner.pick(lexicon, trending, profile.progress, profile.level, today, round, topic, avoid, count)
     }
@@ -229,19 +231,19 @@ class GameViewModel(
     var building by mutableStateOf(false); private set
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
-    fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null) {
+    fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {
         if (building || !bigAllowed) return
         building = true
         val now = System.currentTimeMillis(); val level = profile.level
-        val mixed = topic == Topic.MIXED && exam == null && job == null
+        val mixed = topic == Topic.MIXED && exam == null && job == null && own == null
         // A short topic is filled up with other words by the planner. They are left out here, unless hardly anything remains.
         val words = if (mixed) (trending + lexicon).distinctBy { it.answer }
-            else plan(topic, exam, job, BigGrid.LIST_CHOICE).let { all -> all.filter(topic::fits).takeIf { it.size >= 15 } ?: all }
+            else plan(topic, exam, job, own, BigGrid.LIST_CHOICE).let { all -> all.filter(topic::fits).takeIf { it.size >= 15 } ?: all }
         val wanted = if (!mixed) emptyMap() else Planner.wanted(lexicon, trending, profile.progress, level, today, history.filter { it.big }.take(5).flatMap { g -> g.slots.map { it.word } }.toSet())
         viewModelScope.launch {
             try {
                 withContext(io) { if (mixed) BigGrid.generate(wanted, BigGrid.rows(level), now) else BigGrid.ofList(words.map { it.answer }, now) }
-                    ?.let { start(it, words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, big = true)) }
+                    ?.let { start(it, words, Game(gameId(now), now, now, levelOf(exam, job), topic, emptyList(), exam = exam, job = job, own = own, big = true)) }
             } finally { building = false }
         }
     }
@@ -322,7 +324,31 @@ class GameViewModel(
     private fun change(indices: Collection<Int>, f: (GameSlot) -> GameSlot): Game =
         game!!.let { g -> g.copy(slots = g.slots.mapIndexed { i, s -> if (i in indices) f(s) else s }) }
 
-    fun ladder(e: Entry) = Clues.ladder(e.word, e.slot.stage)
+    fun ladder(e: Entry) = if (listening) Clues.LISTEN_LADDER else Clues.ladder(e.word, e.slot.stage)
+
+    /** On a phone without a German voice, a listening puzzle continues with written clues. */
+    val listening: Boolean get() = game?.listen == true && canSpeak
+
+    /** For learners who cannot listen right now. */
+    fun readInstead() { game?.let { g -> saveGame(g.copy(listen = false, slots = g.slots.map { it.copy(hints = minOf(it.hints, Clues.ladder(dictionary.getValue(it.word), it.stage).size)) })) } }
+
+    // --- The learner's own words ---
+
+    fun isSaved(w: Word) = (profile.saved[w.text] ?: 0) > 0
+
+    fun toggleSaved(w: Word) {
+        // Later than the last change, even if the clock was set back.
+        val at = maxOf(System.currentTimeMillis(), kotlin.math.abs(profile.saved[w.text] ?: 0) + 1)
+        if (w.text !in dictionary) dictionary[w.text] = w
+        saveProfile(profile.copy(saved = profile.saved + (w.text to if (isSaved(w)) -at else at)))
+    }
+
+    fun ownWords(l: OwnList): List<Word> = when (l) {
+        OwnList.DIFFICULT -> profile.progress.filterValues { it.difficult }.keys
+        OwnList.SAVED -> profile.saved.filterValues { it > 0 }.entries.sortedByDescending { it.value }.map { it.key }
+    }.mapNotNull(dictionary::get)
+
+    fun search(query: String): List<Word> = Search.find(dictionary.values, query, language)
 
     fun hint() {
         val e = entries.getOrNull(selected) ?: return
