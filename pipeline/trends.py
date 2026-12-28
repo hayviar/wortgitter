@@ -154,7 +154,8 @@ PROMPT = """You write vocabulary entries for a German crossword app. Learners li
 want to follow the topics people there are talking about.
 
 Below are today's trending topics in Austria, with headlines where available. Pick 8 to 12 useful German words that \
-help a learner understand these topics, spread over different topics and levels.
+help a learner understand these topics, spread over different topics. At least half of them are common words of level B1, the \
+others A1 or A2. Give each word its true level.
 
 - Teach general vocabulary (Wahl, Lawine, Trainer), never names of people, companies or places.
 {rules}- Leave out topics about violence, death or private lives if a neutral word is not possible.

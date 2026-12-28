@@ -32,7 +32,7 @@ class Tests(unittest.TestCase):
         c, sent = client({"entries": [e("Piste"), e("Trainer", article="der", theme="work"), e("Lawine", topic=2), e("Schnee", topic=2), e("Waschbeere", topic=1, level="A1")]})
         rows = grow.write_words(["TOPIC_SPORT", "EXAM_WORK", "JOB_CARE"], lex, c)
         self.assertEqual([("TOPIC_SPORT", "Piste"), ("JOB_CARE", "Lawine")], [(a, r.split("|")[0]) for a, r in rows])  # wrong theme, known, too easy
-        self.assertIn("0. sport and exercise (theme: sport)", sent[0])
+        self.assertIn("0. sport and exercise (theme: sport)", sent[0]); self.assertIn("at least 3 of the 4 words are common B1", sent[0])
 
     def test_form_questions(self):
         q = lambda t, l, w: grow.form_question(t, l, WORD[w])

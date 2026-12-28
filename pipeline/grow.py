@@ -36,7 +36,7 @@ AREAS = {  # list: (what it is about, allowed themes). Same names as Topic, Exam
     "JOB_RETAIL": ("a job in a shop or supermarket", None),
     "JOB_CHILDCARE": ("a job in a kindergarten or after-school care", None),
 }
-LISTS_PER_DAY, WORDS_PER_LIST = 3, 4
+LISTS_PER_DAY, WORDS_PER_LIST, B1_PER_LIST = 3, 4, 3
 TOPICS = {"A1": "ARTICLE PLURAL PRESENT PERFECT CASES PREPOSITION".split(), "A2": "ARTICLE PLURAL PERFECT COMPARISON CASES PREPOSITION".split(),
           "B1": "ARTICLE PERFECT PAST COMPARISON CASES PREPOSITION".split()}
 PER_TOPIC, TRIES = 5, 9  # questions to add per topic, and how many are checked to get them
@@ -48,7 +48,9 @@ Write {count} new entries for each of these word lists:
 {areas}
 
 - topic: the number of the list the word is for. topic_label is empty.
-- Choose the most useful words that are still missing. Mix nouns, verbs and adjectives, and mix levels unless the list says otherwise.
+- Choose the most useful words that are still missing. Mix nouns, verbs and adjectives.
+- Level: the app has too few B1 words. For each list, at least {b1} of the {count} words are common B1 words, as in the usual word \
+lists for the B1 exam; the others are A1 or A2. Give each word its true level; never call an easy word B1 to reach the number.
 - Common words that people really use, not rare technical terms. No names, abbreviations or inflected forms.
 - Rather return fewer words than ones that are not useful.
 {rules}- Skip these words, the app already has them: {known}"""
@@ -108,7 +110,7 @@ def areas_today(ordinal):
 def write_words(areas, known, client=None):
     """New rows, each with the list it is for."""
     listed = "\n".join(f"{i}. {AREAS[a][0]}" + (f" (theme: {' or '.join(sorted(AREAS[a][1]))})" if AREAS[a][1] else "") for i, a in enumerate(areas))
-    prompt = WORDS_PROMPT.format(count=WORDS_PER_LIST, areas=listed, rules=trends.RULES, known=", ".join(l.split("|")[0] for l in known))
+    prompt = WORDS_PROMPT.format(count=WORDS_PER_LIST, b1=B1_PER_LIST, areas=listed, rules=trends.RULES, known=", ".join(l.split("|")[0] for l in known))
     text = ask(prompt, trends.entries_model(), client)
     out, count = [], collections.Counter()
     area = {e["word"].strip(): areas[e["topic"]] for e in json.loads(text)["entries"] if 0 <= e["topic"] < len(areas)}
