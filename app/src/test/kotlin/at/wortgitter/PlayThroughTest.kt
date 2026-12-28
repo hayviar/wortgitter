@@ -44,7 +44,7 @@ class PlayThroughTest {
         // The first and last cell can both be brought on screen, at a tappable size.
         listOf(vm.entries.minBy { it.slot.row }.cells.first(), vm.entries.maxBy { it.cells.last().first }.cells.last()).forEach { c ->
             vm.tap(c); rule.waitForIdle()
-            rule.onNodeWithContentDescription("${c.first + 1}/${c.second + 1} ").assertIsDisplayed().assertWidthIsAtLeast(29.dp)
+            rule.onNodeWithContentDescription("${c.first + 1}/${c.second + 1} ").assertIsDisplayed().assertWidthIsAtLeast(23.dp)
         }
         rule.onNodeWithContentDescription("Taste ẞ").assertIsDisplayed()
         vm.solveAll(); shot("small-done")
@@ -107,6 +107,33 @@ class PlayThroughTest {
         assertTrue(GrammarRules.rules.values.all { it.size == ClueLanguage.entries.size && it.toSet().size == it.size })
     }
 
+    /** The grid from a player's screenshot: DEMENZ goes down to row 10, which was hidden while the hints were open. */
+    private fun tallGrid(vm: GameViewModel) {
+        val now = System.currentTimeMillis()
+        fun slot(w: String, r: Int, c: Int, across: Boolean, n: Int) = GameSlot(w, r, c, across, n, ClueStage.TRANSLATION)
+        vm.open(Game("tall", now, now, Level.B1, Topic.MIXED, listOf(slot("trösten", 0, 2, true, 1), slot("heben", 2, 5, true, 4), slot("Atem", 4, 6, true, 6), slot("betreuen", 7, 0, true, 8),
+            slot("Rollator", 0, 3, false, 2), slot("Therapie", 0, 6, false, 3), slot("Demenz", 4, 1, false, 5))))
+        vm.select(6); repeat(9) { vm.hint() }
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun wholeGridIsVisible() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        tallGrid(vm); shot("tall-grid")
+        rule.onNodeWithContentDescription("10/2 ").assertIsDisplayed(); rule.onNodeWithContentDescription("1/3 ").assertIsDisplayed()
+        rule.onNodeWithContentDescription(German.gridDown).assertDoesNotExist()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun hiddenRowsHaveArrows() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        tallGrid(vm); shot("tall-grid-small")
+        for (r in 5..10) rule.onNodeWithContentDescription("$r/2 ").assertIsDisplayed()  // all of the current word
+        rule.onNodeWithContentDescription(German.gridUp).performClick(); rule.waitForIdle(); shot("tall-grid-small-top")
+        rule.onNodeWithContentDescription("1/3 ").assertIsDisplayed(); rule.onNodeWithContentDescription(German.gridUp).assertDoesNotExist()
+        rule.onNodeWithContentDescription(German.gridDown).performClick(); rule.waitForIdle(); rule.onNodeWithContentDescription("10/2 ").assertIsDisplayed()
+    }
+
     private val sample = """{"date":"2026-12-27","title":"Viel Schnee in den Bergen","url":"https://example.at/1","sentences":[
         {"de":"In den Bergen liegt jetzt viel Schnee.","en":"There is a lot of snow in the mountains now.","ar":"يوجد الآن ثلج كثير في الجبال.","uk":"У горах зараз багато снігу.","id":"Sekarang ada banyak salju di pegunungan."},
         {"de":"Bei viel Schnee kann es eine Lawine geben.","en":"With a lot of snow there can be an avalanche.","ar":"مع الثلج الكثير قد يحدث انهيار ثلجي.","uk":"Коли багато снігу, може зійти лавина.","id":"Kalau salju banyak, bisa terjadi longsoran salju."},
@@ -138,7 +165,7 @@ class PlayThroughTest {
     @Test fun jobWordsAndSharing() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A1)
         rule.setContent { WortgitterApp(vm) {} }
-        rule.onNodeWithText(German.newsText, substring = true).assertDoesNotExist()  // no text yet: no empty card
+        rule.onAllNodesWithText(German.newsText, substring = true).assertCountEquals(if (vm.newsText == null) 0 else 1)  // never an empty card
         rule.onNodeWithText("Pflege", substring = true).performScrollTo(); shot("job-home")
         rule.onNodeWithText("Pflege", substring = true).performClick(); rule.waitForIdle()
         rule.onNodeWithText("Berufswörter: Pflege").assertExists(); assertEquals(Level.B1, vm.game!!.level)

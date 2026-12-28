@@ -1,5 +1,9 @@
 package at.wortgitter
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -39,13 +43,21 @@ fun PlayScreen(vm: GameViewModel, s: Strings) {
             ) {
                 val cells = vm.entries.flatMap { it.cells }
                 val rows = cells.maxOf { it.first } + 1; val cols = cells.maxOf { it.second } + 1
-                // Cells never shrink below a tappable size; a grid that is too tall scrolls to the current word instead.
+                // The whole grid is shown if its cells stay large enough to read and tap. Otherwise it scrolls to the current
+                // word, and arrows show that there is more.
                 val byWidth = minOf(maxWidth / cols, 50.dp)
-                val size = maxOf(minOf(byWidth, maxHeight / rows), minOf(byWidth, 32.dp))
+                val size = maxOf(minOf(byWidth, maxHeight / rows), minOf(byWidth, 26.dp))
                 val scroll = rememberScrollState()
-                val target = with(LocalDensity.current) { (size * vm.cursor.first + size / 2 - maxHeight / 2).roundToPx() }
+                val word = vm.entries.getOrNull(vm.selected)?.cells.orEmpty().map { it.first } + vm.cursor.first
+                val (first, last) = if (size * (word.max() - word.min() + 1) <= maxHeight) word.min() to word.max() else vm.cursor.first to vm.cursor.first
+                val target = with(LocalDensity.current) { (size * (first + last + 1) / 2 - maxHeight / 2).roundToPx() }
                 LaunchedEffect(target) { scroll.animateScrollTo(target.coerceAtLeast(0)) }
                 Box(Modifier.verticalScroll(scroll)) { Board(vm, size, rows, cols) }
+                val scope = rememberCoroutineScope()
+                @Composable fun more(icon: ImageVector, label: String, to: Int) = FilledIconButton({ scope.launch { scroll.animateScrollTo(to) } }, Modifier.size(40.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(SignalYellow, Ink)) { Icon(icon, label) }
+                if (scroll.canScrollBackward) Box(Modifier.align(Alignment.TopEnd)) { more(Icons.Filled.KeyboardArrowUp, s.gridUp, 0) }
+                if (scroll.canScrollForward) Box(Modifier.align(Alignment.BottomEnd)) { more(Icons.Filled.KeyboardArrowDown, s.gridDown, scroll.maxValue) }
             }
         }
         if (vm.finished) Result(vm, g, s) else {

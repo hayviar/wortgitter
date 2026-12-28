@@ -38,7 +38,7 @@ class CoreTest {
         }
         val found = runs(g.rows, g.cols) { r, c -> g.solution[r to c] } + runs(g.cols, g.rows) { c, r -> g.solution[r to c] }
         assertEquals(placed.sorted(), found.sorted())
-        assertTrue(g.rows <= 10 && g.cols <= 10)
+        assertTrue(g.rows <= GridGenerator.MAX_ROWS && g.cols <= GridGenerator.MAX_COLS)
         val seen = mutableSetOf(g.solution.keys.first()); val todo = ArrayDeque(seen)
         while (todo.isNotEmpty()) { val (r, c) = todo.removeFirst()
             listOf(r + 1 to c, r - 1 to c, r to c + 1, r to c - 1).filter { it in g.solution && seen.add(it) }.forEach(todo::add) }
