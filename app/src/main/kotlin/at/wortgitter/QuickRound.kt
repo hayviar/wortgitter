@@ -27,7 +27,7 @@ data class Round(val questions: List<Question>, val index: Int = 0, val typed: S
 internal val Right = Color(0xFF1E6B45)
 internal val Wrong = Color(0xFFB3282D)
 
-private fun named(w: Word) = listOfNotNull(w.article, w.text).joinToString(" ")
+internal fun named(w: Word) = listOfNotNull(w.article, w.text).joinToString(" ")
 
 /** The sentence tells words apart that sound the same, such as Rat and Rad. */
 internal fun spoken(w: Word) = "${w.text}. ${w.fullSentence}"

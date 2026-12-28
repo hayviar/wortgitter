@@ -1,5 +1,6 @@
 package at.wortgitter
 
+import android.content.Intent
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
@@ -7,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import java.util.Locale
+import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private val vm: GameViewModel by viewModels()
@@ -21,12 +23,22 @@ class MainActivity : ComponentActivity() {
                 t.setSpeechRate(0.85f)
             }
         }
+        vm.canRecognise = recogniseIntent("").resolveActivity(packageManager) != null
+        if (savedInstanceState == null) openWord(intent)
         setContent { WortgitterApp(vm) { text -> if (vm.canSpeak) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "word") } }
     }
 
     override fun onStart() { super.onStart(); vm.checkConfirmation() }
 
-    override fun onStop() { super.onStop(); vm.sync() }
+    override fun onStop() {
+        super.onStop(); vm.sync()
+        WordWidget.remember(this, vm.activeDays); applicationContext.let { c -> thread { runCatching { WordWidget.refresh(c) } } }
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); openWord(intent) }
+
+    /** The widget was tapped. */
+    private fun openWord(i: Intent?) { if (vm.ready) i?.getStringExtra(WordWidget.WORD)?.let(vm::word)?.let(vm::openCard) }
 
     override fun onDestroy() { tts?.shutdown(); super.onDestroy() }
 }

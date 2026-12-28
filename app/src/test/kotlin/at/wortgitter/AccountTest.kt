@@ -130,7 +130,7 @@ class AccountTest {
         assertNotNull(newModel(cloud).account)  // still signed in after a restart
     }
 
-    @Test fun choicesOnTheWelcomeScreenSurviveSigningUp() {
+    @Test @Config(qualifiers = "de-rAT-w411dp-h891dp-420dpi") fun choicesOnTheWelcomeScreenSurviveSigningUp() {
         val vm = newModel(cloud)
         rule.setContent { WortgitterApp(vm) {} }
         rule.onAllNodesWithText("العربية")[1].performClick(); rule.onNodeWithText("B1").performClick()

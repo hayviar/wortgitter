@@ -127,8 +127,11 @@ class GameViewModel(
     }
 
     private fun loadProfile(): Profile = runCatching { SaveJson.decodeFromString<Profile>(profileFile.readText()) }.getOrElse {
+        // The first start follows the phone. Learners from version 0.1 have no profile either, but keep what they had.
+        val (app, clues) = if (prefs.contains("level")) AppLanguage.DE to ClueLanguage.EN
+            else languagesFor(getApplication<Application>().resources.configuration.locales[0].language)
         Profile(
-            language = ClueLanguage.valueOf(prefs.getString("language", "EN")!!), level = Level.valueOf(prefs.getString("level", "A1")!!),
+            app = app, language = ClueLanguage.valueOf(prefs.getString("language", clues.name)!!), level = Level.valueOf(prefs.getString("level", "A1")!!),
             progress = Scheduler.decode(prefs.getString("progress", "")!!),
         )
     }
@@ -453,6 +456,35 @@ class GameViewModel(
     }
 
     fun closeRound() { round = null; silent = false; closeCard(); sync() }
+
+    // --- Speaking ---
+
+    /** Whether the phone offers speech recognition. */
+    var canRecognise by mutableStateOf(false)
+    var speakRound by mutableStateOf<SpeakRound?>(null); private set
+
+    fun newSpeaking() {
+        val avoid = speakRound?.words?.map { it.text }?.toSet().orEmpty()
+        val words = Planner.pick(lexicon, trending, profile.progress, profile.level, today, games.size + rounds++, avoid = avoid, count = Quiz.SIZE)
+        words.forEach { if (it.text !in dictionary) dictionary[it.text] = it }
+        speakRound = SpeakRound(words)
+    }
+
+    /** Saying a word that is on screen does not prove that it is known, so the review plan stays as it is. */
+    fun heard(guesses: List<String>) {
+        val r = speakRound ?: return
+        val w = r.word ?: return
+        if (!r.right) speakRound = r.copy(heard = guesses.firstOrNull().orEmpty(), right = Speech.matches(w, guesses))
+    }
+
+    fun nextSpeaking() {
+        val r = speakRound ?: return
+        if (r.word == null) return
+        speakRound = r.copy(index = r.index + 1, heard = null, right = false, results = r.results + r.right)
+        if (r.index + 1 == r.words.size && (r.results + r.right).any { it }) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+    }
+
+    fun closeSpeaking() { speakRound = null; closeCard() }
 
     // --- Grammar ---
 

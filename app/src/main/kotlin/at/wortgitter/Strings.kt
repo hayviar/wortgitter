@@ -30,6 +30,9 @@ class Strings(
     val listenGrid: String, val listenGridText: String, val noVoice: String,
     val save: String, val isSaved: String, val difficultFilter: String, val ownLists: Map<OwnList, String>, val difficultText: String, val savedText: String, val practise: String, val bigOwnText: String,
     val search: String, val clear: String, val nothingFound: String, val notPractised: (Level) -> String,
+    val speaking: String, val speakingText: String, val noRecognition: String, val sayWord: String, val speakNow: String, val speakAgain: String, val skip: String,
+    val notUnderstood: String, val phoneHeard: (String) -> String, val speakNote: String, val speakResult: (Int, Int) -> String,
+    val wordOfDay: String, val widget: String, val widgetText: String, val widgetAdd: String,
     val chooseType: String, val small: String, val smallText: String, val bigListText: String,
     val gridUp: String, val gridDown: String,
     val report: String, val reportName: String, val reportReasons: Map<ReportReason, String>, val reportNote: String, val reportPrivacy: String, val reportSend: String,
@@ -81,7 +84,7 @@ val German = Strings(
     quick = "Schnelle Runde", quickText = "10 kurze Fragen: verstehen, ergänzen, hören", whatMeans = "Was bedeutet das Wort?", whichFits = "Welches Wort passt?", listenWrite = "Hör zu und schreib das erste Wort.", noSound = "Ich kann gerade nicht hören", dontKnow = "Weiß ich nicht", check = "Prüfen",
     solution = { "Richtig ist: $it" }, right = "richtig", wrong = "falsch", roundResult = { n, all -> "$n von $all richtig" }, roundText = "Tippe auf ein Wort, um seine Karte zu sehen. Falsche Wörter kommen morgen wieder, auch im Rätsel.", anotherRound = "Noch eine Runde",
     newsText = "Text des Tages", tapSentence = "Tippe auf einen Satz, um die Übersetzung zu sehen.", textWords = "Wörter aus dem Text", understood = "Hast du alles verstanden?", aiNote = "Diesen Text hat eine KI automatisch aus Schlagzeilen geschrieben. Er kann Fehler enthalten. Die ganze Nachricht findest du bei der Quelle.", share = "Ergebnis teilen", jobs = "Berufswörter",
-    jobNames = mapOf(JobArea.CARE to "Pflege", JobArea.HOSPITALITY to "Gastronomie"),
+    jobNames = mapOf(JobArea.CARE to "Pflege", JobArea.HOSPITALITY to "Gastronomie", JobArea.CLEANING to "Reinigung", JobArea.CONSTRUCTION to "Bau", JobArea.RETAIL to "Verkauf", JobArea.CHILDCARE to "Kinderbetreuung"),
     grammar = "Grammatik", grammarText = "Artikel, Verben, Fälle und mehr", grammarMixed = "Gemischte Runde", grammarMixedText = "10 Fragen aus allen Themen, Fehler zuerst", grammarDone = "Falsche Antworten kommen morgen wieder.", toTopics = "Zu den Themen",
     grammarTopics = mapOf(GrammarTopic.ARTICLE to "Artikel: der, die, das", GrammarTopic.PLURAL to "Mehrzahl", GrammarTopic.PRESENT to "Gegenwart", GrammarTopic.PERFECT to "Perfekt", GrammarTopic.PAST to "Präteritum", GrammarTopic.COMPARISON to "Vergleichen", GrammarTopic.CASES to "Fälle"),
     grammarTasks = mapOf(GrammarTopic.ARTICLE to "Welcher Artikel ist richtig?", GrammarTopic.PLURAL to "Wie heißt die Mehrzahl?", GrammarTopic.PRESENT to "Welche Form ist richtig?", GrammarTopic.PERFECT to "Wie heißt das Perfekt?", GrammarTopic.PAST to "Wie heißt das Präteritum?", GrammarTopic.COMPARISON to "Welche Form ist richtig?", GrammarTopic.CASES to "Welcher Artikel passt in den Satz?"),
@@ -97,6 +100,8 @@ val German = Strings(
     save = "Merken", isSaved = "Gemerkt", difficultFilter = "Schwierig", ownLists = mapOf(OwnList.DIFFICULT to "Schwierige Wörter", OwnList.SAVED to "Gemerkte Wörter"),
     difficultText = "Hier sammeln wir Wörter, die du mindestens zweimal nicht gewusst hast. Ab 5 Wörtern kannst du nur diese üben.", savedText = "Tippe auf der Karte eines Wortes auf „Merken“. Ab 5 Wörtern kannst du nur diese üben.",
     practise = "Diese Wörter üben", bigOwnText = "Schwarz-weiß, rund 12 Wörter, alle aus dieser Liste", search = "Wort suchen", clear = "Suche löschen", nothingFound = "Dieses Wort ist noch nicht in der App.", notPractised = { "Noch nicht geübt · $it" },
+    speaking = "Sprechen", speakingText = "Wörter laut sagen, das Handy prüft sie", noRecognition = "Auf diesem Handy fehlt eine Spracherkennung.", sayWord = "Sag das Wort laut.", speakNow = "Sprechen", speakAgain = "Noch einmal", skip = "Überspringen", notUnderstood = "Das Handy hat das Wort nicht verstanden.", speakNote = "Die Spracherkennung deines Handys hört zu, meist die von Google. Sie macht auch Fehler. Wortgitter speichert deine Stimme nicht.", wordOfDay = "Wort des Tages", widget = "Widget", widgetText = "Wort des Tages und deine Tage in Folge auf dem Startbildschirm.", widgetAdd = "Widget hinzufügen",
+    phoneHeard = { "Verstanden: „$it“" }, speakResult = { a, b -> "$a von $b Wörtern verstanden" },
     reminder = "Tägliche Erinnerung", reminderText = "Eine Nachricht am Tag, aber nur, wenn du noch nicht gespielt hast.", reminderTitle = "Zeit für Deutsch",
     reminderBlocked = "Benachrichtigungen sind für Wortgitter ausgeschaltet. Erlaube sie in den Einstellungen des Handys.", openSettings = "Einstellungen öffnen",
     export = "Meine Daten herunterladen", exportText = "Speichert deine Rätsel, Wörter, Einstellungen und Kontodaten als Datei auf deinem Gerät.", exported = "Deine Daten sind gespeichert.",
@@ -144,7 +149,7 @@ val English = Strings(
     quick = "Quick round", quickText = "10 short questions: meaning, gaps, listening", whatMeans = "What does the word mean?", whichFits = "Which word fits?", listenWrite = "Listen and write the first word.", noSound = "I can’t listen right now", dontKnow = "I don’t know", check = "Check",
     solution = { "The answer is: $it" }, right = "right", wrong = "wrong", roundResult = { n, all -> "$n of $all right" }, roundText = "Tap a word to see its card. Words you got wrong come back tomorrow, also in the grids.", anotherRound = "Another round",
     newsText = "Text of the day", tapSentence = "Tap a sentence to see the translation.", textWords = "Words from the text", understood = "Did you understand everything?", aiNote = "AI wrote this text automatically from headlines. It may contain mistakes. You can read the full story at the source.", share = "Share result", jobs = "Job words",
-    jobNames = mapOf(JobArea.CARE to "Care", JobArea.HOSPITALITY to "Hospitality"),
+    jobNames = mapOf(JobArea.CARE to "Care", JobArea.HOSPITALITY to "Hospitality", JobArea.CLEANING to "Cleaning", JobArea.CONSTRUCTION to "Construction", JobArea.RETAIL to "Retail", JobArea.CHILDCARE to "Childcare"),
     grammar = "Grammar", grammarText = "Articles, verbs, cases and more", grammarMixed = "Mixed round", grammarMixedText = "10 questions from all topics, mistakes first", grammarDone = "Wrong answers come back tomorrow.", toTopics = "To the topics",
     grammarTopics = mapOf(GrammarTopic.ARTICLE to "Articles: der, die, das", GrammarTopic.PLURAL to "Plural", GrammarTopic.PRESENT to "Present tense", GrammarTopic.PERFECT to "Past: Perfekt", GrammarTopic.PAST to "Past: Präteritum", GrammarTopic.COMPARISON to "Comparing", GrammarTopic.CASES to "Cases"),
     grammarTasks = mapOf(GrammarTopic.ARTICLE to "Which article is right?", GrammarTopic.PLURAL to "What is the plural?", GrammarTopic.PRESENT to "Which form is right?", GrammarTopic.PERFECT to "What is the Perfekt?", GrammarTopic.PAST to "What is the Präteritum?", GrammarTopic.COMPARISON to "Which form is right?", GrammarTopic.CASES to "Which article fits the sentence?"),
@@ -160,6 +165,8 @@ val English = Strings(
     save = "Save", isSaved = "Saved", difficultFilter = "Difficult", ownLists = mapOf(OwnList.DIFFICULT to "Difficult words", OwnList.SAVED to "Saved words"),
     difficultText = "Words you did not know at least twice are collected here. With 5 or more you can practise only these.", savedText = "Tap “Save” on a word’s card. With 5 or more you can practise only these.",
     practise = "Practise these words", bigOwnText = "Black and white, about 12 words, all from this list", search = "Find a word", clear = "Clear search", nothingFound = "This word is not in the app yet.", notPractised = { "Not practised yet · $it" },
+    speaking = "Speaking", speakingText = "Say words aloud, your phone checks them", noRecognition = "This phone has no speech recognition.", sayWord = "Say the word aloud.", speakNow = "Speak", speakAgain = "Try again", skip = "Skip", notUnderstood = "Your phone did not understand the word.", speakNote = "Your phone’s speech recognition listens, usually Google’s. It makes mistakes too. Wortgitter does not store your voice.", wordOfDay = "Word of the day", widget = "Widget", widgetText = "Word of the day and your days in a row on the home screen.", widgetAdd = "Add widget",
+    phoneHeard = { "Understood: “$it”" }, speakResult = { a, b -> "$a of $b words understood" },
     reminder = "Daily reminder", reminderText = "One notification a day, but only if you haven't played yet.", reminderTitle = "Time for German",
     reminderBlocked = "Notifications are turned off for Wortgitter. Allow them in your phone's settings.", openSettings = "Open settings",
     export = "Download my data", exportText = "Saves your grids, words, settings and account details as a file on your device.", exported = "Your data has been saved.",
@@ -207,7 +214,7 @@ val Arabic = Strings(
     quick = "جولة سريعة", quickText = "10 أسئلة قصيرة: المعنى وملء الفراغ والاستماع", whatMeans = "ما معنى الكلمة؟", whichFits = "أي كلمة تناسب الفراغ؟", listenWrite = "استمع واكتب الكلمة الأولى.", noSound = "لا أستطيع الاستماع الآن", dontKnow = "لا أعرف", check = "تحقق",
     solution = { "الإجابة الصحيحة: $it" }, right = "صحيح", wrong = "خطأ", roundResult = { n, all -> "$n من $all صحيحة" }, roundText = "اضغط على كلمة لترى بطاقتها. الكلمات التي أخطأت فيها تعود غدًا، وفي الشبكات أيضًا.", anotherRound = "جولة أخرى",
     newsText = "نص اليوم", tapSentence = "اضغط على جملة لترى ترجمتها.", textWords = "كلمات من النص", understood = "هل فهمت كل شيء؟", aiNote = "كتب الذكاء الاصطناعي هذا النص تلقائيًا من عناوين الأخبار، وقد يحتوي على أخطاء. تجد الخبر الكامل في المصدر.", share = "مشاركة النتيجة", jobs = "كلمات المهن",
-    jobNames = mapOf(JobArea.CARE to "الرعاية والتمريض", JobArea.HOSPITALITY to "المطاعم والفنادق"),
+    jobNames = mapOf(JobArea.CARE to "الرعاية والتمريض", JobArea.HOSPITALITY to "المطاعم والفنادق", JobArea.CLEANING to "التنظيف", JobArea.CONSTRUCTION to "البناء", JobArea.RETAIL to "البيع", JobArea.CHILDCARE to "رعاية الأطفال"),
     grammar = "القواعد", grammarText = "أدوات التعريف والأفعال والحالات الإعرابية وغيرها", grammarMixed = "جولة منوعة", grammarMixedText = "10 أسئلة من كل المواضيع، والأخطاء أولًا", grammarDone = "الإجابات الخاطئة تعود غدًا.", toTopics = "إلى المواضيع",
     grammarTopics = mapOf(GrammarTopic.ARTICLE to "أدوات التعريف: der, die, das", GrammarTopic.PLURAL to "الجمع", GrammarTopic.PRESENT to "المضارع", GrammarTopic.PERFECT to "الماضي: Perfekt", GrammarTopic.PAST to "الماضي: Präteritum", GrammarTopic.COMPARISON to "المقارنة", GrammarTopic.CASES to "الحالات الإعرابية"),
     grammarTasks = mapOf(GrammarTopic.ARTICLE to "ما الأداة الصحيحة؟", GrammarTopic.PLURAL to "ما صيغة الجمع؟", GrammarTopic.PRESENT to "ما الصيغة الصحيحة؟", GrammarTopic.PERFECT to "ما صيغة Perfekt؟", GrammarTopic.PAST to "ما صيغة Präteritum؟", GrammarTopic.COMPARISON to "ما الصيغة الصحيحة؟", GrammarTopic.CASES to "أي أداة تناسب الجملة؟"),
@@ -223,6 +230,8 @@ val Arabic = Strings(
     save = "حفظ", isSaved = "محفوظة", difficultFilter = "صعبة", ownLists = mapOf(OwnList.DIFFICULT to "كلمات صعبة", OwnList.SAVED to "كلمات محفوظة"),
     difficultText = "هنا نجمع الكلمات التي لم تعرفها مرتين على الأقل. ابتداءً من 5 كلمات يمكنك التدرب عليها وحدها.", savedText = "اضغط على «حفظ» في بطاقة الكلمة. ابتداءً من 5 كلمات يمكنك التدرب عليها وحدها.",
     practise = "تدرب على هذه الكلمات", bigOwnText = "بالأبيض والأسود، نحو 12 كلمة، كلها من هذه القائمة", search = "ابحث عن كلمة", clear = "مسح البحث", nothingFound = "هذه الكلمة ليست في التطبيق بعد.", notPractised = { "لم تتدرب عليها بعد · $it" },
+    speaking = "النطق", speakingText = "انطق الكلمات وهاتفك يتحقق منها", noRecognition = "لا يوجد تعرّف على الكلام في هذا الهاتف.", sayWord = "انطق الكلمة بصوت عالٍ.", speakNow = "تحدث", speakAgain = "حاول مجددًا", skip = "تخطٍّ", notUnderstood = "لم يفهم الهاتف الكلمة.", speakNote = "يستمع إليك نظام التعرّف على الكلام في هاتفك، وغالبًا ما يكون من Google. وهو يخطئ أيضًا. لا يحفظ Wortgitter صوتك.", wordOfDay = "كلمة اليوم", widget = "أداة الشاشة", widgetText = "كلمة اليوم وعدد أيامك المتتالية على الشاشة الرئيسية.", widgetAdd = "إضافة الأداة",
+    phoneHeard = { "ما فهمه الهاتف: «$it»" }, speakResult = { a, b -> "فهم الهاتف $a من $b كلمات" },
     reminder = "تذكير يومي", reminderText = "إشعار واحد في اليوم، فقط إذا لم تلعب بعد.", reminderTitle = "حان وقت الألمانية",
     reminderBlocked = "الإشعارات متوقفة لتطبيق Wortgitter. اسمح بها في إعدادات الهاتف.", openSettings = "فتح الإعدادات",
     export = "تنزيل بياناتي", exportText = "يحفظ شبكاتك وكلماتك وإعداداتك وبيانات حسابك في ملف على جهازك.", exported = "تم حفظ بياناتك.",
@@ -277,7 +286,7 @@ val Ukrainian = Strings(
     quick = "Швидкий раунд", quickText = "10 коротких запитань: значення, пропуски, слухання", whatMeans = "Що означає це слово?", whichFits = "Яке слово підходить?", listenWrite = "Послухайте й напишіть перше слово.", noSound = "Зараз не можу слухати", dontKnow = "Не знаю", check = "Перевірити",
     solution = { "Правильна відповідь: $it" }, right = "правильно", wrong = "неправильно", roundResult = { n, all -> "Правильно: $n з $all" }, roundText = "Торкніться слова, щоб побачити його картку. Слова з помилками повернуться завтра, також у кросвордах.", anotherRound = "Ще один раунд",
     newsText = "Текст дня", tapSentence = "Торкніться речення, щоб побачити переклад.", textWords = "Слова з тексту", understood = "Чи все зрозуміло?", aiNote = "Цей текст автоматично написав ШІ на основі заголовків. У ньому можуть бути помилки. Повну новину читайте в джерелі.", share = "Поділитися результатом", jobs = "Слова для роботи",
-    jobNames = mapOf(JobArea.CARE to "Догляд", JobArea.HOSPITALITY to "Ресторани та готелі"),
+    jobNames = mapOf(JobArea.CARE to "Догляд", JobArea.HOSPITALITY to "Ресторани та готелі", JobArea.CLEANING to "Прибирання", JobArea.CONSTRUCTION to "Будівництво", JobArea.RETAIL to "Торгівля", JobArea.CHILDCARE to "Догляд за дітьми"),
     grammar = "Граматика", grammarText = "Артиклі, дієслова, відмінки та інше", grammarMixed = "Змішаний раунд", grammarMixedText = "10 запитань з усіх тем, спершу помилки", grammarDone = "Неправильні відповіді повернуться завтра.", toTopics = "До тем",
     grammarTopics = mapOf(GrammarTopic.ARTICLE to "Артиклі: der, die, das", GrammarTopic.PLURAL to "Множина", GrammarTopic.PRESENT to "Теперішній час", GrammarTopic.PERFECT to "Минулий час: Perfekt", GrammarTopic.PAST to "Минулий час: Präteritum", GrammarTopic.COMPARISON to "Порівняння", GrammarTopic.CASES to "Відмінки"),
     grammarTasks = mapOf(GrammarTopic.ARTICLE to "Який артикль правильний?", GrammarTopic.PLURAL to "Яка форма множини?", GrammarTopic.PRESENT to "Яка форма правильна?", GrammarTopic.PERFECT to "Яка форма Perfekt?", GrammarTopic.PAST to "Яка форма Präteritum?", GrammarTopic.COMPARISON to "Яка форма правильна?", GrammarTopic.CASES to "Який артикль підходить у реченні?"),
@@ -293,6 +302,8 @@ val Ukrainian = Strings(
     save = "Зберегти", isSaved = "Збережені", difficultFilter = "Складні", ownLists = mapOf(OwnList.DIFFICULT to "Складні слова", OwnList.SAVED to "Збережені слова"),
     difficultText = "Тут збираються слова, яких ви не знали щонайменше двічі. Від 5 слів можна вправляти лише їх.", savedText = "Натисніть «Зберегти» на картці слова. Від 5 слів можна вправляти лише їх.",
     practise = "Вправляти ці слова", bigOwnText = "Чорно-білий, близько 12 слів, усі з цього списку", search = "Знайти слово", clear = "Очистити пошук", nothingFound = "Цього слова ще немає в застосунку.", notPractised = { "Ще не вправляли · $it" },
+    speaking = "Вимова", speakingText = "Кажіть слова вголос, телефон перевірить", noRecognition = "На цьому телефоні немає розпізнавання мовлення.", sayWord = "Скажіть слово вголос.", speakNow = "Говорити", speakAgain = "Ще раз", skip = "Пропустити", notUnderstood = "Телефон не зрозумів слово.", speakNote = "Вас слухає система розпізнавання мовлення телефона, зазвичай від Google. Вона теж помиляється. Wortgitter не зберігає ваш голос.", wordOfDay = "Слово дня", widget = "Віджет", widgetText = "Слово дня та ваші дні поспіль на головному екрані.", widgetAdd = "Додати віджет",
+    phoneHeard = { "Розпізнано: «$it»" }, speakResult = { a, b -> "Розпізнано слів: $a з $b" },
     reminder = "Щоденне нагадування", reminderText = "Одне сповіщення на день, лише якщо ви ще не грали.", reminderTitle = "Час для німецької",
     reminderBlocked = "Сповіщення для Wortgitter вимкнено. Дозвольте їх у налаштуваннях телефону.", openSettings = "Відкрити налаштування",
     export = "Завантажити мої дані", exportText = "Зберігає ваші кросворди, слова, налаштування та дані облікового запису у файл на пристрої.", exported = "Ваші дані збережено.",
@@ -340,7 +351,7 @@ val Indonesian = Strings(
     quick = "Ronde cepat", quickText = "10 pertanyaan singkat: arti, isian, menyimak", whatMeans = "Apa arti kata ini?", whichFits = "Kata mana yang cocok?", listenWrite = "Dengarkan dan tulis kata pertama.", noSound = "Saya tidak bisa mendengarkan sekarang", dontKnow = "Saya tidak tahu", check = "Periksa",
     solution = { "Jawaban yang benar: $it" }, right = "benar", wrong = "salah", roundResult = { n, all -> "$n dari $all benar" }, roundText = "Ketuk sebuah kata untuk melihat kartunya. Kata yang salah muncul lagi besok, juga di teka-teki.", anotherRound = "Satu ronde lagi",
     newsText = "Teks hari ini", tapSentence = "Ketuk sebuah kalimat untuk melihat terjemahannya.", textWords = "Kata dari teks", understood = "Apakah kamu memahami semuanya?", aiNote = "Teks ini ditulis otomatis oleh AI dari judul berita dan bisa mengandung kesalahan. Berita lengkapnya ada di sumbernya.", share = "Bagikan hasil", jobs = "Kata untuk pekerjaan",
-    jobNames = mapOf(JobArea.CARE to "Perawatan", JobArea.HOSPITALITY to "Restoran dan hotel"),
+    jobNames = mapOf(JobArea.CARE to "Perawatan", JobArea.HOSPITALITY to "Restoran dan hotel", JobArea.CLEANING to "Kebersihan", JobArea.CONSTRUCTION to "Konstruksi", JobArea.RETAIL to "Penjualan", JobArea.CHILDCARE to "Pengasuhan anak"),
     grammar = "Tata bahasa", grammarText = "Artikel, kata kerja, kasus, dan lainnya", grammarMixed = "Ronde campuran", grammarMixedText = "10 pertanyaan dari semua topik, kesalahan lebih dulu", grammarDone = "Jawaban yang salah muncul lagi besok.", toTopics = "Ke daftar topik",
     grammarTopics = mapOf(GrammarTopic.ARTICLE to "Artikel: der, die, das", GrammarTopic.PLURAL to "Bentuk jamak", GrammarTopic.PRESENT to "Waktu sekarang", GrammarTopic.PERFECT to "Lampau: Perfekt", GrammarTopic.PAST to "Lampau: Präteritum", GrammarTopic.COMPARISON to "Perbandingan", GrammarTopic.CASES to "Kasus"),
     grammarTasks = mapOf(GrammarTopic.ARTICLE to "Artikel mana yang benar?", GrammarTopic.PLURAL to "Apa bentuk jamaknya?", GrammarTopic.PRESENT to "Bentuk mana yang benar?", GrammarTopic.PERFECT to "Apa bentuk Perfekt-nya?", GrammarTopic.PAST to "Apa bentuk Präteritum-nya?", GrammarTopic.COMPARISON to "Bentuk mana yang benar?", GrammarTopic.CASES to "Artikel mana yang cocok dalam kalimat?"),
@@ -356,6 +367,8 @@ val Indonesian = Strings(
     save = "Simpan", isSaved = "Tersimpan", difficultFilter = "Sulit", ownLists = mapOf(OwnList.DIFFICULT to "Kata sulit", OwnList.SAVED to "Kata tersimpan"),
     difficultText = "Di sini terkumpul kata yang minimal dua kali tidak kamu ketahui. Mulai 5 kata, kamu bisa melatih kata-kata ini saja.", savedText = "Ketuk “Simpan” di kartu kata. Mulai 5 kata, kamu bisa melatih kata-kata ini saja.",
     practise = "Latih kata-kata ini", bigOwnText = "Hitam putih, sekitar 12 kata, semuanya dari daftar ini", search = "Cari kata", clear = "Hapus pencarian", nothingFound = "Kata ini belum ada di aplikasi.", notPractised = { "Belum dilatih · $it" },
+    speaking = "Berbicara", speakingText = "Ucapkan kata, ponsel memeriksanya", noRecognition = "Ponsel ini tidak punya pengenalan suara.", sayWord = "Ucapkan katanya dengan jelas.", speakNow = "Bicara", speakAgain = "Coba lagi", skip = "Lewati", notUnderstood = "Ponsel tidak mengerti katanya.", speakNote = "Pengenalan suara di ponselmu yang mendengarkan, biasanya dari Google. Kadang ia juga salah. Wortgitter tidak menyimpan suaramu.", wordOfDay = "Kata hari ini", widget = "Widget", widgetText = "Kata hari ini dan jumlah hari berturut-turut di layar utama.", widgetAdd = "Tambah widget",
+    phoneHeard = { "Terdengar: “$it”" }, speakResult = { a, b -> "$a dari $b kata dimengerti" },
     reminder = "Pengingat harian", reminderText = "Satu notifikasi per hari, hanya jika kamu belum bermain.", reminderTitle = "Saatnya belajar bahasa Jerman",
     reminderBlocked = "Notifikasi untuk Wortgitter dimatikan. Izinkan di pengaturan ponselmu.", openSettings = "Buka pengaturan",
     export = "Unduh data saya", exportText = "Menyimpan teka-teki, kata, pengaturan, dan data akunmu sebagai file di perangkatmu.", exported = "Datamu sudah disimpan.",
@@ -370,3 +383,12 @@ val Indonesian = Strings(
 )
 
 fun strings(l: AppLanguage) = when (l) { AppLanguage.DE -> German; AppLanguage.EN -> English; AppLanguage.AR -> Arabic; AppLanguage.UK -> Ukrainian; AppLanguage.ID -> Indonesian }
+
+/** App and clue language for a phone language, as in Locale.language. Android still calls Indonesian "in" at times. */
+fun languagesFor(phone: String): Pair<AppLanguage, ClueLanguage> = when (phone) {
+    "de" -> AppLanguage.DE to ClueLanguage.EN
+    "ar" -> AppLanguage.AR to ClueLanguage.AR
+    "uk" -> AppLanguage.UK to ClueLanguage.UK
+    "in", "id" -> AppLanguage.ID to ClueLanguage.ID
+    else -> AppLanguage.EN to ClueLanguage.EN
+}

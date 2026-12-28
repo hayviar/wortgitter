@@ -61,7 +61,7 @@ enum class Topic(val themes: Set<String>) {
 enum class ExamArea { ALL, OFFICE, WORK, HEALTH, HOME, SOCIETY }
 
 /** Jobs with their own word list in jobs.txt. */
-enum class JobArea { CARE, HOSPITALITY }
+enum class JobArea { CARE, HOSPITALITY, CLEANING, CONSTRUCTION, RETAIL, CHILDCARE }
 
 /** Lists that come from the learner. */
 enum class OwnList { DIFFICULT, SAVED }

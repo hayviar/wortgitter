@@ -40,6 +40,12 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
         AppLanguageChoice(s, vm.profile.app) { vm.configure(app = it) }
         LanguageAndLevel(s, vm.language, vm.profile.level, { vm.configure(language = it) }, { vm.configure(level = it) })
         ReminderSetting(s)
+        val context = androidx.compose.ui.platform.LocalContext.current
+        if (remember { WordWidget.canAdd(context) }) Panel {
+            Full(s.widget, MaterialTheme.typography.titleMedium)
+            Full(s.widgetText, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton({ WordWidget.add(context) }) { Text(s.widgetAdd) }
+        }
         Export(vm, s)
         Full(s.feed(vm.feedDate), MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
     }

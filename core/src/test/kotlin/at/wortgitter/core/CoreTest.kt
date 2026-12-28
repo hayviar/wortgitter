@@ -54,6 +54,14 @@ class CoreTest {
         assertEquals(Progress(2, 5, 7), SaveJson.decodeFromString<Progress>("""{"box":2,"dueDay":5,"seen":7}"""))  // saved before 0.21
     }
 
+    @Test fun speechRecognition() {
+        fun ok(word: String, vararg heard: String) = Speech.matches(words[0].copy(text = word), heard.toList())
+        assertTrue(ok("Haus", "haus")); assertTrue(ok("Haus", "Maus", "das Haus")); assertTrue(ok("Spielplatz", "der Spiel Platz")); assertTrue(ok("müde", "Müde."))
+        assertFalse(ok("Haus", "Maus")); assertFalse(ok("Haus")); assertFalse(ok("Haus", "")); assertFalse(ok("schön", "schon")); assertFalse(ok("Haus", "Hausaufgabe"))
+        assertTrue(ok("Rad", "Rat"))  // sounds the same
+        for (w in words) assertTrue(Speech.matches(w, listOf(listOfNotNull(w.article, w.text).joinToString(" "))), w.text)
+    }
+
     @Test fun search() {
         fun first(q: String, l: ClueLanguage = ClueLanguage.EN) = Search.find(words, q, l).firstOrNull()?.text
         val muede = words.first { it.text == "müde" }

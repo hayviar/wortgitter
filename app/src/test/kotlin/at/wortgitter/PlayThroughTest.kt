@@ -6,6 +6,8 @@ import java.io.File
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import at.wortgitter.core.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -27,13 +29,13 @@ class PlayThroughTest {
         listOf("0 слів", "1 слово", "2 слова", "5 слів", "11 слів", "12 слів", "21 слово", "22 слова", "111 слів"),
         listOf(0, 1, 2, 5, 11, 12, 21, 22, 111).map { plural(it, "слово", "слова", "слів") })
 
-    @Test fun german() = play("de", null, "English", "A2", German)
+    @Test @Config(qualifiers = "de-rAT-w411dp-h891dp-420dpi") fun german() = play("de", null, "English", "A2", German)
     @Test fun indonesian() = play("id", "Bahasa Indonesia", "Bahasa Indonesia", "A1", Indonesian)
     @Test fun ukrainian() = play("uk", "Українська", "Українська", "A1", Ukrainian)
     @Test fun english() = play("en", "English", "English", "A2", English)
     @Test fun arabic() = play("ar", "العربية", "العربية", "A1", Arabic)
 
-    @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun smallDarkPhone() {
+    @Test @Config(qualifiers = "de-rAT-w360dp-h640dp-night-xhdpi") fun smallDarkPhone() {
         val vm = newModel(FakeBackend())
         vm.configure(language = ClueLanguage.AR, level = Level.B1)
         rule.setContent { WortgitterApp(vm) {} }
@@ -162,6 +164,72 @@ class PlayThroughTest {
         assertTrue(vm.entries.all { it.slot.hints <= vm.ladder(it).size }); vm.solveAll(); assertTrue(vm.finished)
         vm.newGame(Topic.MIXED, listen = true); vm.solveAll(); rule.waitForIdle(); rule.onNodeWithText(German.another).performClick(); assertTrue(vm.game!!.listen && !vm.finished)
         vm.canSpeak = false; rule.waitForIdle(); rule.onNodeWithText(German.listen).assertDoesNotExist()  // written clues without a voice
+    }
+
+    private fun firstRun(app: AppLanguage, clues: ClueLanguage) {
+        val vm = newModel(); assertFalse(vm.ready); assertEquals(app to clues, vm.profile.app to vm.language)
+        rule.setContent { WortgitterApp(vm) {} }; rule.onNodeWithText(strings(app).welcome).assertExists(); shot("first-$app")
+        rule.onNodeWithText(strings(app).start).performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText(strings(app).newGrid).assertExists(); assertEquals(app, newModel().profile.app)
+        vm.configure(app = AppLanguage.UK); assertEquals(AppLanguage.UK, newModel().profile.app)  // the choice stays
+    }
+    @Test @Config(qualifiers = "de-rAT-w392dp-h871dp-xhdpi") fun firstRunGerman() = firstRun(AppLanguage.DE, ClueLanguage.EN)
+    @Test @Config(qualifiers = "ar-rEG-ldrtl-w392dp-h871dp-xhdpi") fun firstRunArabic() = firstRun(AppLanguage.AR, ClueLanguage.AR)
+    @Test @Config(qualifiers = "uk-rUA-w392dp-h871dp-xhdpi") fun firstRunUkrainian() = firstRun(AppLanguage.UK, ClueLanguage.UK)
+    @Test @Config(qualifiers = "in-rID-w392dp-h871dp-xhdpi") fun firstRunIndonesian() = firstRun(AppLanguage.ID, ClueLanguage.ID)
+    @Test @Config(qualifiers = "tr-rTR-w392dp-h871dp-xhdpi") fun firstRunOther() = firstRun(AppLanguage.EN, ClueLanguage.EN)
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun speaking() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(German.noRecognition).assertExists()
+        vm.canRecognise = true; vm.canSpeak = true; rule.waitForIdle()
+        rule.onNodeWithText(German.speakingText).performClick(); rule.waitForIdle(); shot("speak-start")
+        rule.onNode(hasText(German.speakNow) and hasClickAction()).performClick()
+        val intent = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+        assertEquals("android.speech.action.RECOGNIZE_SPEECH", intent.action); assertEquals("de-AT", intent.getStringExtra("android.speech.extra.LANGUAGE"))
+        val before = vm.profile.progress
+        vm.heard(listOf("ganz falsch")); shot("speak-wrong"); rule.onNodeWithText(German.phoneHeard("ganz falsch")).assertExists()
+        vm.heard(listOf(vm.speakRound!!.word!!.text)); shot("speak-right"); rule.onNodeWithText(German.next).performClick()
+        rule.onNodeWithText(German.skip).performClick()
+        repeat(8) { vm.heard(listOf("x", vm.speakRound!!.word!!.text)); vm.nextSpeaking() }
+        shot("speak-done"); rule.onNodeWithText(German.speakResult(9, 10)).assertExists()
+        assertEquals(before, vm.profile.progress); assertTrue(vm.today in vm.profile.roundDays)
+        vm.closeSpeaking(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("speak-home-ar"); vm.newSpeaking(); vm.heard(listOf("x")); shot("speak-ar")
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun widgetAndNewJobs() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val today = java.time.LocalDate.of(2026, 12, 28)
+        val words = WordFile.parseLenient(app.assets.open("words.txt").bufferedReader().readText())
+        val year = (0L until 300).map { WordWidget.wordOf(words, Level.A2, today.plusDays(it))!!.text }; assertEquals(300, year.toSet().size)
+        WordWidget.remember(app, setOf(java.time.LocalDate.now(), java.time.LocalDate.now().minusDays(1)))
+        fun text(day: java.time.LocalDate, id: Int) = WordWidget.views(app, day)!!.apply(app, null).findViewById<android.widget.TextView>(id).text.toString()
+        assertEquals("2 Tage in Folge", text(java.time.LocalDate.now(), R.id.widget_streak)); assertEquals(German.newGrid, text(java.time.LocalDate.now().plusDays(5), R.id.widget_streak))
+        assertTrue(text(today, R.id.widget_word).endsWith(year[0]))
+        val manager = android.appwidget.AppWidgetManager.getInstance(app); val shadow = org.robolectric.Shadows.shadowOf(manager)
+        val id = shadow.createWidget(WordWidget::class.java, R.layout.widget_word)
+        assertEquals(German.wordOfDay, shadow.getViewFor(id).findViewById<android.widget.TextView>(R.id.widget_title).text)
+        val views = AppLanguage.entries.map { l -> vm.configure(app = l, language = ClueLanguage.entries[(l.ordinal - 1).coerceAtLeast(0)]); WordWidget.views(app, java.time.LocalDate.now())!! }
+        rule.setContent {
+            AppTheme { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(30.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp)) {
+                views.forEach { androidx.compose.ui.viewinterop.AndroidView({ c -> it.apply(c, null) }, androidx.compose.ui.Modifier.size(180.dp, 100.dp)) }
+            } }
+        }
+        shot("widget")
+        // The last line fits at the smallest usual size.
+        val px = { dp: Int -> android.view.View.MeasureSpec.makeMeasureSpec((dp * app.resources.displayMetrics.density).toInt(), android.view.View.MeasureSpec.AT_MOST) }
+        views.forEach { val v = it.apply(app, null); v.measure(px(180), px(400)); assertTrue("${v.measuredHeight}", v.measuredHeight <= 100 * app.resources.displayMetrics.density) }
+        for (j in JobArea.entries) { vm.newGame(Topic.MIXED, job = j); assertTrue(vm.entries.size >= 6); assertTrue(strings(AppLanguage.DE).title(vm.game!!).startsWith("Berufswörter: ")); vm.closeGame(); assertTrue(vm.jobTotal(j) >= 50) }
+        AppLanguage.entries.forEach { assertEquals(JobArea.entries.toSet(), strings(it).jobNames.keys) }
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun newHome() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2); vm.canRecognise = true; vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) {} }; shot("home-22")
+        rule.onNodeWithText("Kinderbetreuung", substring = true).performScrollTo(); shot("home-22-jobs")
+        rule.onNodeWithText("Reinigung", substring = true).performClick(); shot("home-22-type"); rule.onNodeWithText(German.small).performClick(); rule.waitForIdle(); assertEquals(JobArea.CLEANING, vm.game!!.job)
     }
 
     @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun bigPuzzle() {
