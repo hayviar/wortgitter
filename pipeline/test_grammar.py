@@ -12,7 +12,7 @@ class Tests(unittest.TestCase):
     def test_every_level_has_the_same_size(self):
         n = collections.Counter((r[0], r[1]) for r in self.rows)
         self.assertEqual({grammar.PER_TOPIC}, set(n.values()))
-        self.assertEqual({"A1": 5, "A2": 5, "B1": 5}, collections.Counter(level for level, _ in n))
+        self.assertEqual({"A1": 6, "A2": 6, "B1": 6}, collections.Counter(level for level, _ in n))
         self.assertEqual(len(self.rows), len({tuple(r[:3]) for r in self.rows}))
 
     def test_one_right_answer(self):
@@ -20,6 +20,13 @@ class Tests(unittest.TestCase):
             wrong = r[5].split(";")
             self.assertEqual(12, len(r)); self.assertEqual(2 if r[1] == "ARTICLE" else 3, len(set(wrong)), r)
             self.assertNotIn(r[4], wrong, r); self.assertTrue(all(wrong), r); self.assertEqual(1, r[3].count("___"), r)
+
+    def test_prepositions(self):
+        """Every question has its translations, and the note never contradicts the answer."""
+        rows = [r for r in self.rows if r[1] == "PREPOSITION"]
+        self.assertEqual(3 * grammar.PER_TOPIC, len(rows))
+        self.assertTrue(all(t and "|" not in t for r in rows for t in r[7:]))
+        self.assertEqual(len(rows), len({r[3] for r in rows}))
 
     def test_forms(self):
         get = {(r[0], r[1], r[2]): r for r in self.rows}

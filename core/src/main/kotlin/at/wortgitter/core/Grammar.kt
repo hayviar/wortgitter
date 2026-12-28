@@ -2,7 +2,7 @@ package at.wortgitter.core
 
 import kotlin.random.Random
 
-enum class GrammarTopic { ARTICLE, PLURAL, PRESENT, PERFECT, PAST, COMPARISON, CASES }
+enum class GrammarTopic { ARTICLE, PLURAL, PRESENT, PERFECT, PAST, COMPARISON, CASES, PREPOSITION }
 
 /** One row of grammar.txt, made by pipeline/grammar.py. [question] has the gap as ___. */
 data class GrammarItem(

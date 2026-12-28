@@ -244,7 +244,7 @@ class GameViewModel(
     private var moves = 0
     /** The learner has gone to another tab. */
     fun moved() { moves++ }
-    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, reading, reporting, moves)
+    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, reading, reporting, moves)
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
     fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {
@@ -521,6 +521,11 @@ class GameViewModel(
     fun closeSpeaking() { speakRound = null; closeCard() }
 
     // --- Grammar ---
+
+    /** The page about prepositions is open. Its questions are grammar questions too. */
+    var prepositionsOpen by mutableStateOf(false); private set
+    fun openPrepositions() { grammarLevel = profile.level; prepositionsOpen = true }
+    fun closePrepositions() { prepositionsOpen = false; sync() }
 
     fun openGrammar() { grammarLevel = profile.level; grammarOpen = true }
     fun closeGrammar() { grammarOpen = false; sync() }

@@ -148,5 +148,45 @@ object GrammarRules {
             "Genitiv (الإضافة): لمن أو لأي شيء؟ وأيضًا بعد während، wegen، trotz. وأسماء der وdas تأخذ عادةً ‎-s‎ أو ‎-es‎: des Hauses.",
             "Genitiv: чий, чого? Також після während, wegen, trotz. Іменники з der і das зазвичай отримують -s або -es: des Hauses.",
             "Genitiv: milik siapa atau dari apa? Juga setelah während, wegen, trotz. Kata benda der dan das biasanya mendapat -s atau -es: des Hauses."),
+        "PREP_ACC" to listOf(
+            "After für, um, durch, gegen and ohne the Akkusativ always follows: für den Mann, ohne meine Tasche.",
+            "بعد für وum وdurch وgegen وohne يأتي دائمًا Akkusativ (النصب): für den Mann، ohne meine Tasche.",
+            "Після für, um, durch, gegen, ohne завжди стоїть Akkusativ: für den Mann, ohne meine Tasche.",
+            "Setelah für, um, durch, gegen, dan ohne selalu dipakai Akkusativ: für den Mann, ohne meine Tasche."),
+        "PREP_DAT" to listOf(
+            "After aus, bei, mit, nach, seit, von and zu the Dativ always follows: mit dem Bus, bei der Post.",
+            "بعد aus وbei وmit وnach وseit وvon وzu يأتي دائمًا Dativ (الجر): mit dem Bus، bei der Post.",
+            "Після aus, bei, mit, nach, seit, von, zu завжди стоїть Dativ: mit dem Bus, bei der Post.",
+            "Setelah aus, bei, mit, nach, seit, von, dan zu selalu dipakai Dativ: mit dem Bus, bei der Post."),
+        "PREP_WHERE" to listOf(
+            "Where? These say where something is. After in, an, auf, über, unter, vor, hinter, neben, zwischen: Dativ.",
+            "أين؟ (Wo?) تدل على مكان الشيء. بعد in وan وauf وüber وunter وvor وhinter وneben وzwischen يأتي Dativ.",
+            "Де? (Wo?) Вони показують місце. Після in, an, auf, über, unter, vor, hinter, neben, zwischen — Dativ.",
+            "Di mana? (Wo?) Menunjukkan letak sesuatu. Setelah in, an, auf, über, unter, vor, hinter, neben, zwischen: Dativ."),
+        "PREP_WHERETO" to listOf(
+            "Where to? If something moves to a new place, the same prepositions take the Akkusativ: auf den Tisch, in die Schule.",
+            "إلى أين؟ (Wohin?) عند الحركة إلى مكان جديد تأخذ حروف الجر نفسها Akkusativ: auf den Tisch، in die Schule.",
+            "Куди? (Wohin?) Коли є рух до нового місця, ті самі прийменники потребують Akkusativ: auf den Tisch, in die Schule.",
+            "Ke mana? (Wohin?) Jika ada gerakan ke tempat baru, preposisi yang sama memakai Akkusativ: auf den Tisch, in die Schule."),
+        "PREP_GO" to listOf(
+            "Where to? nach for cities, countries without an article, directions and nach Hause; zu for people and many places: zum Arzt, zur Post.",
+            "إلى أين؟ nach للمدن والبلدان بلا أداة والاتجاهات وnach Hause؛ وzu للأشخاص ولأماكن كثيرة: zum Arzt، zur Post.",
+            "Куди? nach — для міст, країн без артикля, напрямків і nach Hause; zu — для людей і багатьох місць: zum Arzt, zur Post.",
+            "Ke mana? nach untuk kota, negara tanpa artikel, arah, dan nach Hause; zu untuk orang dan banyak tempat: zum Arzt, zur Post."),
+        "PREP_TIME" to listOf(
+            "Time: um for the clock, am for days, im for months and seasons, seit for what still goes on, vor for what is over, in for the future.",
+            "الوقت: um للساعة، وam للأيام، وim للأشهر والفصول، وseit لما زال مستمرًا، وvor لما انتهى، وin للمستقبل.",
+            "Час: um — для годин, am — для днів, im — для місяців і пір року, seit — що ще триває, vor — що минуло, in — майбутнє.",
+            "Waktu: um untuk jam, am untuk hari, im untuk bulan dan musim, seit untuk yang masih berlangsung, vor untuk yang sudah lewat, in untuk masa depan."),
+        "PREP_GEN" to listOf(
+            "After während, wegen, trotz, statt, innerhalb and außerhalb the Genitiv follows: wegen des Regens. In everyday speech you often hear the Dativ.",
+            "بعد während وwegen وtrotz وstatt وinnerhalb وaußerhalb يأتي Genitiv (الإضافة): wegen des Regens. وفي الكلام اليومي تسمع Dativ كثيرًا.",
+            "Після während, wegen, trotz, statt, innerhalb, außerhalb стоїть Genitiv: wegen des Regens. У розмові часто чути Dativ.",
+            "Setelah während, wegen, trotz, statt, innerhalb, dan außerhalb dipakai Genitiv: wegen des Regens. Dalam percakapan sehari-hari sering terdengar Dativ."),
+        "PREP_VERB" to listOf(
+            "Many verbs and adjectives have a fixed preposition. Learn them together, with the case: warten auf + Akkusativ.",
+            "لكثير من الأفعال والصفات حرف جر ثابت. تعلّمها معًا مع الحالة الإعرابية: warten auf + Akkusativ.",
+            "Багато дієслів і прикметників мають сталий прийменник. Вчіть їх разом, з відмінком: warten auf + Akkusativ.",
+            "Banyak kata kerja dan kata sifat punya preposisi tetap. Hafalkan bersama kasusnya: warten auf + Akkusativ."),
     )
 }

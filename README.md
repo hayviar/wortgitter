@@ -7,7 +7,7 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 - `content/words.txt`: bundled words; `content/trends.txt`: today's trend words; `content/news-words.txt`: every news word so far;
   `content/exam-b1.txt`: which words belong to the B1 exam section (our own choice, not an official list); `content/jobs.txt`: words for six jobs;
   `content/news-text.json`: the text of the day in easy German, written by AI from headlines;
-  `content/grammar.txt`: 600 grammar questions (200 per level), made by `pipeline/grammar.py` from the forms in `words.txt`
+  `content/grammar.txt`: 720 grammar questions (240 per level), made by `pipeline/grammar.py` from the forms in `words.txt` and the sentences in `prepositions.txt`
 - `firebase/`: security rules for accounts, the weekly ranking and reports. Learners can report words, texts, grammar questions and nicknames;
   feedback from the profile page is stored there too (`about` starts with `feedback:`).
   Read both in the Firebase console under Firestore > `reports` and delete them when done

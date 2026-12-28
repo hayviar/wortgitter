@@ -233,19 +233,19 @@ class CoreTest {
     @Test fun grammar() {
         val items = Grammar.parse(File(System.getProperty("contentDir"), "grammar.txt").readText())
         assertEquals(items.size, items.map { it.key }.toSet().size)
-        assertEquals(emptySet(), items.map { it.word }.toSet() - words.map { it.text }.toSet())
+        assertEquals(emptySet(), items.filter { it.topic != GrammarTopic.PREPOSITION }.map { it.word }.toSet() - words.map { it.text }.toSet())
         for (level in Level.entries) {
             val mine = items.filter { it.level == level }; val topics = mine.map { it.topic }.distinct()
-            assertEquals(200, mine.size); assertEquals(5, topics.size)
+            assertEquals(240, mine.size); assertEquals(6, topics.size)
             val first = Grammar.pick(items, level, null, emptyMap(), emptySet(), 20000, Random(1))
-            assertEquals(topics.associateWith { 2 }, first.groupingBy { it.item.topic }.eachCount())  // a mixed round has all topics
+            assertEquals(topics.toSet(), first.map { it.item.topic }.toSet()); assertEquals(10, first.size)  // a mixed round has all topics
             for (q in first) { assertEquals(1, q.options.count { it == q.item.right }); assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.item.level == level) }
             // Mistakes come first the next day.
             val wrong = first.take(3).associate { it.item.key to Scheduler.review(null, 0, true, 20000) }
             assertTrue(Grammar.pick(items, level, null, wrong, emptySet(), 20001, Random(2)).map { it.item.key }.containsAll(wrong.keys))
             for (t in listOf(null) + topics) {  // everything is asked in the end, and rounds never run out
                 var p = emptyMap<String, Progress>(); val pool = mine.filter { t == null || it.topic == t }
-                repeat(if (t == null) 22 else 6) { i ->
+                repeat(if (t == null) 26 else 6) { i ->
                     val qs = Grammar.pick(items, level, t, p, emptySet(), 20000, Random(i)); assertEquals(10, qs.map { it.item.key }.toSet().size)
                     assertTrue(qs.all { it.item in pool }); p = p + qs.associate { it.item.key to Scheduler.review(p[it.item.key], 0, false, 20000) }
                 }

@@ -81,7 +81,7 @@ class PlayThroughTest {
             rule.onNodeWithText(German.listen).performScrollTo().performClick(); assertTrue(said.last(), "/" !in said.last() && "→" !in said.last() && "_" !in said.last())
             rule.onNodeWithText(German.next).performClick()
         }
-        assertEquals(5, seen.size)
+        assertEquals(6, seen.size)
         rule.onNodeWithText("9 von 10 richtig").assertExists(); shot("grammar-done")
         val saved = newModel(); assertEquals(10, saved.profile.grammar.size); assertEquals(1, saved.activeDays.size)
         assertEquals(9, vm.grammarTopics().sumOf(vm::grammarKnown))
@@ -89,6 +89,28 @@ class PlayThroughTest {
         rule.onNodeWithText("Mehrzahl").performClick(); assertTrue(vm.grammarRound!!.questions.all { it.item.topic == GrammarTopic.PLURAL && it.item.level == Level.A2 })
         rule.onNodeWithContentDescription(German.back).performClick(); rule.onNodeWithContentDescription(German.back).performClick()
         rule.onNodeWithText(German.newGrid).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun prepositions() {
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        rule.onNodeWithText(German.prepositions).performScrollTo(); shot("prep-home"); rule.onNodeWithText(German.prepositions).performClick(); rule.waitForIdle(); shot("prep-page")
+        rule.onNodeWithText("0/40").assertExists(); rule.onNodeWithText(German.prepositionsShort).performScrollTo(); shot("prep-page-end")
+        rule.onNodeWithText(German.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
+        repeat(10) { n ->
+            val i = vm.grammarRound!!.question!!.item; assertEquals(GrammarTopic.PREPOSITION, i.topic); assertEquals(Level.A2, i.level)
+            rule.onNodeWithText(vm.grammarMeaning(i)!!).assertExists()
+            val answer = if (n == 0) i.wrong[0] else i.right
+            rule.onNode(hasText(answer) and hasClickAction()).performScrollTo().performClick(); rule.waitForIdle(); if (n == 0) shot("prep-wrong")
+            rule.onNodeWithText(German.listen).performScrollTo().performClick(); assertEquals(i.question.replace("___", i.right), said.last())
+            rule.onNodeWithText(German.next).performClick(); rule.waitForIdle()
+        }
+        shot("prep-done"); rule.onNodeWithText(German.back).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("9/40").assertExists(); rule.onNodeWithContentDescription(German.back).performClick(); rule.waitForIdle()
+        rule.onNodeWithText(German.newGrid).assertExists()
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openPrepositions(); rule.waitForIdle(); shot("prep-page-ar")
+        vm.newGrammarRound(GrammarTopic.PREPOSITION); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("prep-ar")
     }
 
     @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun grammarSmallPhone() {

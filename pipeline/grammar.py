@@ -1,9 +1,11 @@
-"""Builds content/grammar.txt: 40 grammar questions for each of 5 topics per level, from the forms in content/words.txt.
+"""Builds content/grammar.txt: 40 grammar questions for each of 6 topics per level, from the forms in content/words.txt
+and the sentences in content/prepositions.txt.
 
 Words and sentences are picked by hand below, so that each question has exactly one right answer. Left out are nouns with two
 genders or two common plurals, and sentences in which two cases are possible (Wir wandern auf den/dem Berg).
 Row: level|topic|word|question|right answer|wrong;wrong;wrong|rule|detail|en|ar|uk|id   (the last four only for sentences not in words.txt)
 """
+import collections
 import re
 from pathlib import Path
 
@@ -235,6 +237,13 @@ def build():
                 n, sentence, *translations = line.split("|")
                 q, right, wrong, rule, detail = case(words[n], "G", sentence)
                 rows.append([level, "CASES", n, q, right, ";".join(wrong), rule, detail, *translations])
+        count = collections.Counter()
+        for line in (ROOT / "content/prepositions.txt").read_text("utf-8").splitlines():
+            if line.startswith(level + "|"):
+                _, sentence, wrong, rule, detail, *translations = line.split("|")
+                right = re.search(r"\[(\w+)\]", sentence)[1]
+                count[right] += 1
+                rows.append([level, "PREPOSITION", f"{right}{count[right]}", sentence.replace(f"[{right}]", "___"), right, wrong, "PREP_" + rule, detail, *translations])
     return rows
 
 
