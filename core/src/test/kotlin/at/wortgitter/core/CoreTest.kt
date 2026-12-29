@@ -233,6 +233,27 @@ class CoreTest {
         assertEquals(listOf("groß", "größer", "am größten"), Forms.adjective(all.first { it.text == "groß" })); assertNull(Forms.adjective(all.first { it.text == "vegan" })); assertEquals(3, Forms.adjective(all.first { it.text == "nass" })!!.size)
     }
 
+    @Test fun verbFamilies() {
+        val f = Families.parse(File(System.getProperty("contentDir"), "families.txt").readText())
+        val members = f.all.flatMap { it.members }
+        assertEquals(25, f.all.size); assertTrue(members.size >= 130); assertEquals(members.size, members.map { it.verb }.toSet().size)
+        for (p in f.prefixes) { assertEquals(4, p.meanings.size); assertTrue(members.any { it.prefix == p.text && it.splits }, p.text) }
+        for (m in members) { assertTrue("[${m.prefix}]" in m.marked, m.verb); assertEquals(3, (m.wrong - m.prefix).toSet().size, m.verb); assertTrue((m.meanings + m.sentences).none { it.isBlank() }) }
+        fun forms(v: String) = members.first { it.verb == v }.forms
+        assertEquals("macht auf, machte auf, hat aufgemacht", forms("aufmachen")); assertEquals("versteht, verstand, hat verstanden", forms("verstehen")); assertEquals("gefällt, gefiel, hat gefallen", forms("gefallen"))
+        val known = (words + WordFile.parseLenient(File(System.getProperty("contentDir"), "news-words.txt").readText())).associateBy { it.text }
+        for (m in members) known[m.verb]?.let { if (m.verb != "ausziehen") assertEquals(it.form.removePrefix("er/sie "), m.forms); assertEquals(it.level, m.level, m.verb) }
+        assertEquals("machen", f.of("machen")?.base); assertEquals("machen", f.of("zumachen")?.base); assertNull(f.of("lernen"))
+        for (l in ClueLanguage.entries) {
+            val q = f.questions(l); assertEquals(q.size, q.map { it.key }.toSet().size)
+            for (i in q) { assertTrue("___" in i.question); assertEquals(if (i.topic == GrammarTopic.FAMILY_SPLIT) 1 else 3, (i.wrong.toSet() - i.right).size, i.key) }
+            for (v in Level.entries) assertTrue(q.count { it.level == v } >= 60, "$v")
+        }
+        val q = f.questions(ClueLanguage.EN).associateBy { it.word }
+        assertEquals("steht auf" to listOf("aufsteht"), q.getValue("aufstehen-s").let { it.right to it.wrong }); assertEquals("versteht" to listOf("steht ver"), q.getValue("verstehen-s").let { it.right to it.wrong })
+        val round = Grammar.pick(f.questions(ClueLanguage.EN), Level.A2, null, emptyMap(), emptySet(), 1, Random(1)); assertEquals(10, round.size); assertEquals(3, round.map { it.item.topic }.toSet().size)
+    }
+
     @Test fun levelTest() {
         val items = Grammar.parse(File(System.getProperty("contentDir"), "grammar.txt").readText())
         for (lang in ClueLanguage.entries) repeat(100) { i ->

@@ -52,6 +52,7 @@ Write {count} new entries for each of these word lists:
 - Level: the app has too few B1 words. For each list, at least {b1} of the {count} words are common B1 words, as in the usual word \
 lists for the B1 exam; the others are A1 or A2. Give each word its true level; never call an easy word B1 to reach the number.
 - Common words that people really use, not rare technical terms. No names, abbreviations or inflected forms.
+- If one of these verbs fits a list, take one or two of them first, at their true level: {verbs}
 - Rather return fewer words than ones that are not useful.
 {rules}- Skip these words, the app already has them: {known}"""
 
@@ -107,10 +108,22 @@ def areas_today(ordinal):
     return [names[(ordinal * LISTS_PER_DAY + i) % len(names)] for i in range(LISTS_PER_DAY)]
 
 
+def family_verbs(known):
+    """Verbs of content/families.txt that are short enough for a grid but not in the word list yet."""
+    out, base, have = [], "", {l.split("|")[0] for l in known}
+    for l in rows_of(ROOT / "content/families.txt"):
+        c = l.split("|")
+        if l[0] == "=":
+            base = c[0][1:]
+        elif l[0] != "~" and c[0] + base not in have and len(c[0] + base) <= 10:
+            out.append(c[0] + base)
+    return out
+
+
 def write_words(areas, known, client=None):
     """New rows, each with the list it is for."""
     listed = "\n".join(f"{i}. {AREAS[a][0]}" + (f" (theme: {' or '.join(sorted(AREAS[a][1]))})" if AREAS[a][1] else "") for i, a in enumerate(areas))
-    prompt = WORDS_PROMPT.format(count=WORDS_PER_LIST, b1=B1_PER_LIST, areas=listed, rules=trends.RULES, known=", ".join(l.split("|")[0] for l in known))
+    prompt = WORDS_PROMPT.format(count=WORDS_PER_LIST, b1=B1_PER_LIST, areas=listed, rules=trends.RULES, verbs=", ".join(family_verbs(known)) or "none", known=", ".join(l.split("|")[0] for l in known))
     text = ask(prompt, trends.entries_model(), client)
     out, count = [], collections.Counter()
     area = {e["word"].strip(): areas[e["topic"]] for e in json.loads(text)["entries"] if 0 <= e["topic"] < len(areas)}

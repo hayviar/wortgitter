@@ -4,6 +4,7 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 
 - `core/`: grid generators (small grids and big black-and-white puzzles), speech comparison, spaced repetition, hints, quick round questions, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose). The level test (`core/.../LevelTest.kt`) recommends A1, A2 or B1 with at most 15 built-in questions
+- `content/families.txt`: verb families (machen: aufmachen, zumachen …), our own choice and sentences;
 - `content/words.txt`: bundled words; `content/trends.txt`: today's trend words; `content/news-words.txt`: every news word so far;
   `content/exam-b1.txt`: which words belong to the B1 exam section (our own choice, not an official list); `content/jobs.txt`: words for six jobs;
   `content/news-text.json`: the text of the day in easy German, written by AI from headlines;

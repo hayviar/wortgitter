@@ -66,7 +66,7 @@ fun GrammarRoundScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = if (isSmall()) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(vm::closeGrammarRound) { Icon(Icons.Filled.Close, s.back) }
-            Text("${if (vm.prepositionsOpen) s.prepositions else s.grammar} ${r.level}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text("${if (vm.familiesOpen) s.families else if (vm.prepositionsOpen) s.prepositions else s.grammar} ${r.level}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             if (q != null) Text("${r.index + 1}/${r.questions.size}", Modifier.padding(end = 8.dp), colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         }
         if (q == null) { GrammarResult(vm, r, s); return@Column }
@@ -109,7 +109,8 @@ fun GrammarRoundScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
 
 /** "die Äpfel", "er geht" or the whole sentence, without arrows and slashes. */
 internal fun spokenAnswer(i: GrammarItem) = when (i.topic) {
-    GrammarTopic.CASES, GrammarTopic.ARTICLE, GrammarTopic.PREPOSITION -> i.answered
+    GrammarTopic.CASES, GrammarTopic.ARTICLE, GrammarTopic.PREPOSITION, GrammarTopic.FAMILY_PREFIX -> i.answered
+    GrammarTopic.FAMILY_MEANING -> i.question.substringBefore("\n")
     GrammarTopic.PLURAL -> "die ${i.right}"
     GrammarTopic.COMPARISON -> i.right
     else -> "er ${i.right}"
@@ -129,7 +130,7 @@ private fun ColumnScope.GrammarResult(vm: GameViewModel, r: GrammarRound, s: Str
         }
     }
     Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(10.dp)) {
-        OutlinedButton(vm::closeGrammarRound, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(if (vm.prepositionsOpen) s.back else s.toTopics, textAlign = TextAlign.Center) }
+        OutlinedButton(vm::closeGrammarRound, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(if (vm.prepositionsOpen || vm.familiesOpen) s.back else s.toTopics, textAlign = TextAlign.Center) }
         Button({ vm.newGrammarRound(r.topic) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(s.anotherRound, textAlign = TextAlign.Center) }
     }
 }

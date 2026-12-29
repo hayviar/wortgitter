@@ -113,6 +113,33 @@ class PlayThroughTest {
         vm.newGrammarRound(GrammarTopic.PREPOSITION); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("prep-ar")
     }
 
+    @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun verbFamilies() {
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.EN, level = Level.A1); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        shot("fam-home"); rule.onNodeWithText(English.families).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-page")
+        rule.onNodeWithText("machen").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("aufmachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-machen")
+        rule.onNodeWithText("Mach bitte das Fenster auf!").assertExists(); rule.onNodeWithText(English.listen).performScrollTo().performClick(); assertEquals("aufmachen. Mach bitte das Fenster auf!", said.last())
+        rule.onNodeWithText(English.familyPrefixes).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-prefixes")
+        val (none, all) = vm.familyProgress(); assertEquals(0, none)
+        rule.onNodeWithText(English.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
+        val seen = mutableSetOf<GrammarTopic>()
+        repeat(10) { n ->
+            val i = vm.grammarRound!!.question!!.item; val answer = if (n == 0) i.wrong[0] else i.right
+            rule.onNode(hasText(answer) and hasClickAction()).performScrollTo().performClick(); rule.waitForIdle(); if (seen.add(i.topic)) shot("fam-${i.topic}")
+            rule.onNodeWithText(English.listen).performScrollTo().performClick(); assertFalse("___" in said.last() || "\n" in said.last())
+            rule.onNodeWithText(English.next).performClick(); rule.waitForIdle()
+        }
+        assertEquals(3, seen.size); shot("fam-done"); rule.onNodeWithText(English.back).performClick(); rule.waitForIdle()
+        assertEquals(9 to all, vm.familyProgress()); rule.onNodeWithText("9/$all").assertExists()
+        rule.onNodeWithContentDescription(English.back).performClick(); rule.waitForIdle(); rule.onNodeWithText(English.newGrid).assertExists()
+        vm.newGrammarRound(null); assertTrue(vm.grammarRound!!.questions.none { it.item.topic.name.startsWith("FAMILY") }); vm.closeGrammarRound()  // not in the usual grammar rounds
+        vm.openCard(vm.word("machen")!!); rule.waitForIdle(); rule.onNodeWithText("zumachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-card"); rule.onNodeWithText("Ich mache die Tür zu.").assertExists(); vm.closeCard()
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openFamilies(); rule.waitForIdle(); rule.onNodeWithText("machen").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("zumachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar"); rule.onNodeWithText(strings(AppLanguage.AR).familyPrefixes).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar-prefixes")
+        do { vm.newGrammarRound(null); val i = vm.grammarRound!!.question!!.item } while (i.topic != GrammarTopic.FAMILY_MEANING); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("fam-ar-meaning")
+    }
+
     @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi") fun grammarSmallPhone() {
         val vm = newModel(); vm.canSpeak = true
         rule.setContent { WortgitterApp(vm) {} }
@@ -199,7 +226,8 @@ class PlayThroughTest {
 
     @Test fun everyGrammarRuleIsTranslated() {
         val text = ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("grammar.txt").bufferedReader().readText()
-        assertEquals(Grammar.parse(text).map { it.rule }.toSet(), GrammarRules.rules.keys)
+        val families = Families.parse(ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("families.txt").bufferedReader().readText())
+        assertEquals((Grammar.parse(text) + families.questions(ClueLanguage.EN)).map { it.rule }.toSet(), GrammarRules.rules.keys)
         assertTrue(GrammarRules.rules.values.all { it.size == ClueLanguage.entries.size && it.toSet().size == it.size })
     }
 

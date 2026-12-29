@@ -6,6 +6,7 @@ import kotlinx.serialization.json.*
 import android.net.Uri
 import android.app.Application
 import android.content.Context
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.*
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
@@ -279,7 +280,7 @@ class GameViewModel(
     private var moves = 0
     /** The learner has gone to another tab. */
     fun moved() { moves++ }
-    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, levelTest != null, reading, reporting, moves)
+    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, familiesOpen, levelTest != null, reading, reporting, moves)
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
     fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {
@@ -562,6 +563,15 @@ class GameViewModel(
     fun openPrepositions() { grammarLevel = profile.level; prepositionsOpen = true }
     fun closePrepositions() { prepositionsOpen = false; sync() }
 
+    /** The page about verb families. Its questions are kept apart from the other grammar questions, but work the same way. */
+    val families = Families.parse(asset("families.txt"))
+    private val familyItems by derivedStateOf { families.questions(language) }
+    var familiesOpen by mutableStateOf(false); private set
+    var familyScroll = ScrollState(0); private set
+    fun openFamilies() { grammarLevel = profile.level; familyScroll = ScrollState(0); familiesOpen = true }
+    fun closeFamilies() { familiesOpen = false; sync() }
+    fun familyProgress() = familyItems.filter { it.level == grammarLevel }.let { Grammar.known(it, profile.grammar) to it.size }
+
     fun openGrammar() { grammarLevel = profile.level; grammarOpen = true }
     fun closeGrammar() { grammarOpen = false; sync() }
     fun chooseGrammarLevel(l: Level) { grammarLevel = l }
@@ -575,7 +585,7 @@ class GameViewModel(
         ?: dictionary[i.word]?.let { if (i.topic == GrammarTopic.CASES) it.sentenceIn(language) else it.translation(language) }
 
     fun newGrammarRound(t: GrammarTopic?) {
-        val questions = Grammar.pick(grammarItems, grammarLevel, t, profile.grammar, profile.progress.keys, today, Random(System.nanoTime()))
+        val questions = Grammar.pick(if (familiesOpen) familyItems else grammarItems, grammarLevel, t, profile.grammar, profile.progress.keys, today, Random(System.nanoTime()))
         grammarRound = GrammarRound(grammarLevel, t, questions)
     }
 
@@ -697,7 +707,7 @@ class GameViewModel(
     fun reportTitle(about: String): String {
         val name = about.substringAfter(": ")
         return when (about.substringBefore(": ")) {
-            "grammar" -> grammarItems.firstOrNull { it.key == name }?.answered ?: name
+            "grammar" -> (grammarItems + familyItems).firstOrNull { it.key == name }?.answered ?: name
             "nickname" -> name.substringBeforeLast(" (")
             "text" -> name.substringAfter(" ")
             else -> name.removeSuffix(" (news)")

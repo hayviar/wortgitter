@@ -218,6 +218,11 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
             Full(w.fullSentence, MaterialTheme.typography.titleSmall)
             Full(w.sentenceIn(vm.language), color = quiet)
             if (verb) WordForms(w, s)  // the tables are long, so they come after the example
+            vm.families.takeIf { verb }?.of(w.text)?.let { f ->
+                HorizontalDivider()
+                Full("${s.families}: ${f.base}", MaterialTheme.typography.labelMedium, quiet)
+                FamilyRows(vm, f, s, speak, w.text)
+            }
             if (w.synonyms.isNotEmpty()) {
                 HorizontalDivider()
                 Full(s.synonyms, MaterialTheme.typography.labelMedium, quiet)

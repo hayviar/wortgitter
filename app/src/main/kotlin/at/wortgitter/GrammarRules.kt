@@ -188,5 +188,20 @@ object GrammarRules {
             "لكثير من الأفعال والصفات حرف جر ثابت. تعلّمها معًا مع الحالة الإعرابية: warten auf + Akkusativ.",
             "Багато дієслів і прикметників мають сталий прийменник. Вчіть їх разом, з відмінком: warten auf + Akkusativ.",
             "Banyak kata kerja dan kata sifat punya preposisi tetap. Hafalkan bersama kasusnya: warten auf + Akkusativ."),
+        "FAM_SPLIT" to listOf(
+            "Prefixes like auf-, zu- and an- split off and go to the end: ich mache auf. In the Perfekt, ge stands in between: aufgemacht. They are stressed when you speak.",
+            "البادئات مثل ‎auf-‎ و‎zu-‎ و‎an-‎ تنفصل وتنتقل إلى آخر الجملة: ich mache auf. وفي Perfekt تأتي ge في الوسط: aufgemacht. ويقع النبر عليها عند النطق.",
+            "Префікси auf-, zu-, an- та подібні відокремлюються і стоять у кінці: ich mache auf. У Perfekt посередині стоїть ge: aufgemacht. На них падає наголос.",
+            "Awalan seperti auf-, zu-, dan an- terpisah dan pindah ke akhir kalimat: ich mache auf. Dalam Perfekt, ge berada di tengah: aufgemacht. Awalan ini mendapat tekanan."),
+        "FAM_FIXED" to listOf(
+            "The prefixes be-, ver-, er-, ent-, ge- and zer- never split off: ich verstehe. The Perfekt gets no extra ge: verstanden.",
+            "البادئات ‎be-‎ و‎ver-‎ و‎er-‎ و‎ent-‎ و‎ge-‎ و‎zer-‎ لا تنفصل أبدًا: ich verstehe. ولا تُضاف ge في Perfekt: verstanden.",
+            "Префікси be-, ver-, er-, ent-, ge- і zer- ніколи не відокремлюються: ich verstehe. У Perfekt ge не додається: verstanden.",
+            "Awalan be-, ver-, er-, ent-, ge-, dan zer- tidak pernah terpisah: ich verstehe. Dalam Perfekt tidak ditambahkan ge: verstanden."),
+        "FAM_BOTH" to listOf(
+            "über, unter, um and wieder can do both. Learn them with the verb: ich unterschreibe, but die Sonne geht unter.",
+            "أما über وunter وum وwieder فقد تنفصل أو لا تنفصل. تعلّمها مع الفعل: ich unterschreibe، ولكن die Sonne geht unter.",
+            "über, unter, um і wieder бувають і такими, і такими. Вчіть їх разом із дієсловом: ich unterschreibe, але die Sonne geht unter.",
+            "über, unter, um, dan wieder bisa terpisah atau tidak. Hafalkan bersama kata kerjanya: ich unterschreibe, tetapi die Sonne geht unter."),
     )
 }
