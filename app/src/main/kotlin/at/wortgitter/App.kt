@@ -360,10 +360,11 @@ private fun WordsScreen(vm: GameViewModel, s: Strings) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { vm.openCard(w) }.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(8.dp).fillMaxHeight().background(signColor(w.article)))
                 Column(Modifier.weight(1f).padding(12.dp)) {
-                    Text(listOfNotNull(w.article, w.text).joinToString(" ") + if (vm.isSaved(w)) " ★" else "", Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
+                    Text(listOfNotNull(w.article, w.text).joinToString(" "), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
                     Full(w.translation(vm.language), MaterialTheme.typography.bodyMedium)
                     Full(p?.let { s.nextReview(it.dueDay - vm.today) } ?: s.notPractised(w.level), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                 }
+                if (vm.isSaved(w)) Icon(BookmarkFilled, s.isSaved, Modifier.padding(end = 12.dp).size(20.dp), colors.primary)
                 if (p != null) Row(Modifier.padding(end = 14.dp), Arrangement.spacedBy(3.dp)) {
                     repeat(Scheduler.MASTERED_BOX) { i ->
                         Box(Modifier.size(9.dp).background(if (i < p.box) SignalYellow else colors.surfaceContainerHighest, RoundedCornerShape(2.dp)))

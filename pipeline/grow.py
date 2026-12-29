@@ -153,7 +153,7 @@ def possible_cases(w):
 
 def form_question(topic, level, w):
     """A question like those in grammar.txt, or None if the word is not suited."""
-    form = re.sub(r" \(.*?\)", "", w["form"])
+    form = re.sub(r" \(.*?\)", "", w["form"]).removeprefix("er/sie ")
     fits = {"ARTICLE": w["kind"] == "noun", "PLURAL": w["kind"] == "noun" and re.fullmatch(r"die \w+", form), "CASES": possible_cases(w),
             "COMPARISON": w["kind"] == "adj" and re.fullmatch(r"\w+, am \w+", form)}.get(topic, w["kind"] == "verb" and re.fullmatch(r"\w+( \w+)?, \w+( \w+)?, (hat|ist) \w+", form))
     if not fits:

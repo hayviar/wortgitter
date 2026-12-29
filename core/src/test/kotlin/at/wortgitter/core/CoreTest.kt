@@ -202,6 +202,37 @@ class CoreTest {
         }
     }
 
+    @Test fun wordForms() {
+        val all = words + WordFile.parseLenient(File(System.getProperty("contentDir"), "news-words.txt").readText())
+        fun forms(w: String) = Forms.verb(all.first { it.text == w })!!
+        val verbs = all.filter { it.kind == "verb" }
+        for (v in verbs) {
+            val f = assertNotNull(Forms.verb(v), v.text)
+            val (now, past, perfect) = v.form.substringBefore(" (").removePrefix("er/sie ").split(", ")
+            assertEquals(listOf(now, past, perfect), listOf(f.present[2], f.past[2], f.perfect[2]), v.text)
+        }
+        fun line(l: List<String?>) = l.joinToString(" ")
+        for ((v, now, past) in listOf(
+            Triple("sein", "bin bist ist sind seid sind", "war warst war waren wart waren"), Triple("haben", "habe hast hat haben habt haben", "hatte hattest hatte hatten hattet hatten"),
+            Triple("werden", "werde wirst wird werden werdet werden", "wurde wurdest wurde wurden wurdet wurden"), Triple("müssen", "muss musst muss müssen müsst müssen", "musste musstest musste mussten musstet mussten"),
+            Triple("können", "kann kannst kann können könnt können", "konnte konntest konnte konnten konntet konnten"), Triple("essen", "esse isst isst essen esst essen", "aß aßt aß aßen aßt aßen"),
+            Triple("warten", "warte wartest wartet warten wartet warten", "wartete wartetest wartete warteten wartetet warteten"), Triple("fahren", "fahre fährst fährt fahren fahrt fahren", "fuhr fuhrst fuhr fuhren fuhrt fuhren"),
+            Triple("braten", "brate brätst brät braten bratet braten", "briet brietest briet brieten brietet brieten"), Triple("laden", "lade lädst lädt laden ladet laden", "lud ludst lud luden ludet luden"),
+            Triple("handeln", "handle handelst handelt handeln handelt handeln", "handelte handeltest handelte handelten handeltet handelten"), Triple("feiern", "feiere feierst feiert feiern feiert feiern", "feierte feiertest feierte feierten feiertet feierten"),
+            Triple("spielen", "spiele spielst spielt spielen spielt spielen", "spielte spieltest spielte spielten spieltet spielten"),
+            Triple("tun", "tue tust tut tun tut tun", "tat tatest tat taten tatet taten"), Triple("waschen", "wasche wäschst wäscht waschen wascht waschen", "wusch wuschst wusch wuschen wuscht wuschen"),
+            Triple("wachsen", "wachse wächst wächst wachsen wachst wachsen", "wuchs wuchst wuchs wuchsen wuchst wuchsen"), Triple("öffnen", "öffne öffnest öffnet öffnen öffnet öffnen", "öffnete öffnetest öffnete öffneten öffnetet öffneten"),
+            Triple("nehmen", "nehme nimmst nimmt nehmen nehmt nehmen", "nahm nahmst nahm nahmen nahmt nahmen"), Triple("heißen", "heiße heißt heißt heißen heißt heißen", "hieß hießt hieß hießen hießt hießen"),
+        )) { assertEquals(now, line(forms(v).present), v); assertEquals(past, line(forms(v).past), v) }
+        assertEquals(listOf("ziehe um", "ziehst um", "zieht um", "ziehen um", "zieht um", "ziehen um"), forms("umziehen").present); assertEquals("bin umgezogen", forms("umziehen").perfect[0])
+        assertEquals(listOf(null, null, "passiert", null, null, "passieren"), forms("passieren").present); assertEquals("+ Dativ", forms("helfen").note)
+        for (n in all.filter { it.article != null }) assertNotNull(Forms.noun(n), "${n.text}: ${n.form}")
+        fun noun(w: String) = Forms.noun(all.first { it.text == w })!!
+        assertTrue(noun("Esel").same); assertFalse(noun("Kind").same); assertEquals(NounForms("die Milch", null, ""), noun("Milch"))
+        assertEquals(NounForms(null, "die Eltern", ""), noun("Eltern")); assertEquals(null, noun("Schulden").singular); assertEquals(NounForms("der Kunde", "die Kunden", "n-Deklination"), noun("Kunde"))
+        assertEquals(listOf("groß", "größer", "am größten"), Forms.adjective(all.first { it.text == "groß" })); assertNull(Forms.adjective(all.first { it.text == "vegan" })); assertEquals(3, Forms.adjective(all.first { it.text == "nass" })!!.size)
+    }
+
     @Test fun levelTest() {
         val items = Grammar.parse(File(System.getProperty("contentDir"), "grammar.txt").readText())
         for (lang in ClueLanguage.entries) repeat(100) { i ->

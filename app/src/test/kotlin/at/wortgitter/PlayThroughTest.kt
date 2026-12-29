@@ -185,6 +185,18 @@ class PlayThroughTest {
         rule.onNodeWithText(Arabic.levelUse(Level.A1)).performClick(); rule.waitForIdle(); assertEquals(Level.A1, vm.profile.level)
     }
 
+    @Test @Config(qualifiers = "w392dp-h1600dp-xhdpi") fun formsOnTheCard() {
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.AR, level = Level.B1); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) {} }
+        fun show(w: String) { vm.openCard(vm.word(w)!!); rule.waitForIdle(); shot("forms-${w.replace("ß", "ss").replace("ü", "ue")}") }
+        show("Esel"); rule.onNodeWithText(English.samePlural).assertExists(); rule.onNodeWithContentDescription(English.save).performClick(); rule.waitForIdle(); assertTrue(vm.isSaved(vm.word("Esel")!!)); shot("forms-saved")
+        show("Kind"); rule.onNodeWithText("die Kinder").assertExists(); show("Milch"); rule.onNodeWithText(English.noPlural).assertExists(); show("Eltern"); rule.onNodeWithText(English.onlyPlural).assertExists()
+        show("groß"); rule.onNodeWithText("am größten").assertExists()
+        show("umziehen"); listOf("ziehst um", "zogst um", "seid umgezogen").forEach { rule.onNodeWithText(it).assertExists() }
+        show("warten"); rule.onNodeWithText("warten auf + Akkusativ").assertExists()
+        vm.configure(app = AppLanguage.AR); show("überweisen"); vm.closeCard()
+    }
+
     @Test fun everyGrammarRuleIsTranslated() {
         val text = ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("grammar.txt").bufferedReader().readText()
         assertEquals(Grammar.parse(text).map { it.rule }.toSet(), GrammarRules.rules.keys)
@@ -214,7 +226,7 @@ class PlayThroughTest {
         tab(German.words); rule.waitForIdle()
         rule.onNodeWithText(German.search).performTextInput("tired"); shot("own-search")
         rule.onNodeWithText("müde").performClick(); rule.waitForIdle()
-        rule.onNodeWithText("☆ ${German.save}").performClick(); shot("own-card"); rule.onNodeWithText("★ ${German.isSaved}").assertExists()
+        rule.onNodeWithContentDescription(German.save).performClick(); shot("own-card"); assertTrue(rule.onAllNodesWithContentDescription(German.isSaved).fetchSemanticsNodes().isNotEmpty())
         assertEquals(listOf("müde"), vm.ownWords(OwnList.SAVED).map { it.text }); vm.toggleSaved(vm.word("müde")!!); assertEquals(emptyList<Word>(), vm.ownWords(OwnList.SAVED))
         vm.closeCard(); rule.onNode(hasSetTextAction()).performTextReplacement("qqq"); rule.waitForIdle(); rule.onNodeWithText(German.nothingFound).assertExists()
         rule.onNodeWithContentDescription(German.clear).performClick()

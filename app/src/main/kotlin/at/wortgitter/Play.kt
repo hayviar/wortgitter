@@ -204,17 +204,20 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
             }
             result?.let { Full(if (it) s.correct else s.wrongArticle(w.article!!), MaterialTheme.typography.titleMedium) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Full(w.translation(vm.language), MaterialTheme.typography.titleLarge)
-                    Text(w.form, Modifier.fillMaxWidth(), quiet, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
-                }
+                Text(w.translation(vm.language), Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.titleLarge)
                 if (vm.canSpeak) OutlinedButton({ speak("${w.article.orEmpty()} ${w.text}. ${w.fullSentence}") }) { Text(s.listen) }
+                val saved = vm.isSaved(w)
+                IconToggleButton(saved, { vm.toggleSaved(w) }) {
+                    Icon(if (saved) BookmarkFilled else BookmarkOutline, if (saved) s.isSaved else s.save, Modifier.size(28.dp), if (saved) MaterialTheme.colorScheme.primary else quiet)
+                }
             }
-            FilterChip(vm.isSaved(w), { vm.toggleSaved(w) }, { Text(if (vm.isSaved(w)) "★ ${s.isSaved}" else "☆ ${s.save}") })
+            val verb = w.kind == "verb"
+            if (!verb) WordForms(w, s)
             Full(w.definition)
             HorizontalDivider()
             Full(w.fullSentence, MaterialTheme.typography.titleSmall)
             Full(w.sentenceIn(vm.language), color = quiet)
+            if (verb) WordForms(w, s)  // the tables are long, so they come after the example
             if (w.synonyms.isNotEmpty()) {
                 HorizontalDivider()
                 Full(s.synonyms, MaterialTheme.typography.labelMedium, quiet)
