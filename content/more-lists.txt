@@ -1,4 +1,7 @@
-# 2026-12-28
+# 2026-12-29
 JOB_CARE|Hörgerät, Gebiss, stützen, schwindlig
 JOB_HOSPITALITY|Schüssel, decken, abräumen, vegan
 JOB_CLEANING|Putzmittel, feucht, entsorgen, bügeln
+JOB_CONSTRUCTION|befestigen, stabil, abreißen, Lastwagen
+JOB_RETAIL|einräumen, haltbar, Auswahl, Pfand
+JOB_CHILDCARE|beruhigen, Garderobe, kreativ, begleiten

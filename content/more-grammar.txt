@@ -1,4 +1,4 @@
-# 2026-12-28
+# 2026-12-29
 A1|ARTICLE|Balkon|___ Balkon|der|die;das|ART|||||
 A1|ARTICLE|Pullover|___ Pullover|der|die;das|ART|||||
 A1|ARTICLE|Supermarkt|___ Supermarkt|der|die;das|ART|||||
@@ -29,3 +29,33 @@ A1|PREPOSITION|beim-a6c43303|Ich kaufe das Brot immer ___ Bäcker.|beim|zum;ins;
 A1|PREPOSITION|am-8203141c|Mein Termin ist ___ 12. Mai.|am|im;um;in|PREP_TIME|am + Datum · an dem = am|My appointment is on 12 May.|موعدي في الثاني عشر من مايو.|Мій прийом призначено на 12 травня.|Janji temu saya tanggal 12 Mei.
 A1|PREPOSITION|durch-ae8a7e90|Wir fahren mit dem Auto ___ einen Tunnel.|durch|aus;bei;nach|PREP_ACC|durch + Akkusativ|We are driving through a tunnel.|نمرّ بالسيارة عبر نفق.|Ми їдемо машиною через тунель.|Kami naik mobil melewati sebuah terowongan.
 A1|PREPOSITION|im-4c4cabcf|Die Kinder spielen ___ Garten.|im|ins;zum;nach|PREP_WHERE|Wo? im Garten (Dativ) · in dem = im|The children are playing in the garden.|يلعب الأطفال في الحديقة.|Діти граються в саду.|Anak-anak bermain di kebun.
+A2|ARTICLE|Praktikum|___ Praktikum|das|der;die|ART_END|-um → das||||
+A2|ARTICLE|Teig|___ Teig|der|die;das|ART|||||
+A2|ARTICLE|Überstunde|___ Überstunde|die|der;das|ART|||||
+A2|ARTICLE|Vorspeise|___ Vorspeise|die|der;das|ART|||||
+A2|ARTICLE|Natur|___ Natur|die|der;das|ART|||||
+A2|PLURAL|Form|die Form → die ___|Formen|Förme;Forms;Former|PL_N|||||
+A2|PLURAL|Stadion|das Stadion → die ___|Stadien|Stadiöne;Stadionen;Stadions|PL_0|||||
+A2|PLURAL|Verband|der Verband → die ___|Verbände|Verbande;Verbanden;Verbands|PL_E|||||
+A2|PLURAL|Einkauf|der Einkauf → die ___|Einkäufe|Einkaufe;Einkaufen;Einkaufs|PL_E|||||
+A2|PLURAL|Ziel|das Ziel → die ___|Ziele|Zielen;Ziels;Zieler|PL_E|||||
+A2|PERFECT|sparen|sparen → er/sie/es ___|hat gespart|hat gesparen;ist gesparen;hat sparen|PERF_T|sparen – sparte – hat gespart||||
+A2|PERFECT|passen|passen → er/sie/es ___|hat gepasst|hat gepassen;ist gepassen;hat passen|PERF_T|passen – passte – hat gepasst||||
+A2|PERFECT|abgeben|abgeben → er/sie/es ___|hat abgegeben|hat geabgeben;hat abgegebt;ist abgegebt|PERF_SEP|abgeben – gab ab – hat abgegeben||||
+A2|PERFECT|turnen|turnen → er/sie/es ___|hat geturnt|hat geturnen;ist geturnen;hat turnen|PERF_T|turnen – turnte – hat geturnt||||
+A2|PERFECT|glauben|glauben → er/sie/es ___|hat geglaubt|hat geglauben;ist geglauben;hat glauben|PERF_T|glauben – glaubte – hat geglaubt||||
+A2|COMPARISON|froh|froh → ___ als …|froher|mehr froh;am frohesten;mehr froher|COMP_ER|froh – froher – am frohesten||||
+A2|COMPARISON|brav|brav → ___ als …|braver|mehr brav;am bravsten;mehr braver|COMP_ER|brav – braver – am bravsten||||
+A2|COMPARISON|echt|echt → ___ als …|echter|mehr echt;am echtesten;mehr echter|COMP_ER|echt – echter – am echtesten||||
+A2|COMPARISON|klug|klug → ___ als …|klüger|kluger;mehr klug;am klügsten|COMP_UML|klug – klüger – am klügsten||||
+A2|COMPARISON|böse|böse → ___ als …|böser|böseer;mehr böse;am bösesten|COMP_UML|böse – böser – am bösesten||||
+A2|CASES|Tor|In der letzten Minute fällt ___ Tor. (das Tor)|das|dem;der;die|CASE_N|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+A2|CASES|Stimmung|Auf der Party war ___ Stimmung super, alle haben getanzt. (die Stimmung)|die|der;das;den|CASE_N|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Datei|Bitte speichern Sie ___ Datei auf dem Computer. (die Datei)|die|der;das;den|CASE_A|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+A2|CASES|Quiz|Am Abend schauen wir ___ Quiz im Fernsehen. (das Quiz)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+A2|CASES|Tour|Wir machen ___ Tour mit dem Rad. (die Tour)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+A2|PREPOSITION|ohne-3c4a677a|Ich kann ___ meine Brille nichts lesen.|ohne|mit;aus;bei|PREP_ACC|ohne + Akkusativ|I can't read anything without my glasses.|لا أستطيع قراءة أي شيء من دون نظارتي.|Я нічого не можу прочитати без окулярів.|Saya tidak bisa membaca apa-apa tanpa kacamata saya.
+A2|PREPOSITION|von-ce40b9c0|Diese Kette habe ich ___ meiner Oma bekommen.|von|für;durch;ohne|PREP_DAT|von + Dativ · bekommen von (Person)|I got this necklace from my grandma.|حصلت على هذه القلادة من جدتي.|Цей ланцюжок я отримала від бабусі.|Kalung ini saya dapat dari nenek saya.
+A2|PREPOSITION|neben-2aeaca08|Im Deutschkurs sitze ich ___ meiner Freundin.|neben|zu;um;durch|PREP_WHERE|Wo? neben meiner Freundin (Dativ)|In the German course I sit next to my friend.|في دورة اللغة الألمانية أجلس بجانب صديقتي.|На курсі німецької я сиджу поруч із подругою.|Di kursus bahasa Jerman saya duduk di sebelah teman saya.
+A2|PREPOSITION|in-a06c70bb|Häng deine Jacke bitte ___ den Kasten!|in|nach;aus;bei|PREP_WHERETO|Wohin? in den Kasten (Akkusativ)|Please hang your jacket in the wardrobe!|علّق سترتك في الخزانة من فضلك!|Повісь, будь ласка, свою куртку в шафу!|Tolong gantung jaketmu di dalam lemari!
+A2|PREPOSITION|zum-5b024da1|Dieser Bus fährt direkt ___ Stadion.|zum|nach;in;aus|PREP_GO|zu + Dativ · zu dem = zum|This bus goes directly to the stadium.|تذهب هذه الحافلة مباشرة إلى الملعب.|Цей автобус їде прямо до стадіону.|Bus ini langsung menuju stadion.
