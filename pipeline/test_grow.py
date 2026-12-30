@@ -66,12 +66,13 @@ class Tests(unittest.TestCase):
         kept = grow.checked(rows, words, random.Random(1), c)
         self.assertEqual(["Kind", "Panne"], [r[2] for r in kept]); self.assertEqual("CASE_A", kept[1][6])
         self.assertNotIn("solution", sent[0].lower())
+        c, sent = client({"answers": []}); grow.checked([grow.form_question("PAST", "B1", WORD["wählen"])], WORDS, random.Random(1), c); self.assertIn("(Präteritum)", sent[0])
         for wrong in ("G", ""):  # not possible for this article, or missing
             self.assertEqual([], grow.checked(rows[3:], words, random.Random(1), client({"answers": [a(0, "eine", case=wrong)]})[0]))
 
     def test_a_day_of_grammar(self):
         def solve(prompt):  # the right options are known from the real rows
-            return {"answers": [dict(number=int(n), correct=[o for o in opts.split(" / ") if (q, o) in right], case=case.get(q, "")) for n, q, opts in re.findall(r"^(\d+)\. (.*?)   Options: (.*)$", prompt, re.M)]}
+            return {"answers": [dict(number=int(n), correct=[o for o in opts.split(" / ") if (re.sub(r" \((Präsens|Perfekt|Präteritum)\)$", "", q), o) in right], case=case.get(q, "")) for n, q, opts in re.findall(r"^(\d+)\. (.*?)   Options: (.*)$", prompt, re.M)]}
         right, case, real = set(), {}, grow.checked
         def spy(rows, words, rnd, client=None):
             right.update((r[3], r[4]) for r in rows); case.update({r[3]: r[6][-1] for r in rows if r[1] == "CASES"}); return real(rows, words, rnd, client)

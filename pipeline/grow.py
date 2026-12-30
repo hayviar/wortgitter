@@ -285,7 +285,8 @@ def checked(rows, words, rnd, client=None):
     def shown(i, r):
         options = [r[4], *r[5].split(";")]
         rnd.shuffle(options)
-        return f"{i}. {r[3]}   Options: {' / '.join(options)}"
+        tense = {"PRESENT": " (Präsens)", "PERFECT": " (Perfekt)", "PAST": " (Präteritum)"}.get(r[1], "")  # the app names it above the question
+        return f"{i}. {r[3]}{tense}   Options: {' / '.join(options)}"
     text = ask(CHECK_PROMPT.format(questions="\n".join(shown(i, r) for i, r in enumerate(rows))), check_model(), client)
     answers = {a.number: a for a in check_model().model_validate_json(text).answers}
     by_name, good = {w["word"]: w for w in words}, []
