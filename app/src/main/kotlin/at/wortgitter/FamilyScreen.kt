@@ -56,7 +56,7 @@ fun FamilyScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
                 Full(GrammarRules.text("FAM_FIXED", vm.language), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
                 Full(GrammarRules.text("FAM_BOTH", vm.language), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
             }
-            vm.families.all.forEach { f -> key(f.base) { Fold(f.base, open == f.base, { open = if (open == f.base) "" else f.base }, "${f.members.size}") { FamilyRows(vm, f, s, speak) } } }
+            vm.families.all.forEach { f -> key(f.base) { Fold(f.base, open == f.base, { open = if (open == f.base) "" else f.base }, "${f.verbs.size}") { FamilyRows(vm, f, s, speak) } } }
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -73,31 +73,36 @@ private fun Fold(title: String, open: Boolean, toggle: () -> Unit, note: String 
     if (open) content()
 }
 
-/** The verbs of a family. A tap on one shows its forms and an example. [current] is the word whose card is open. */
+/** The verbs of a family. A tap on one shows its forms and an example for each meaning. [current] is the word whose card is open. */
 @Composable
 internal fun FamilyRows(vm: GameViewModel, f: Family, s: Strings, speak: (String) -> Unit, current: String = "") {
     val colors = MaterialTheme.colorScheme
     var open by rememberSaveable(f.base) { mutableStateOf("") }
-    f.members.filter { it.verb != current }.forEach { m ->
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = if (open == m.verb) "" else m.verb }.padding(vertical = 6.dp), Arrangement.spacedBy(4.dp)) {
+    // For the word whose card is open, the card shows one meaning only, so further ones are listed here.
+    f.verbs.filter { (verb, all) -> verb != current || all.size > 1 }.forEach { (verb, all) ->
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = if (open == verb) "" else verb }.padding(vertical = 6.dp), Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(marked("[${m.prefix}]${m.base}"), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                    Full(m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium)
+                    Text(marked("[${all[0].prefix}]${f.base}"), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
+                    if (open != verb) all.forEachIndexed { i, m -> Full(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium) }
                 }
-                Text("${m.level}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text("${all.minOf { it.level }}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
-            if (open == m.verb) {
+            if (open == verb) all.forEachIndexed { i, m ->
+                Full(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium)
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    if (m.use.isNotEmpty()) Text(m.use, Modifier.fillMaxWidth(), colors.primary, style = MaterialTheme.typography.bodyMedium)
                     Text(m.forms, Modifier.fillMaxWidth(), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     Text(marked(m.marked), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
                 }
                 Full(m.sentences[vm.language.ordinal], MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
-                if (vm.canSpeak) OutlinedButton({ speak("${m.verb}. ${m.sentence}") }) { Text(s.listen) }
+                if (vm.canSpeak) OutlinedButton({ speak("$verb. ${m.sentence}") }) { Text(s.listen) }
             }
         }
     }
 }
+
+private fun number(i: Int, all: List<Member>) = if (all.size > 1) "${i + 1}. " else ""
 
 /** The part in [brackets] stands out. */
 @Composable

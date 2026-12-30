@@ -19,8 +19,8 @@ WORD = {w["word"]: w for w in WORDS}
 ENTRY = dict(word="Piste", level="A2", kind="noun", article="die", form="die Pisten", theme="sport", en="slope", ar="منحدر", definition="Dort fährt man Ski.",
              sentence="Die [Piste] ist offen.", sentence_en="It is open.", sentence_ar="مفتوح.", uk="траса", sentence_uk="Відкрита.", id="lintasan",
              sentence_id="Buka.", synonyms=[], topic=0, topic_label="")
-VERB = dict(base="machen", prefix="ab", present="macht", past="machte", participle="gemacht", splits=True, aux="hat", level="A2", en="to agree", ar="يتفق", uk="домовлятися",
-            id="menyepakati", sentence="Wir machen einen Termin [ab].", wrong=["zu", "auf", "mit"], similar=["zumachen", "Unsinn"], sentence_en="We agree on a date.",
+VERB = dict(base="machen", prefix="ab", splits=True, aux="hat", level="A2", en="to agree", ar="يتفق", uk="домовлятися",
+            id="menyepakati", sentence="Wir machen einen Termin [ab].", wrong=["zu", "auf", "mit"], similar=["zumachen", "Unsinn"], use="einen Termin abmachen", sentence_en="We agree on a date.",
             sentence_ar="نتفق.", sentence_uk="Ми домовляємося.", sentence_id="Kami sepakat.")
 PREP = dict(sentence="Sie fährt [mit] dem Rad.", wrong=["für", "um", "durch"], rule="DAT", detail="mit + Dativ", en="e", ar="a", uk="u", id="i")
 
@@ -96,33 +96,38 @@ class Tests(unittest.TestCase):
         right, real = set(), grow.checked
         def spy(rows, *a):
             right.update((r[3], r[4]) for r in rows); return real(rows, *a)
-        heben = dict(base="heben", present="hebt", past="hob", participle="gehoben")
-        new = [{**VERB, **heben, "prefix": p, "sentence": f"Er hebt es [{p}].", "wrong": ["um", "vor", "los"]} for p in ("auf", "ab", "hoch")]
-        bad = [{**VERB, "prefix": "zu", "sentence": "Mach [zu]!", "wrong": ["um", "ab", "an"]}, {**VERB, "prefix": "vor"}, {**VERB, "prefix": "um", "sentence": "Mach [um]!", "ar": "x"},
-               {**VERB, "base": "gehen", "prefix": "ab", "sentence": "Er geht [ab]."}, {**VERB, "base": "legen", "prefix": "ab", "sentence": "Er legt es [ab]."}]
-        run = lambda verbs, fresh, *wrong: grow.write_families(fam, ["machen", "legen"], fresh, {"abmachen": "B1"}, random.Random(1), client({"verbs": verbs}, solve(*wrong))[0])
+        source = grow.verbs_source()
+        new = [{**VERB, "base": "heben", "prefix": p, "sentence": f"Er hebt es [{p}].", "wrong": ["um", "vor", "los"]} for p in ("auf", "ab", "an")]
+        deal = {**VERB, "base": "gehen", "prefix": "um", "aux": "ist", "en": "to go round", "sentence": "Ein Virus geht [um].", "wrong": ["ab", "zu", "an"]}
+        bad = [{**VERB, "prefix": "zu", "en": "to close", "sentence": "Mach [zu]!", "wrong": ["um", "ab", "an"]}, {**VERB, "prefix": "vor"}, {**VERB, "prefix": "an", "sentence": "Mach [an]!", "ar": "x"},
+               {**VERB, "prefix": "auf", "splits": False, "sentence": "Er [auf]macht."}, {**VERB, "prefix": "aus", "aux": "ist", "sentence": "Es macht [aus].", "wrong": ["um", "ab", "an"]},
+               {**VERB, "base": "stellen", "prefix": "ab", "sentence": "Er stellt es [ab]."}, {**VERB, "base": "legen", "prefix": "quer", "sentence": "Er legt es [quer]."}]
+        run = lambda verbs, fresh, *wrong: grow.write_families(fam, ["machen", "gehen", "legen"], fresh, {"abmachen": "B1"}, source, random.Random(1), client({"verbs": verbs}, solve(*wrong))[0])
+        names = lambda rows: [r[2].split("|")[0] + r[0] for r in rows]
         with mock.patch.object(grow, "checked", spy):
-            rows = run([VERB, *bad, *new], True)
-            self.assertEqual(["abmachen", "ablegen", "aufheben", "abheben", "hochheben"], [r[2].split("|")[0] + r[0] for r in rows])
-            self.assertEqual("ab|B1|t|hat|to agree|يتفق|домовлятися|menyepakati|Wir machen einen Termin [ab].|zu;auf;mit|We agree on a date.|نتفق.|Ми домовляємося.|Kami sepakat.|zumachen", rows[0][2])
+            rows = run([VERB, *bad, *new, deal], "heben")
+            self.assertEqual(["abmachen", "umgehen", "aufheben", "abheben", "anheben"], names(rows))
+            self.assertEqual("ab|B1|t|hat|to agree|يتفق|домовлятися|menyepakati|Wir machen einen Termin [ab].|zu;auf;mit|We agree on a date.|نتفق.|Ми домовляємося.|Kami sepakat.|zumachen|einen Termin abmachen", rows[0][2])
             self.assertEqual("=heben|hebt|hob|gehoben", rows[2][1])
-            self.assertEqual(["abmachen"], [r[2].split("|")[0] + r[0] for r in run([VERB, *new], True, "hochheben")])  # too few for a new family
-            self.assertEqual(["abmachen"], [r[2].split("|")[0] + r[0] for r in run([VERB, *new], False)])
+            self.assertEqual(["abmachen"], names(run([VERB, *new], "heben", "anheben")))  # too few for a new family
+            self.assertEqual(["abmachen"], names(run([VERB, *new], None)))
+            self.assertEqual(["abmachen"], names(run([VERB, deal], None, "What does umgehen mean")))  # not clear which meaning it is
             with tempfile.TemporaryDirectory() as d, mock.patch.object(grow, "FAMILIES", Path(d, "f.txt")), mock.patch.object(grow, "write_families", lambda *a: rows):
-                grow.add_families(); self.assertTrue(grow.done(grow.FAMILIES)); self.assertEqual({"machen": 1, "legen": 1, "heben": 3}, {b: len(m) for b, (_, m) in grow.families_of(grow.FAMILIES).items()})
-        q = grow.family_questions("stehen", "=stehen|steht|stand|gestanden", "ver|A1|u|hat|to understand|a|u|i|Ich [ver]stehe dich.|be;ent;zer|I understand you.|a|u|i|")
-        self.assertEqual([("ver", "be;ent;zer"), ("versteht", "steht ver"), ("hat verstanden", "ist verstanden;hat vergestanden")], [tuple(r[4:6]) for r in q])
+                grow.add_families(); self.assertTrue(grow.done(grow.FAMILIES)); self.assertEqual({"machen": 1, "gehen": 1, "heben": 3}, {b: len(m) for b, (_, m) in grow.families_of(grow.FAMILIES).items()})
+        q = grow.family_questions("stehen", "=stehen|steht|stand|gestanden", "ver|A1|u|hat|to understand|a|u|i|Ich [ver]stehe dich.|be;ent;zer|I understand you.|a|u|i|", ["to get on; to like"])
+        self.assertEqual([("ver", "be;ent;zer"), ("versteht", "steht ver"), ("hat verstanden", "ist verstanden;hat vergestanden"), ("to understand", "to get on, to like")], [tuple(r[4:6]) for r in q])
 
-    def test_our_families_pass_the_same_rules(self):
-        fam = grow.families_of(grow.ROOT / "content/families.txt")
-        for base, (head, rows) in fam.items():
+    def test_our_families_agree_with_the_dictionary(self):
+        source, seen = grow.verbs_source(), set()
+        for base, (head, rows) in grow.families_of(grow.ROOT / "content/families.txt", grow.FAMILIES).items():
             for r in rows:
-                c, h = r.split("|"), head[1:].split("|")
-                v = types.SimpleNamespace(base=base, prefix=c[0], present=h[1], past=h[2], participle=h[3], splits=c[2] == "t", aux=c[3], level=c[1], en=c[4], ar=c[5], uk=c[6], id=c[7],
-                                          sentence=c[8], wrong=c[9].split(";"), similar=[], sentence_en=c[10], sentence_ar=c[11], sentence_uk=c[12], sentence_id=c[13])
-                for known in (fam, {}):
-                    row = grow.family_row(v, known, {})
-                    self.assertEqual((base, head, r + "|"), row)
+                c = (r + "||").split("|")
+                v = types.SimpleNamespace(base=base, prefix=c[0], splits=c[2] == "t", aux=c[3], level=c[1], en=c[4], ar=c[5], uk=c[6], id=c[7],
+                                          sentence=c[8], wrong=c[9].split(";"), similar=[], use=c[15], sentence_en=c[10], sentence_ar=c[11], sentence_uk=c[12], sentence_id=c[13])
+                self.assertEqual((base, head, "|".join([*c[:14], "", c[15]])), grow.family_row(v, source), r)
+                self.assertNotIn((c[0] + base, c[4]), seen); seen.add((c[0] + base, c[4]))
+        for verb in ("ausmachen", "umgehen", "vorstellen", "umziehen", "aufnehmen"):
+            self.assertGreater(sum(v == verb for v, _ in seen), 1, verb)
 
     def test_a_failed_part_is_tried_again(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.multiple(grow, LISTS=Path(d, "l"), GRAMMAR=Path(d, "g"), FAMILIES=Path(d, "f")), mock.patch.dict(grow.os.environ, {"ANTHROPIC_API_KEY": "x"}):
@@ -135,7 +140,7 @@ class Tests(unittest.TestCase):
         rows = [r.split("|") for r in trends.rows_of(grow.GRAMMAR)]
         self.assertTrue(all(len(r) == 12 and r[1] in grow.TOPICS[r[0]] for r in rows))
         self.assertTrue(all(l.split("|")[0] in grow.AREAS for l in trends.rows_of(grow.LISTS)))
-        self.assertTrue(all(len(r.split("|")) == 15 for _, rows in grow.families_of(grow.FAMILIES).values() for r in rows))
+        self.assertTrue(all(len(r.split("|")) in (15, 16) for _, rows in grow.families_of(grow.FAMILIES).values() for r in rows))
 
 
 if __name__ == "__main__":

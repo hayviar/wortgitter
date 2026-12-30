@@ -120,6 +120,8 @@ class PlayThroughTest {
         shot("fam-home"); rule.onNodeWithText(English.families).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-page")
         rule.onNodeWithText("machen").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("aufmachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-machen")
         rule.onNodeWithText("Mach bitte das Fenster auf!").assertExists(); rule.onNodeWithText(English.listen).performScrollTo().performClick(); assertEquals("aufmachen. Mach bitte das Fenster auf!", said.last())
+        rule.onNodeWithText("ausmachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-meanings"); rule.onNodeWithText("2. to arrange, to agree on").assertExists(); rule.onNodeWithText("Wir haben einen Termin für Montag ausgemacht.").assertExists()
+        rule.onNodeWithText("gehen").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("umgehen").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("umgeht, umging, hat umgangen").performScrollTo(); shot("fam-umgehen")
         rule.onNodeWithText(English.familyPrefixes).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-prefixes")
         val (none, all) = vm.familyProgress(); assertEquals(0, none)
         rule.onNodeWithText(English.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
@@ -136,7 +138,7 @@ class PlayThroughTest {
         vm.newGrammarRound(null); assertTrue(vm.grammarRound!!.questions.none { it.item.topic.name.startsWith("FAMILY") }); vm.closeGrammarRound()  // not in the usual grammar rounds
         vm.openCard(vm.word("machen")!!); rule.waitForIdle(); rule.onNodeWithText("zumachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-card"); rule.onNodeWithText("Ich mache die Tür zu.").assertExists(); vm.closeCard()
         vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openFamilies(); rule.waitForIdle(); rule.onNodeWithText("machen").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("zumachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar"); rule.onNodeWithText(strings(AppLanguage.AR).familyPrefixes).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar-prefixes")
+        rule.onNodeWithText("zumachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar"); rule.onNodeWithText("ausmachen").performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar-meanings"); rule.onNodeWithText(strings(AppLanguage.AR).familyPrefixes).performScrollTo().performClick(); rule.waitForIdle(); shot("fam-ar-prefixes")
         do { vm.newGrammarRound(null); val i = vm.grammarRound!!.question!!.item } while (i.topic != GrammarTopic.FAMILY_MEANING); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("fam-ar-meaning")
     }
 
@@ -160,7 +162,7 @@ class PlayThroughTest {
         vm.useAdded("# 2026-12-29\nJOB_CARE|Tisch, Gibtesnicht\nEXAM_OFFICE|Apfel\nJOB_NEW|Tisch",
             "# 2026-12-29\n$row\n$row\n${row.replace("PREP_DAT", "PREP_NEW").replace("1a2b", "2")}\nA2|NEWTOPIC|x|___|a|b;c;d|ART|\nbroken|row\n${row.replace("für;", "mit;").replace("1a2b", "3")}",
             "# 2026-12-30\n=machen|macht|machte|gemacht\nab|A2|t|hat|to agree|a|b|c|Wir machen einen Termin [ab].|zu;auf;mit|We agree on a date.|a|b|c|\nzu|A1|t|hat|x|a|b|c|Zu [zu].|ab;auf;mit|x|a|b|c|\n=heben|hebt|hob|gehoben\nauf|A2|t|hat|to pick up|a|b|c|Heb das Papier [auf]!|zu;mit;aus|Pick up the paper!|a|b|c|")
-        assertEquals(verbs + 2, vm.families.verbs.size); assertEquals("abmachen", vm.families.of("machen")!!.members.last().verb); assertEquals("heben", vm.families.all.last().base)
+        assertEquals(verbs + 2, vm.families.verbs.size); vm.families.of("machen")!!.verbs.let { assertEquals(1, it.getValue("abmachen").size); assertEquals("x", it.getValue("zumachen").last().meanings[0]) }; assertEquals("heben", vm.families.all.last().base)
         assertEquals(care + 1, vm.jobTotal(JobArea.CARE)); assertEquals(office + 1, vm.examTotal(ExamArea.OFFICE)); assertEquals(exam + 1, vm.examTotal(ExamArea.ALL))
         assertEquals(n + 1, vm.grammarTotal(GrammarTopic.PREPOSITION))
     }
@@ -174,8 +176,9 @@ class PlayThroughTest {
         val all = Grammar.parse(text("grammar.txt")) + items; assertEquals(all.size, all.map { it.key }.toSet().size)
         val known = (WordFile.parse(text("words.txt")) + WordFile.parseLenient(text("news-words.txt"))).map { it.text }.toSet()
         assertEquals(emptySet<String>(), items.filter { it.topic != GrammarTopic.PREPOSITION }.map { it.word }.toSet() - known)
-        val own = Families.parse(text("families.txt")).verbs; val more = text("more-families.txt")
-        assertEquals(own.size + more.lines().count { "|" in it && it[0] !in "=#" }, Families.parse(text("families.txt") + "\n" + more).verbs.size)
+        fun meanings(text: String) = Families.parse(text).all.sumOf { it.members.size }
+        val more = text("more-families.txt")
+        assertEquals(meanings(text("families.txt")) + more.lines().count { "|" in it && it[0] !in "=#" }, meanings(text("families.txt") + "\n" + more))
         val lists = MoreWords.parse(text("more-lists.txt")); assertEquals(emptySet<String>(), lists.values.flatten().toSet() - known)
         assertEquals(emptySet<String>(), lists.keys - ExamArea.entries.map { "EXAM_$it" }.toSet() - JobArea.entries.map { "JOB_$it" }.toSet())
     }
