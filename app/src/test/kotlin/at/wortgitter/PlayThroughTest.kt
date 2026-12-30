@@ -255,6 +255,22 @@ class PlayThroughTest {
         rule.onNodeWithContentDescription(German.gridDown).assertDoesNotExist()
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun movingBetweenWords() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        tallGrid(vm); fun word() = vm.entries[vm.selected].word.text
+        fun solve() { vm.entries[vm.selected].let { e -> e.cells.zip(e.word.answer.toList()).forEach { (c, ch) -> if (!vm.entries[vm.selected].slot.solved && vm.cursor == c) vm.type(ch) } }; assertNotNull(vm.card); vm.closeCard() }
+        // After a solved word comes the next open one; skipped words come after the last one
+        vm.select(0); vm.step(1); vm.step(1); assertEquals("Atem", word()); solve(); assertEquals("betreuen", word())
+        vm.select(6); solve(); assertEquals("trösten", word())
+        // A number opens the word that starts there, also while a word across it is open; the same cell again goes back
+        rule.onNodeWithContentDescription("1/4 ").performClick(); assertEquals("Rollator", word()); rule.onNodeWithContentDescription("1/4 ").performClick(); assertEquals("trösten", word())
+        rule.onNodeWithContentDescription("1/7 ").performClick(); assertEquals("Therapie", word())
+        vm.select(0); vm.type('T'); assertEquals(0 to 3, vm.cursor); vm.tap(0 to 3); assertEquals("Rollator", word())  // the app had put the cursor on the number
+        vm.select(0); vm.tap(0 to 5); assertEquals("trösten", word())
+        vm.select(5); vm.tap(2 to 6); assertEquals("Therapie", word()); vm.tap(2 to 6); assertEquals("heben", word())  // no number: stays, then switches
+    }
+
     @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun ownWordsAndSearch() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
         rule.setContent { WortgitterApp(vm) {} }

@@ -19,8 +19,8 @@ class CoreTest {
 
     @Test fun currentTrendFileIsFullyReadable() {
         val feed = WordFile.parse(File(System.getProperty("contentDir"), "trends.txt").readText())
-        println("trend words accepted: ${feed.size}")
-        assertTrue(feed.isNotEmpty() && feed.all { it.trendTopic != null && it.trendUrl != null })
+        println("trend words accepted: ${feed.size}")  // a trend from X may have no article to link to
+        assertTrue(feed.isNotEmpty() && feed.all { it.trendTopic != null } && feed.count { it.trendUrl == null } <= feed.size / 4)
     }
 
     @Test fun newsCollectionIsReadable() {
@@ -153,15 +153,33 @@ class CoreTest {
         }
     }
 
-    @Test fun reviewsTakeSeventyPercentAndTrendsComeFirst() {
+    @Test fun reviewsComeBeforeNewWordsAndTrendsComeFirst() {
         val a1 = words.filter { it.level == Level.A1 }
         val progress = a1.take(20).associate { it.text to Progress(1, 100, 1) }
         val trend = words.filter { it.level == Level.A2 }.take(2).map { it.copy(trendTopic = "x") }
         val pick = Planner.pick(words, trend, progress, Level.A1, 101)
-        assertEquals(6, pick.count { it.text in progress })
-        assertEquals(2, pick.count { it.trendTopic != null })
+        assertEquals(8, pick.count { it.text in progress }); assertEquals(1, pick.count { it.trendTopic != null })
+        val few = Planner.pick(words, trend, progress.entries.take(4).associate { it.toPair() }, Level.A1, 101); assertEquals(4, few.count { it.text in progress }); assertEquals(2, few.count { it.trendTopic != null })
         val b1 = words.filter { it.level == Level.B1 }.map { it.copy(trendTopic = "x") }
         assertTrue(Planner.pick(words, b1, emptyMap(), Level.A1, 1).none { it.level == Level.B1 })
+    }
+
+    @Test fun unknownWordsComeBackFirst() {
+        val a1 = words.filter { it.level == Level.A1 }; val day = 20000L
+        // Five words were not known in the previous grid, three in an earlier one of the same day; many others are due
+        val last = a1.take(5).map { it.text }.toSet(); val earlier = a1.drop(5).take(3).map { it.text }.toSet()
+        var progress = (last + earlier).associateWith { Scheduler.review(null, 0, true, day) } + a1.drop(20).take(30).associate { it.text to Progress(2, day - 9, 3) }
+        fun pick(d: Long, avoid: Set<String>) = Planner.pick(words, emptyList(), progress, Level.A1, d, avoid = avoid).map { it.text }.toSet()
+        pick(day, last).let { assertTrue(it.containsAll(earlier)); assertTrue(it.none { w -> w in last }); assertEquals(1, it.count { w -> w !in progress }) }
+        pick(day, earlier).let { assertTrue(it.containsAll(last)) }
+        // Solved without help on the same day: known for today, asked again tomorrow
+        val w = earlier.first(); val solved = Scheduler.review(progress[w], 0, false, day); assertEquals(Progress(1, day + 1, 2, 1), solved)
+        assertEquals(1, Scheduler.review(solved, 0, false, day).box); assertEquals(0, Scheduler.review(progress[w], 1, false, day).box)
+        progress = progress + (w to solved); assertFalse(w in pick(day, last))
+        assertTrue(pick(day + 1, emptySet()).containsAll(last + earlier - w))  // the next day before all other due words
+        val wanted = Planner.wanted(words, emptyList(), progress, Level.A1, day, last)
+        fun weight(t: String) = wanted.getValue(words.first { it.text == t }.answer)
+        assertEquals(listOf(12, -8, 9), listOf(weight((earlier - w).first()), weight(last.first()), weight(a1[20].text)))
     }
 
     @Test fun anyNumberOfGridsPerDay() {

@@ -147,12 +147,17 @@ class Tests(unittest.TestCase):
         for verb in ("ausmachen", "umgehen", "vorstellen", "umziehen", "aufnehmen"):
             self.assertGreater(sum(v == verb for v, _ in seen), 1, verb)
 
-    def test_a_failed_part_is_tried_again(self):
+    def test_the_parts_take_turns_and_a_failed_one_is_tried_again(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.multiple(grow, LISTS=Path(d, "l"), GRAMMAR=Path(d, "g"), FAMILIES=Path(d, "f")), mock.patch.dict(grow.os.environ, {"ANTHROPIC_API_KEY": "x"}):
-            words, broken, works = mock.Mock(side_effect=lambda: grow.write(grow.LISTS, [])), mock.Mock(side_effect=RuntimeError("overloaded")), mock.Mock()
-            with mock.patch.multiple(grow, add_words=words, add_grammar=broken, add_families=mock.Mock()): grow.main()
-            with mock.patch.multiple(grow, add_words=words, add_grammar=works, add_families=mock.Mock()): grow.main()
-            self.assertEqual((1, 1, 1), (words.call_count, broken.call_count, works.call_count))
+            for path in (grow.LISTS, grow.GRAMMAR, grow.FAMILIES): path.write_text("# 2026-01-01\n=a|b\nc|d\n", "utf-8")
+            for day in range(3):
+                parts = {n: mock.Mock() for n in ("add_words", "add_grammar", "add_families")}
+                paths = dict(zip(parts, (grow.LISTS, grow.GRAMMAR, grow.FAMILIES))); mine = list(parts)[day]
+                parts[mine].side_effect = [RuntimeError("overloaded"), None]
+                with mock.patch.object(trends, "today", lambda: 700002 + day), mock.patch.object(grow, "day", lambda: f"2026-02-0{day + 1}"), mock.patch.multiple(grow, **parts):
+                    grow.main(); self.assertFalse(grow.done(paths[mine])); grow.main()
+                    self.assertEqual({n: 2 if n == mine else 0 for n in parts}, {n: p.call_count for n, p in parts.items()})
+                    self.assertTrue(all(grow.done(p) and trends.rows_of(p) == ["=a|b", "c|d"] for n, p in paths.items() if n != mine))  # dated, but unchanged
 
     def test_added_files_are_readable(self):
         rows = [r.split("|") for r in trends.rows_of(grow.GRAMMAR)]

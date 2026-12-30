@@ -84,7 +84,7 @@ class Tests(unittest.TestCase):
             argv = ["trends.py", "--out", str(out), "--collection", str(words), "--text", str(Path(d, "n.json"))]
             topics = trends.parse_google(RSS)
             def run(news):
-                with mock.patch.multiple(trends, collect=lambda: topics, write_with_claude=news, write_short_words=mock.Mock(return_value=[]), write_text=lambda t: None) as _, \
+                with mock.patch.multiple(trends, today=lambda: 700003, collect=lambda: topics, write_with_claude=news, write_short_words=mock.Mock(return_value=[]), write_text=lambda t: None) as _, \
                         mock.patch.object(sys, "argv", argv), mock.patch.dict(trends.os.environ, {"ANTHROPIC_API_KEY": "x"}):
                     trends.main(); return trends.write_short_words.called
             self.assertFalse(run(mock.Mock(side_effect=RuntimeError("overloaded"))))

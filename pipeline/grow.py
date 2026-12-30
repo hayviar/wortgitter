@@ -1,14 +1,15 @@
 """Adds new content every day, after trends.py: words for the topics, exam areas and jobs, and grammar questions.
 
-Words: three of the 20 lists take turns each day, so each one grows about once a week. The words go to content/news-words.txt;
+To keep the costs low, words, grammar and verb families take turns: each of them grows every third day.
+Words: three of the 20 lists take turns, so each one grows about every three weeks. The words go to content/news-words.txt;
 which exam area or job they belong to is in content/more-lists.txt.
-Grammar: each day the level with the fewest added questions gets new ones in all its topics (content/more-grammar.txt). Questions
+Grammar: the level with the fewest added questions gets new ones in all its topics (content/more-grammar.txt). Questions
 about forms are made from the words by grammar.py, those about prepositions are written by Claude. Then Claude answers all of them
 in a second request without seeing the solutions. A question is only kept if exactly the expected option is right.
-Verb families: every day new families and the missing verbs of a listed one, until all common verbs are there; then further meanings
+Verb families: new families and the missing verbs of a listed one, until all common verbs are there; then further meanings
 (content/more-families.txt, same rows as families.txt), checked in the same way. Which verbs there are, their forms and what they mean
 come from the German Wiktionary (verbs.txt); a row that does not agree with it is not used.
-The three files begin with the date, so each part runs once a day and is tried again by the next run if it failed.
+The three files begin with the date, also if it was not their turn, so each part runs once a day and is tried again by the next run if it failed.
 """
 import collections, datetime, hashlib, json, os, random, re, sys
 from typing import Literal
@@ -129,6 +130,11 @@ def day():
     return str(datetime.date.today())
 
 
+def turn():
+    """Counts the turns of a part, which comes every third day."""
+    return trends.today() // 3
+
+
 def done(path):
     return path.exists() and path.read_text("utf-8").startswith(f"# {day()}\n")
 
@@ -175,7 +181,7 @@ def write_words(areas, known, client=None):
 
 def add_words():
     lexicon, collection = rows_of(ROOT / "content/words.txt"), rows_of(COLLECTION)
-    new = write_words(areas_today(datetime.date.today().toordinal()), lexicon + collection)
+    new = write_words(areas_today(turn()), lexicon + collection)
     lists = {l.split("|")[0]: l.split("|")[1].split(", ") for l in rows_of(LISTS)}
     for a, row in new:
         if not a.startswith("TOPIC"):  # the theme says which topic a word belongs to
@@ -491,7 +497,7 @@ def add_families():
     families, added, source = families_of(ROOT / "content/families.txt", FAMILIES), families_of(FAMILIES), verbs_source()
     levels = {l.split("|")[0]: l.split("|")[1] for l in rows_of(ROOT / "content/words.txt") + rows_of(COLLECTION)}
     new, failed = [], None
-    for bases, wanted in family_jobs(families, source, datetime.date.today().toordinal()):
+    for bases, wanted in family_jobs(families, source, turn()):
         try:
             new += write_families(families, bases, wanted, levels, source, random.Random(day()))
         except Exception as e:  # what the other one brings is still used
@@ -510,9 +516,12 @@ def add_families():
 def main():
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return print("No ANTHROPIC_API_KEY, nothing added.")  # the news words are still saved
-    for path, part in ((LISTS, add_words), (GRAMMAR, add_grammar), (FAMILIES, add_families)):
+    for i, (path, part) in enumerate(((LISTS, add_words), (GRAMMAR, add_grammar), (FAMILIES, add_families))):
         if done(path):
             print(f"{path.name} is from today already")
+            continue
+        if trends.today() % 3 != i:
+            write(path, rows_of(path))
             continue
         try:
             part()

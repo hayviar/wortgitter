@@ -240,6 +240,10 @@ The app needs more very short words. Pick {count} useful everyday German words o
 - Skip these words, the app already has them: {known}"""
 
 
+def today():
+    return datetime.date.today().toordinal()
+
+
 def short_gap(rows):
     """Level and number of short words to add today, or None if there are enough."""
     levels = [c[1] for c in (r.split("|") for r in rows) if len(c[0]) in (3, 4)]
@@ -404,7 +408,8 @@ def main():
             failed = True
             print(f"No new words yet: {e}", file=sys.stderr)
         try:
-            if not failed and (gap := short_gap(lexicon + collection)):  # after a failure the next run adds them
+            # Every third day, together with the grammar questions, to keep the costs low
+            if not failed and today() % 3 == 1 and (gap := short_gap(lexicon + collection)):  # after a failure the next run adds them
                 short = write_short_words(*gap, lexicon + collection)
                 collection = collect_words(collection, short, lexicon)
                 write_collection(args.collection, collection)

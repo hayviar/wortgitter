@@ -348,22 +348,26 @@ class GameViewModel(
     val entries: List<Entry> by derivedStateOf { game?.slots.orEmpty().map(::entry) }
     val finished: Boolean get() = game?.finishedAt != null
 
+    /** The cursor is where the learner tapped, not where the app put it. */
+    private var tapped = false
+
     fun select(index: Int) {
-        selected = index
+        selected = index; tapped = false
         val cells = entries[index].cells
         cursor = cells.firstOrNull { it !in letters } ?: cells[0]
     }
 
-    /** Tapping the current cell again switches between across and down. */
+    /** A tap on a number opens the word that starts there. Tapping the same cell again switches between across and down. */
     fun tap(cell: Cell) {
         val here = entries.indices.filter { cell in entries[it].cells }
         if (here.isEmpty()) return
+        val starting = here.filter { entries[it].cells[0] == cell }
         selected = when {
+            starting.size == 1 && !(tapped && cell == cursor) -> starting[0]
             cell == cursor -> here.firstOrNull { it != selected } ?: selected
-            selected in here -> selected
-            else -> here[0]
+            else -> here.sortedWith(compareBy({ entries[it].slot.solved }, { it != selected }, { entries[it].slot.across != entries[selected].slot.across }))[0]
         }
-        cursor = cell
+        cursor = cell; tapped = true
         if (finished) openCard(entries[selected].word)
     }
 
@@ -374,6 +378,7 @@ class GameViewModel(
     fun type(ch: Char) {
         val e = entries.getOrNull(selected) ?: return
         if (e.slot.solved) return
+        tapped = false
         if (!locked(cursor)) letters = letters + (cursor to ch)
         cursor = e.cells.drop(e.cells.indexOf(cursor) + 1).firstOrNull { !locked(it) } ?: cursor
         checkSolved()
@@ -382,6 +387,7 @@ class GameViewModel(
     fun erase() {
         val e = entries.getOrNull(selected) ?: return
         if (e.slot.solved) return
+        tapped = false
         if (cursor !in letters || locked(cursor)) cursor = e.cells.take(e.cells.indexOf(cursor)).lastOrNull { !locked(it) } ?: cursor
         if (!locked(cursor)) letters = letters - cursor
         saveGame(game!!)
@@ -468,7 +474,8 @@ class GameViewModel(
 
     fun closeCard() {
         card = null; quiz = false
-        if (!finished && entries.getOrNull(selected)?.slot?.solved == true) entries.indexOfFirst { !it.slot.solved }.takeIf { it >= 0 }?.let(::select)
+        if (!finished && entries.getOrNull(selected)?.slot?.solved == true) // on to the next open word; earlier ones that were skipped come after the last one
+            (1..entries.size).map { (selected + it) % entries.size }.firstOrNull { !entries[it].slot.solved }?.let(::select)
     }
 
     // --- Text of the day ---
