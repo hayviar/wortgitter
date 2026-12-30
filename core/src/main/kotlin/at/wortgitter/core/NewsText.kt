@@ -1,6 +1,7 @@
 package at.wortgitter.core
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonObject
 
 /** The short text of the day in easy German, written by the pipeline (content/news-text.json). */
 @Serializable
@@ -23,8 +24,15 @@ data class NewsText(
     companion object {
         private val TOKEN = Regex("\\p{L}+")
         /** Null for anything unusable: the file is downloaded, so it may be broken or from a newer version. */
-        fun parse(json: String): NewsText? = runCatching { SaveJson.decodeFromString<NewsText>(json) }.getOrNull()?.takeIf {
+        fun parse(json: String): NewsText? = runCatching { SaveJson.decodeFromString<NewsText>(json) }.getOrNull()?.takeIf(::usable)
+
+        /** The texts of content/region-news.json. A broken one does not affect the others. Null if the file cannot be read at all. */
+        fun parseRegions(json: String): Map<Region, NewsText>? = runCatching {
+            val texts = SaveJson.parseToJsonElement(json).jsonObject.getValue("regions").jsonObject
+            Region.entries.mapNotNull { r -> texts[r.code]?.let { x -> parse(x.toString()) }?.let { r to it } }.toMap()
+        }.getOrNull()
+
+        private fun usable(it: NewsText) =
             it.sentences.isNotEmpty() && it.title.isNotBlank() && it.url.startsWith("https://") && it.options.size > 1 && it.answer in it.options.indices
-        }
     }
 }

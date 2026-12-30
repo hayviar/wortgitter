@@ -80,7 +80,12 @@ class GameViewModel(
     var quiz by mutableStateOf(false); private set
     /** Today's text in easy German, if the pipeline has written one. */
     var newsText by mutableStateOf<NewsText?>(null); private set
+    /** One text for each Bundesland that has had suitable news lately. */
+    var regionNews by mutableStateOf<Map<Region, NewsText>>(emptyMap()); private set
     var reading by mutableStateOf(false); private set
+    /** The page shows the news of the learner's Bundesland instead of the text of the day. */
+    var readingRegion by mutableStateOf(false); private set
+    val shownText get() = if (readingRegion) profile.region?.let(regionNews::get) else newsText
     var grammarOpen by mutableStateOf(false); private set
     var grammarLevel by mutableStateOf(Level.A1); private set
     var grammarRound by mutableStateOf<GrammarRound?>(null); private set
@@ -119,6 +124,7 @@ class GameViewModel(
         useAdded(saved(listsFile), saved(grammarFile), saved(familyFile)); useDialect(saved(dialectFile))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
+        regionNews = prefs.getString("regionNews", null)?.let(NewsText::parseRegions) ?: runCatching { asset("region-news.json") }.getOrNull()?.let(NewsText::parseRegions).orEmpty()
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
             .mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }.associateBy { it.id }
         games.values.forEach(::learnNewsWords)
@@ -126,6 +132,8 @@ class GameViewModel(
         if (feedUrl.startsWith("https://")) viewModelScope.launch {
             val json = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-text.json")) }.getOrNull() }
             json?.let(NewsText::parse)?.let { if (!reading) newsText = it; prefs.edit { putString("newsText", json) } }
+            val regions = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "region-news.json")) }.getOrNull() }
+            regions?.let(NewsText::parseRegions)?.let { if (!reading) regionNews = it; prefs.edit { putString("regionNews", regions) } }
         }
         if (feedUrl.startsWith("https://")) viewModelScope.launch {
             val text = withContext(io) { runCatching { download(feedUrl) }.getOrNull() }
@@ -489,9 +497,10 @@ class GameViewModel(
 
     // --- Text of the day ---
 
-    fun openText() { reading = newsText != null }
+    fun openText() { readingRegion = false; reading = newsText != null }
+    fun openRegionNews() { readingRegion = true; reading = true }
     fun closeText() { reading = false; closeCard() }
-    fun textWords() = newsText?.words(lexicon).orEmpty()
+    fun textWords(t: NewsText) = t.words(lexicon)
 
     // --- Quick round ---
 

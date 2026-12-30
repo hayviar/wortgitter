@@ -224,6 +224,11 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
                 Full(t.title, MaterialTheme.typography.titleLarge)
             }
         }
+        Panel(Modifier.clip(RoundedCornerShape(12.dp)).clickable { vm.openRegionNews() }) {
+            val region = vm.profile.region; val t = region?.let(vm.regionNews::get)
+            Full(listOfNotNull(region?.let { s.regionNews }, region?.title, t?.let { s.date(it.date) }).joinToString(" · ").ifEmpty { s.regionNewsText }, MaterialTheme.typography.labelMedium, colors.onSurfaceVariant)
+            Full(t?.title ?: if (region == null) s.regionNews else s.noRegionNews, MaterialTheme.typography.titleLarge)
+        }
         if (vm.profile.level == Level.B1) ExamPanel(vm, s, pick)  // the list is for the B1 exam
         JobPanel(vm, s, pick)
         Heading(s.chooseTopic)

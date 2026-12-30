@@ -529,7 +529,7 @@ class PlayThroughTest {
         rule.onNodeWithText("In den Bergen liegt jetzt viel Schnee.").performClick()
         rule.onNodeWithText("There is a lot of snow in the mountains now.").assertExists()
         rule.onNodeWithText(German.listen).performClick(); assertTrue(said.last().startsWith("In den Bergen liegt jetzt viel Schnee. Bei viel"))
-        assertTrue(vm.textWords().any { it.text == "Lawine" }); shot("text")
+        assertTrue(vm.textWords(vm.newsText!!).any { it.text == "Lawine" }); shot("text")
         rule.onNodeWithText("ein Rezept").performScrollTo().performClick()
         rule.onNodeWithText(German.solution("den Wetterbericht")).assertExists()
         rule.onNodeWithText(German.aiNote).performScrollTo().assertIsDisplayed(); rule.onNodeWithText(German.readMore).performScrollTo(); shot("text-end")
@@ -537,6 +537,24 @@ class PlayThroughTest {
         vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("text-ar")
         rule.onNodeWithContentDescription(Arabic.back).performClick(); rule.waitForIdle(); assertEquals("", said.last())
         rule.onNodeWithText(Arabic.newGrid).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun newsFromMyRegion() {
+        ApplicationProvider.getApplicationContext<android.app.Application>().getSharedPreferences("wortgitter", 0).edit()
+            .putString("regionNews", """{"tried":{"K":"2026-12-30"},"regions":{"K":$sample,"T":{"title":"broken"}}}""").commit()
+        val said = mutableListOf<String>()
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) { said += it } }
+        fun choose(from: String, to: String) { rule.onNodeWithText("${English.myRegion}: $from").performScrollTo().performClick(); rule.waitForIdle(); rule.onAllNodesWithText(to).filterToOne(hasAnyAncestor(isPopup())).performClick(); rule.waitForIdle() }
+        rule.onNodeWithText(English.regionNews).performScrollTo(); shot("region-home-new"); rule.onNodeWithText(English.regionNews).performClick(); rule.waitForIdle(); shot("region-choose")
+        choose(English.chooseRegion, "Kärnten"); assertEquals(Region.KAERNTEN, vm.profile.region); shot("region-text")
+        rule.onNodeWithText("In den Bergen liegt jetzt viel Schnee.").performClick(); rule.onNodeWithText("There is a lot of snow in the mountains now.").assertExists()
+        rule.onNodeWithText(English.listen).performScrollTo().performClick(); assertTrue(said.last().startsWith("In den Bergen"))
+        choose("Kärnten", "Tirol"); rule.onNodeWithText(English.noRegionNews).assertExists(); assertEquals("", said.last())
+        choose("Tirol", "Kärnten"); rule.onNodeWithContentDescription(English.back).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("${English.regionNews} · Kärnten", substring = true).performScrollTo(); shot("region-home")
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); shot("region-home-ar"); vm.openRegionNews(); shot("region-ar"); vm.closeText()
+        vm.openText(); rule.waitForIdle(); rule.onNodeWithText(strings(AppLanguage.AR).myRegion, substring = true).assertDoesNotExist()
     }
 
     @Test fun jobWordsAndSharing() {

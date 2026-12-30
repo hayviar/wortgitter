@@ -78,15 +78,15 @@ fun DialectScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
 private fun where(w: DialectWord, s: Strings) = if (w.regions.isEmpty()) s.wholeCountry else w.regions.joinToString { it.title }
 
 @Composable
-private fun RegionButton(region: Region?, s: Strings, choose: (Region?) -> Unit) {
+internal fun RegionButton(region: Region?, s: Strings, none: String = s.allRegions, all: Boolean = true, choose: (Region?) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth()) {
         OutlinedButton({ menu = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text("${s.myRegion}: ${region?.title ?: s.allRegions}", Modifier.weight(1f), textAlign = atStart())
+            Text("${s.myRegion}: ${region?.title ?: none}", Modifier.weight(1f), textAlign = atStart())
             Icon(Icons.Filled.ArrowDropDown, null)
         }
         DropdownMenu(menu, { menu = false }) {
-            (listOf(null) + Region.entries).forEach { r -> DropdownMenuItem({ Text(r?.title ?: s.allRegions) }, { menu = false; choose(r) }) }
+            ((if (all) listOf(null) else emptyList()) + Region.entries).forEach { r -> DropdownMenuItem({ Text(r?.title ?: s.allRegions) }, { menu = false; choose(r) }) }
         }
     }
 }

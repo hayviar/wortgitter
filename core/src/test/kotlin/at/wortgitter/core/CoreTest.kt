@@ -338,6 +338,8 @@ class CoreTest {
         val t = NewsText.parse(json())!!
         assertEquals(listOf("Umwelt"), t.words(words).map { it.text }.filter { it == "Umwelt" }); assertTrue(t.words(words).none { it.level == Level.A1 })
         assertEquals("e", t.sentences[0].translation(ClueLanguage.ID))
+        assertEquals(mapOf(Region.WIEN to t), NewsText.parseRegions("""{"tried":{},"regions":{"X":1,"T":{},"W":${json()}}}""")); assertNull(NewsText.parseRegions("404"))
+        assertNotNull(NewsText.parseRegions(java.io.File(System.getProperty("contentDir"), "region-news.json").readText()))
         listOf("", "404: Not Found", json(url = "javascript:x"), json(answer = 2), "{}").forEach { assertNull(NewsText.parse(it)) }
     }
 

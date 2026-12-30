@@ -27,7 +27,8 @@ Below are today's stories for some Bundesländer, each with headline and summary
 school, health care, work, prices, nature, culture, customs or sport. No violence, death, accidents, crime, private lives, or party \
 politics. If a Bundesland has no suitable story, leave it out.
 - 4 to 6 sentences, each at most 90 characters, each a complete sentence. Simple main clauses, common words, Austrian usage.
-- The first 2 or 3 sentences say what the news is, and where. State only what headline and summary say. Do not add numbers, names, \
+- The first 2 or 3 sentences say what the news is, and where. Keep its main point: if something is now forbidden, allowed, closed or changed, \
+say exactly that. State only what headline and summary say. Do not add numbers, names, \
 places, causes, times, quotes or consequences that are not there. Use your own words: never take over a sentence or a longer phrase.
 - The other sentences explain the topic in general: what a word means, how it usually works. Only facts that are generally \
 known and always true. No speculation, no opinion, no medical or legal advice.
