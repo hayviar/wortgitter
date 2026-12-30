@@ -60,6 +60,8 @@ class GameViewModel(
     private val grammarFile = File(app.filesDir, "more-grammar.txt")
     private val familyFile = File(app.filesDir, "more-families.txt")
     private val builtInFamilies = asset("families.txt")
+    private val dialectFile = File(app.filesDir, "dialect.txt")
+    var dialect by mutableStateOf(Dialect.parse(asset("dialect.txt"))); private set
     var families by mutableStateOf(Families.parse(builtInFamilies)); private set
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
@@ -114,7 +116,7 @@ class GameViewModel(
     init {
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
-        useAdded(saved(listsFile), saved(grammarFile), saved(familyFile))
+        useAdded(saved(listsFile), saved(grammarFile), saved(familyFile)); useDialect(saved(dialectFile))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
@@ -133,13 +135,13 @@ class GameViewModel(
                     val all = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-words.txt")) }.getOrNull() }
                     if (all != null && WordFile.parseLenient(all).isNotEmpty()) { 
                         withContext(io) { write(collectionFile, all) }; useCollection(all)
-                        val (lists, questions, verbs) = withContext(io) {
-                            listOf(listsFile, grammarFile, familyFile).map { f ->
+                        val (lists, questions, verbs, dialects) = withContext(io) {
+                            listOf(listsFile, grammarFile, familyFile, dialectFile).map { f ->
                                 // Any other answer than the file, such as an error page, keeps the saved one.
                                 runCatching { download(feedUrl.replaceAfterLast('/', f.name)) }.getOrNull()?.takeIf { it.startsWith("# ") }?.also { write(f, it) } ?: saved(f)
                             }
                         }
-                        useAdded(lists, questions, verbs)
+                        useAdded(lists, questions, verbs); useDialect(dialects)
                         prefs.edit { putInt("collectedFor", text.hashCode()) }
                     }
                 }
@@ -166,6 +168,9 @@ class GameViewModel(
     }
 
     private fun saved(f: File) = runCatching { f.readText() }.getOrNull() ?: runCatching { asset(f.name) }.getOrDefault("")
+
+    /** The file is complete and replaces the built-in one, so that words can be added and corrected without a new app. A much shorter one is not trusted. */
+    internal fun useDialect(text: String) { Dialect.parse(text).takeIf { it.size > dialect.size / 2 }?.let { dialect = it } }
 
     internal fun useAdded(lists: String, questions: String, verbs: String) {
         families = Families.parse(builtInFamilies + "\n" + verbs)
@@ -284,7 +289,7 @@ class GameViewModel(
     private var moves = 0
     /** The learner has gone to another tab. */
     fun moved() { moves++ }
-    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, familiesOpen, levelTest != null, reading, reporting, moves)
+    private fun place() = listOf(game?.id, card, round != null, speakRound != null, grammarOpen, prepositionsOpen, familiesOpen, dialectOpen, levelTest != null, reading, reporting, moves)
     val bigAllowed get() = profile.level >= BigGrid.FROM
 
     fun newBigGame(topic: Topic = Topic.MIXED, exam: ExamArea? = null, job: JobArea? = null, own: OwnList? = null) {
@@ -575,7 +580,7 @@ class GameViewModel(
 
     /** The page about prepositions is open. Its questions are grammar questions too. */
     var prepositionsOpen by mutableStateOf(false); private set
-    fun openPrepositions() { grammarLevel = profile.level; prepositionsOpen = true }
+    fun openPrepositions() { prepositionsOpen = true }
     fun closePrepositions() { prepositionsOpen = false; sync() }
 
     /** The page about verb families. Its questions are kept apart from the other grammar questions, but work the same way. */
@@ -585,6 +590,23 @@ class GameViewModel(
     fun openFamilies() { grammarLevel = profile.level; familyScroll = ScrollState(0); familiesOpen = true }
     fun closeFamilies() { familiesOpen = false; sync() }
     fun familyProgress() = familyItems.filter { it.level == grammarLevel }.let { Grammar.known(it, profile.grammar) to it.size }
+
+    /** The page about Austrian words and dialect. Its questions work like those about verb families, but have no level. */
+    private val dialectItems by derivedStateOf { Dialect.questions(dialect, language) }
+    private val dialectOfRegion by derivedStateOf { Dialect.of(dialect, profile.region).flatMap { listOf(it.word + "-m", it.word + "-s") }.toSet().let { mine -> dialectItems.filter { it.word in mine } } }
+    var dialectOpen by mutableStateOf(false); private set
+    var dialectScroll = ScrollState(0); private set
+    fun openDialect() { dialectScroll = ScrollState(0); dialectOpen = true }
+    fun closeDialect() { dialectOpen = false; sync() }
+    fun dialectProgress() = dialectOfRegion.let { Grammar.known(it, profile.grammar) to it.size }
+    fun chooseRegion(r: Region?) = saveProfile(profile.copy(region = r, settingsAt = System.currentTimeMillis()))
+
+    fun newDialectRound() {
+        // Among the new words, those of the learner's own Bundesland come first.
+        val own = profile.region?.let { r -> dialect.filter { r in it.regions }.flatMap { listOf(it.word + "-m", it.word + "-s") } }.orEmpty().toSet()
+        val questions = Grammar.pick(Dialect.next(dialectOfRegion, profile.grammar), Level.A1, null, profile.grammar, own, today, Random(System.nanoTime()))
+        grammarRound = GrammarRound(Level.A1, null, questions)
+    }
 
     fun openGrammar() { grammarLevel = profile.level; grammarOpen = true }
     fun closeGrammar() { grammarOpen = false; sync() }
@@ -599,6 +621,7 @@ class GameViewModel(
         ?: dictionary[i.word]?.let { if (i.topic == GrammarTopic.CASES) it.sentenceIn(language) else it.translation(language) }
 
     fun newGrammarRound(t: GrammarTopic?) {
+        if (dialectOpen) return newDialectRound()
         val questions = Grammar.pick(if (familiesOpen) familyItems else grammarItems, grammarLevel, t, profile.grammar, profile.progress.keys, today, Random(System.nanoTime()))
         grammarRound = GrammarRound(grammarLevel, t, questions)
     }
@@ -721,7 +744,7 @@ class GameViewModel(
     fun reportTitle(about: String): String {
         val name = about.substringAfter(": ")
         return when (about.substringBefore(": ")) {
-            "grammar" -> (grammarItems + familyItems).firstOrNull { it.key == name }?.answered ?: name
+            "grammar" -> (grammarItems + familyItems + dialectItems).firstOrNull { it.key == name }?.answered ?: name
             "nickname" -> name.substringBeforeLast(" (")
             "text" -> name.substringAfter(" ")
             else -> name.removeSuffix(" (news)")

@@ -203,5 +203,25 @@ object GrammarRules {
             "أما über وunter وum وwieder فقد تنفصل أو لا تنفصل. تعلّمها مع الفعل: ich unterschreibe، ولكن die Sonne geht unter.",
             "über, unter, um і wieder бувають і такими, і такими. Вчіть їх разом із дієсловом: ich unterschreibe, але die Sonne geht unter.",
             "über, unter, um, dan wieder bisa terpisah atau tidak. Hafalkan bersama kata kerjanya: ich unterschreibe, tetapi die Sonne geht unter."),
+        "DIA_OFFICIAL" to listOf(
+            "This is standard German in Austria. You can use it at work, at school and in letters.",
+            "هذه كلمة من الألمانية الفصحى في النمسا. يمكنك استخدامها في العمل والمدرسة والرسائل.",
+            "Це стандартна німецька мова в Австрії. Це слово можна вживати на роботі, у школі та в листах.",
+            "Ini bahasa Jerman baku di Austria. Kamu bisa memakainya di tempat kerja, di sekolah, dan dalam surat."),
+        "DIA_FRIENDLY" to listOf(
+            "Dialect or everyday speech, friendly. Good with friends and family, not in letters or exams.",
+            "كلمة من اللهجة أو الكلام اليومي، ودّية. تناسب الأصدقاء والعائلة، لا الرسائل أو الامتحانات.",
+            "Діалект або розмовне слово, дружнє. Добре для друзів і родини, не для листів чи іспитів.",
+            "Dialek atau bahasa sehari-hari, ramah. Cocok untuk teman dan keluarga, bukan untuk surat atau ujian."),
+        "DIA_NEUTRAL" to listOf(
+            "Dialect or everyday speech. You will hear it often; in letters and exams use the standard German word.",
+            "كلمة من اللهجة أو الكلام اليومي. ستسمعها كثيرًا، أما في الرسائل والامتحانات فاستخدم الكلمة الفصحى.",
+            "Діалект або розмовне слово. Ви часто його чутимете; у листах і на іспитах вживайте стандартне слово.",
+            "Dialek atau bahasa sehari-hari. Kamu akan sering mendengarnya; dalam surat dan ujian pakai kata bakunya."),
+        "DIA_RUDE" to listOf(
+            "Careful, this can sound rude. It is good to understand it, but better not to say it.",
+            "انتبه، قد تبدو هذه الكلمة وقحة. من المفيد أن تفهمها، لكن الأفضل ألا تقولها.",
+            "Обережно, це може звучати грубо. Добре розуміти це слово, але краще його не казати.",
+            "Hati-hati, ini bisa terdengar kasar. Baik untuk dipahami, tetapi sebaiknya jangan diucapkan."),
     )
 }

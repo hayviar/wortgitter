@@ -63,10 +63,12 @@ data class Profile(
     val grammar: Map<String, Progress> = emptyMap(),
     /** Words with a star and when it was set. A negative time means that the star was taken away then. */
     val saved: Map<String, Long> = emptyMap(),
+    /** The Bundesland whose words come first in the dialect section. */
+    val region: Region? = null,
 ) {
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
-            val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}" }))
+            val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}${it.region}" }))
             val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box }, { it.misses })
             fun join(x: Map<String, Progress>, y: Map<String, Progress>) = (x.keys + y.keys).sorted().associateWith { listOfNotNull(x[it], y[it]).maxWith(best) }
             return settings.copy(progress = join(a.progress, b.progress), grammar = join(a.grammar, b.grammar), roundDays = (a.roundDays + b.roundDays).toSortedSet(),

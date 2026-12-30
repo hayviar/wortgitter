@@ -54,12 +54,13 @@ fun WortgitterApp(vm: GameViewModel, speak: (String) -> Unit) = AppTheme {
             when {
                 vm.levelTest != null -> { BackHandler { vm.closeLevelTest() }; LevelTestScreen(vm, vm.levelTest!!, s) }
                 !vm.ready -> Welcome(vm)
-                vm.reporting != null -> { BackHandler { vm.closeReport() }; if (vm.reporting == FEEDBACK) FeedbackScreen(vm, s) else ReportScreen(vm, vm.reporting!!, s) }
+                vm.reporting != null -> { BackHandler { vm.closeReport() }; when (vm.reporting) { FEEDBACK -> FeedbackScreen(vm, s); DIALECT -> SuggestScreen(vm, s); else -> ReportScreen(vm, vm.reporting!!, s) } }
                 vm.game != null -> { BackHandler { vm.closeGame() }; PlayScreen(vm, s, speak) }
                 vm.round != null -> { BackHandler { vm.closeRound() }; QuickScreen(vm, s, speak) }
                 vm.speakRound != null -> { BackHandler { vm.closeSpeaking() }; SpeakScreen(vm, s, speak) }
                 vm.grammarRound != null -> { BackHandler { vm.closeGrammarRound() }; GrammarRoundScreen(vm, s, speak) }
                 vm.familiesOpen -> { BackHandler { vm.closeFamilies() }; FamilyScreen(vm, s, speak) }
+                vm.dialectOpen -> { BackHandler { vm.closeDialect() }; DialectScreen(vm, s, speak) }
                 vm.prepositionsOpen -> { BackHandler { vm.closePrepositions() }; PrepositionScreen(vm, s) }
                 vm.grammarOpen -> { BackHandler { vm.closeGrammar() }; GrammarScreen(vm, s) }
                 vm.reading -> { BackHandler { vm.closeText() }; ReadScreen(vm, s, speak) }
@@ -208,7 +209,7 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
             Tile(s.quick, s.quickText) { vm.newRound() }, Tile(s.grammar, s.grammarText) { vm.openGrammar() },
             Tile(s.listenGrid, if (vm.canSpeak) s.listenGridText else s.noVoice, vm.canSpeak) { vm.newGame(Topic.MIXED, listen = true) },
             Tile(s.speaking, if (vm.canRecognise) s.speakingText else s.noRecognition, vm.canRecognise) { vm.newSpeaking() },
-            Tile(s.prepositions, s.prepositionsText) { vm.openPrepositions() }, Tile(s.families, s.familiesText) { vm.openFamilies() },
+            Tile(s.families, s.familiesText) { vm.openFamilies() }, Tile(s.dialect, s.dialectText) { vm.openDialect() },
         ).chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
             row.forEach { (title, text, enabled, open) ->
                 Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.primaryContainer.copy(alpha = if (enabled) 1f else .6f)).clickable(enabled) { open() }.padding(14.dp), Arrangement.spacedBy(4.dp)) {

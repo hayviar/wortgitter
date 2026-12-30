@@ -64,7 +64,7 @@ fun FamilyScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
 
 /** A panel that shows its content after a tap on the title. */
 @Composable
-private fun Fold(title: String, open: Boolean, toggle: () -> Unit, note: String = "", content: @Composable ColumnScope.() -> Unit) = Panel {
+internal fun Fold(title: String, open: Boolean, toggle: () -> Unit, note: String = "", content: @Composable ColumnScope.() -> Unit) = Panel {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { toggle() }.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
         Text(note, Modifier.padding(horizontal = 8.dp), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)

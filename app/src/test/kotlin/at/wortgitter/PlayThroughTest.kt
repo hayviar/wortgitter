@@ -95,7 +95,8 @@ class PlayThroughTest {
         val said = mutableListOf<String>()
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
         rule.setContent { WortgitterApp(vm) { said += it } }
-        rule.onNodeWithText(German.prepositions).performScrollTo(); shot("prep-home"); rule.onNodeWithText(German.prepositions).performClick(); rule.waitForIdle(); shot("prep-page")
+        rule.onNodeWithText(German.prepositions).assertDoesNotExist(); rule.onNodeWithText(German.dialect).performScrollTo(); shot("prep-home")
+        rule.onNodeWithText(German.grammar).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(German.grammarTopics.getValue(GrammarTopic.PREPOSITION)).performScrollTo().performClick(); rule.waitForIdle(); shot("prep-page")
         val all = vm.grammarTotal(GrammarTopic.PREPOSITION); assertTrue(all >= 40); rule.onNodeWithText("0/$all").assertExists(); rule.onNodeWithText(German.prepositionsShort).performScrollTo(); shot("prep-page-end")
         rule.onNodeWithText(German.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
         repeat(10) { n ->
@@ -108,9 +109,43 @@ class PlayThroughTest {
         }
         shot("prep-done"); rule.onNodeWithText(German.back).performClick(); rule.waitForIdle()
         rule.onNodeWithText("9/$all").assertExists(); rule.onNodeWithContentDescription(German.back).performClick(); rule.waitForIdle()
-        rule.onNodeWithText(German.newGrid).assertExists()
+        rule.onNodeWithText(German.grammarMixed).assertExists(); rule.onNodeWithContentDescription(German.back).performClick(); rule.waitForIdle(); rule.onNodeWithText(German.newGrid).assertExists()
         vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openPrepositions(); rule.waitForIdle(); shot("prep-page-ar")
         vm.newGrammarRound(GrammarTopic.PREPOSITION); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("prep-ar")
+    }
+
+    @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun dialect() {
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(English.dialect).performScrollTo().performClick(); rule.waitForIdle(); shot("dia-page")
+        val everything = vm.dialectProgress().second; assertEquals(vm.dialect.size * 2, everything)
+        rule.onNodeWithText("${English.myRegion}: ${English.allRegions}").performClick(); rule.waitForIdle()
+        rule.onAllNodesWithText("Kärnten").filterToOne(hasAnyAncestor(isPopup())).performClick(); rule.waitForIdle()
+        assertEquals(Region.KAERNTEN, vm.profile.region); assertTrue(vm.dialectProgress().second < everything)
+        rule.onNodeWithText("das Strankerl").performScrollTo().performClick(); rule.waitForIdle(); shot("dia-region")
+        rule.onNodeWithText("Standard German: die grüne Bohne").assertExists(); rule.onNodeWithText(English.listen).assertDoesNotExist()
+        rule.onNodeWithText("lei").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(English.unchecked, substring = true).assertExists()
+        rule.onNodeWithText(English.dialectNames).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("die Käsespätzle").performScrollTo(); shot("dia-names")
+        rule.onNodeWithText(English.dialectEverywhere).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("deppert").performScrollTo().performClick(); rule.waitForIdle(); shot("dia-rude")
+        rule.onNodeWithText(English.dialectOfficial).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("heuer").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(English.listen).assertExists(); shot("dia-official")
+        rule.onNodeWithText(English.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
+        val asked = mutableListOf<String>()
+        repeat(10) { n ->
+            val i = vm.grammarRound!!.question!!.item; asked += i.word; assertEquals(3, i.wrong.toSet().size)
+            rule.onNode(hasText(if (n == 0) i.wrong[0] else i.right) and hasClickAction()).performScrollTo().performClick(); rule.waitForIdle(); if (n < 2) shot("dia-quiz-$n")
+            rule.onNodeWithText(English.next).performClick(); rule.waitForIdle()
+        }
+        // Words of the chosen Bundesland come first, each only once.
+        assertTrue(asked.all { a -> vm.dialect.first { it.word == a.removeSuffix("-m") }.regions.contains(Region.KAERNTEN) }); assertEquals(10, asked.toSet().size)
+        shot("dia-done"); rule.onNodeWithText(English.back).performClick(); rule.waitForIdle(); assertEquals(9, vm.dialectProgress().first)
+        repeat(3) { vm.newDialectRound(); if (vm.grammarRound!!.questions.none { it.item.word.endsWith("-s") }) vm.grammarRound!!.questions.forEach { q -> vm.pickGrammar(q.item.right); vm.nextGrammar() } }
+        vm.closeGrammarRound(); vm.closeDialect(); rule.waitForIdle(); rule.onNodeWithText(English.newGrid).assertExists()
+        vm.newGrammarRound(null); assertTrue(vm.grammarRound!!.questions.none { it.item.topic.name.startsWith("DIALECT") }); vm.closeGrammarRound()
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openDialect(); rule.waitForIdle(); rule.onNodeWithText("das Strankerl").performScrollTo().performClick(); shot("dia-ar")
+        vm.newDialectRound(); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("dia-ar-quiz"); vm.closeGrammarRound()
+        // A newer file replaces the built-in words; a broken one does not.
+        val size = vm.dialect.size; vm.useDialect("404"); assertEquals(size, vm.dialect.size)
+        vm.openReport(DIALECT); rule.waitForIdle(); shot("dia-suggest-ar")
     }
 
     @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun verbFamilies() {
@@ -156,7 +191,7 @@ class PlayThroughTest {
 
     @Test fun dailyAdditionsAreUsed() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
-        vm.useAdded("", "", ""); vm.openPrepositions(); val verbs = vm.families.verbs.size
+        vm.useAdded("", "", ""); vm.openGrammar(); val verbs = vm.families.verbs.size
         val care = vm.jobTotal(JobArea.CARE); val office = vm.examTotal(ExamArea.OFFICE); val exam = vm.examTotal(ExamArea.ALL); val n = vm.grammarTotal(GrammarTopic.PREPOSITION)
         val row = "A2|PREPOSITION|mit-1a2b3c4d|Sie fährt ___ dem Rad.|mit|für;um;ohne|PREP_DAT|mit + Dativ|She goes by bike.|a|b|c"
         vm.useAdded("# 2026-12-29\nJOB_CARE|Tisch, Gibtesnicht\nEXAM_OFFICE|Apfel\nJOB_NEW|Tisch",
@@ -234,7 +269,7 @@ class PlayThroughTest {
     @Test fun everyGrammarRuleIsTranslated() {
         val text = ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("grammar.txt").bufferedReader().readText()
         val families = Families.parse(ApplicationProvider.getApplicationContext<android.app.Application>().assets.open("families.txt").bufferedReader().readText())
-        assertEquals((Grammar.parse(text) + families.questions(ClueLanguage.EN)).map { it.rule }.toSet(), GrammarRules.rules.keys)
+        assertEquals((Grammar.parse(text) + families.questions(ClueLanguage.EN) + Dialect.questions(newModel().dialect, ClueLanguage.EN)).map { it.rule }.toSet(), GrammarRules.rules.keys)
         assertTrue(GrammarRules.rules.values.all { it.size == ClueLanguage.entries.size && it.toSet().size == it.size })
     }
 
