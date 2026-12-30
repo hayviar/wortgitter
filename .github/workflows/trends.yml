@@ -12,6 +12,8 @@ on:
     - cron: "41 11 * * *"
     - cron: "13 15 * * *"
   workflow_dispatch:
+    inputs:
+      only_regions: { type: boolean, default: false, description: "Write only the regional news" }
 concurrency: trends
 permissions:
   contents: write
@@ -23,15 +25,19 @@ jobs:
         with: { ref: main }   # the newest state, also if this run had to wait for another one
       - id: today
         name: Stop if today's words are already there
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.only_regions
+        env:
+          ONLY_REGIONS: ${{ inputs.only_regions }}
         run: |
+          if [ "$ONLY_REGIONS" = "true" ]; then echo "done=yes" >> "$GITHUB_OUTPUT"; echo "grown=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if grep -q "\"[A-Z]*\": \"$(date -u +%F)\"" content/region-news.json; then echo "regions=yes" >> "$GITHUB_OUTPUT"; fi
           if [ "$(head -1 content/trends.txt)" = "# $(date -u +%F)" ] && ! grep -qx "# retry" content/trends.txt; then echo "done=yes" >> "$GITHUB_OUTPUT"; fi
           if [ "$(cat content/more-lists.txt content/more-grammar.txt content/more-families.txt | grep -cx "# $(date -u +%F)")" = 3 ]; then echo "grown=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes' || steps.today.outputs.regions != 'yes'
         with: { python-version: "3.13" }
       - run: pip install -r pipeline/requirements.txt
-        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes' || steps.today.outputs.regions != 'yes'
       - run: python pipeline/trends.py
         if: steps.today.outputs.done != 'yes'
         env:
@@ -40,6 +46,11 @@ jobs:
       - name: Add words, grammar questions and verb families
         if: steps.today.outputs.grown != 'yes'
         run: python pipeline/grow.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Write news from the Bundesländer
+        if: steps.today.outputs.regions != 'yes'
+        run: python pipeline/regions.py || echo "::warning::No regional news. The next run tries again."
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - run: |

@@ -326,9 +326,14 @@ def write_text(topics, client=None):
         return None
     if reason := text_problem(t, usable):
         raise ValueError(reason)
+    return text_row(t, usable[t.topic]["url"], datetime.date.today())
+
+
+def text_row(t, url, date):
+    """A checked text in the form the app reads."""
     right = t.options[t.answer]
     options = sorted(t.options)  # so that the right answer is not always at the same place
-    return {"date": str(datetime.date.today()), "title": t.title, "url": usable[t.topic]["url"],
+    return {"date": str(date), "title": t.title, "url": url,
             "sentences": [s.model_dump() for s in t.sentences], "question": t.question, "options": options, "answer": options.index(right)}
 
 
