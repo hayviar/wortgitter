@@ -1,1 +1,470 @@
-{"tried": {}, "regions": {}}
+{
+ "tried": {
+  "W": "2026-12-30",
+  "N": "2026-12-30",
+  "B": "2026-12-30",
+  "O": "2026-12-30",
+  "S": "2026-12-30",
+  "ST": "2026-12-30",
+  "K": "2026-12-30",
+  "T": "2026-12-30",
+  "V": "2026-12-30"
+ },
+ "regions": {
+  "W": {
+   "date": "2026-12-30",
+   "title": "Weniger Platz für Leih-Scooter in Wien",
+   "url": "https://wien.orf.at/stories/3385280/",
+   "sentences": [
+    {
+     "de": "In Wien bremst die Technik Leih-E-Scooter bald in viel mehr Parks.",
+     "en": "In Vienna, technology will soon slow down rental e-scooters in many more parks.",
+     "ar": "في فيينا ستبطئ التقنية قريباً السكوترات الكهربائية المستأجرة في حدائق أكثر بكثير.",
+     "uk": "У Відні техніка скоро гальмуватиме орендовані електросамокати в набагато більшій кількості парків.",
+     "id": "Di Wina, teknologi akan segera memperlambat skuter listrik sewaan di jauh lebih banyak taman."
+    },
+    {
+     "de": "Zu den bisher 19 Parks kommen 460 weitere dazu.",
+     "en": "460 more parks are being added to the 19 parks so far.",
+     "ar": "تُضاف 460 حديقة أخرى إلى الحدائق التسع عشرة الحالية.",
+     "uk": "До 19 парків, які були досі, додаються ще 460.",
+     "id": "Sebanyak 460 taman lagi ditambahkan ke 19 taman yang sudah ada."
+    },
+    {
+     "de": "Wer dort mit so einem Scooter fährt, wird automatisch langsamer.",
+     "en": "Anyone riding such a scooter there is automatically slowed down.",
+     "ar": "من يقود مثل هذا السكوتر هناك تنخفض سرعته تلقائياً.",
+     "uk": "Хто їде там на такому самокаті, той автоматично сповільнюється.",
+     "id": "Siapa pun yang mengendarai skuter seperti itu di sana akan melambat secara otomatis."
+    },
+    {
+     "de": "Ein E-Scooter ist ein Roller mit einem elektrischen Motor.",
+     "en": "An e-scooter is a scooter with an electric motor.",
+     "ar": "السكوتر الكهربائي هو سكوتر بمحرك كهربائي.",
+     "uk": "Електросамокат — це самокат з електричним мотором.",
+     "id": "Skuter listrik adalah skuter yang memiliki motor listrik."
+    },
+    {
+     "de": "Einen Leih-Scooter kauft man nicht, man mietet ihn für eine gewisse Zeit.",
+     "en": "You do not buy a rental scooter, you rent it for a certain time.",
+     "ar": "السكوتر المستأجر لا يشتريه المرء، بل يستأجره لمدة معينة.",
+     "uk": "Орендований самокат не купують, його беруть в оренду на певний час.",
+     "id": "Skuter sewaan tidak dibeli, melainkan disewa untuk jangka waktu tertentu."
+    }
+   ],
+   "question": "Was passiert mit den Leih-Scootern in diesen Parks?",
+   "options": [
+    "Sie bremsen automatisch.",
+    "Sie fahren schneller.",
+    "Sie kosten nichts."
+   ],
+   "answer": 0
+  },
+  "N": {
+   "date": "2026-12-30",
+   "title": "Skigebiete sind zufrieden",
+   "url": "https://noe.orf.at/stories/3385505/",
+   "sentences": [
+    {
+     "de": "Die Bergbahnen in Niederösterreich sind bisher zufrieden mit der Skisaison.",
+     "en": "The mountain lift companies in Lower Austria are satisfied with the ski season so far.",
+     "ar": "شركات التلفريك في النمسا السفلى راضية حتى الآن عن موسم التزلج.",
+     "uk": "Компанії гірських підйомників у Нижній Австрії поки що задоволені лижним сезоном.",
+     "id": "Pengelola kereta gantung di Niederösterreich sejauh ini puas dengan musim ski."
+    },
+    {
+     "de": "Das Wetter war nicht immer gleich, aber die Bilanz ist trotzdem gut.",
+     "en": "The weather has been changeable, but the results so far are still good.",
+     "ar": "لم يكن الطقس مستقراً دائماً، لكن الحصيلة جيدة رغم ذلك.",
+     "uk": "Погода була мінливою, але підсумки все одно хороші.",
+     "id": "Cuaca tidak selalu sama, tetapi hasilnya tetap baik."
+    },
+    {
+     "de": "Für die Skigebiete sind die Weihnachtsferien eine sehr wichtige Zeit.",
+     "en": "For the ski areas, the Christmas holidays are a very important time.",
+     "ar": "عطلة عيد الميلاد فترة مهمة جداً لمناطق التزلج.",
+     "uk": "Для гірськолижних курортів різдвяні канікули — дуже важливий час.",
+     "id": "Bagi kawasan ski, liburan Natal adalah masa yang sangat penting."
+    },
+    {
+     "de": "Hochsaison bedeutet, dass besonders viele Gäste kommen.",
+     "en": "High season means that especially many guests come.",
+     "ar": "ذروة الموسم تعني أن عدداً كبيراً جداً من الزوار يأتي.",
+     "uk": "Високий сезон означає, що приїжджає особливо багато гостей.",
+     "id": "Musim puncak berarti tamu yang datang sangat banyak."
+    },
+    {
+     "de": "Eine Bergbahn bringt die Menschen auf den Berg hinauf.",
+     "en": "A mountain lift takes people up the mountain.",
+     "ar": "ينقل التلفريك الناس إلى أعلى الجبل.",
+     "uk": "Гірський підйомник доставляє людей нагору.",
+     "id": "Kereta gantung membawa orang naik ke atas gunung."
+    }
+   ],
+   "question": "Wie finden die Bergbahnen die Saison bisher?",
+   "options": [
+    "Sie finden sie viel zu kurz.",
+    "Sie sind sehr enttäuscht.",
+    "Sie sind zufrieden."
+   ],
+   "answer": 2
+  },
+  "B": {
+   "date": "2026-12-30",
+   "title": "Viele Gäste in den Thermen",
+   "url": "https://burgenland.orf.at/stories/3385259/",
+   "sentences": [
+    {
+     "de": "Die Thermen im Burgenland haben in den Weihnachtsferien viele Gäste.",
+     "en": "The thermal spas in Burgenland have many guests during the Christmas holidays.",
+     "ar": "تستقبل الحمامات الحرارية في بورغنلاند زواراً كثيرين في عطلة عيد الميلاد.",
+     "uk": "У термальних курортах Бургенланду на різдвяні канікули багато гостей.",
+     "id": "Pemandian air panas di Burgenland dikunjungi banyak tamu selama liburan Natal."
+    },
+    {
+     "de": "Zum Beispiel in Frauenkirchen und Stegersbach läuft es sehr gut.",
+     "en": "In Frauenkirchen and Stegersbach, for example, business is going very well.",
+     "ar": "فمثلاً تسير الأمور بشكل جيد جداً في فراونكيرشن وشتيغرسباخ.",
+     "uk": "Наприклад, у Фрауенкірхені та Штегерсбаху справи йдуть дуже добре.",
+     "id": "Misalnya, di Frauenkirchen dan Stegersbach keadaannya sangat baik."
+    },
+    {
+     "de": "In dieser Zeit gibt es in den Thermen auch ein besonderes Programm.",
+     "en": "During this time, the thermal spas also offer a special programme.",
+     "ar": "وفي هذه الفترة تقدم الحمامات الحرارية أيضاً برنامجاً خاصاً.",
+     "uk": "У цей час у термах є також особлива програма.",
+     "id": "Pada masa ini, pemandian air panas juga menawarkan program khusus."
+    },
+    {
+     "de": "Eine Therme ist ein Bad mit warmem Wasser.",
+     "en": "A thermal spa is a bath with warm water.",
+     "ar": "الحمام الحراري هو مسبح بمياه دافئة.",
+     "uk": "Терми — це купальня з теплою водою.",
+     "id": "Therme adalah tempat pemandian dengan air hangat."
+    },
+    {
+     "de": "Viele Menschen gehen dorthin, um sich zu erholen.",
+     "en": "Many people go there to relax.",
+     "ar": "يذهب كثير من الناس إلى هناك للاستجمام.",
+     "uk": "Багато людей ходять туди, щоб відпочити.",
+     "id": "Banyak orang pergi ke sana untuk bersantai."
+    }
+   ],
+   "question": "Was ist eine Therme?",
+   "options": [
+    "Ein Bad mit warmem Wasser",
+    "Ein Geschäft für Kleidung",
+    "Ein Lift auf einen Berg"
+   ],
+   "answer": 0
+  },
+  "O": {
+   "date": "2026-12-30",
+   "title": "Die Sternsinger sind unterwegs",
+   "url": "https://ooe.orf.at/stories/3385406/",
+   "sentences": [
+    {
+     "de": "In Oberösterreich sind wieder die Sternsinger unterwegs.",
+     "en": "The carol singers known as Sternsinger are out again in Upper Austria.",
+     "ar": "عاد منشدو النجمة إلى التجوال في النمسا العليا.",
+     "uk": "У Верхній Австрії знову ходять колядники зі звіздою.",
+     "id": "Di Austria Hulu, para penyanyi bintang (Sternsinger) kembali berkeliling."
+    },
+    {
+     "de": "Mehr als 16.000 Kinder und junge Leute machen mit.",
+     "en": "More than 16,000 children and young people are taking part.",
+     "ar": "يشارك في ذلك أكثر من 16,000 من الأطفال والشباب.",
+     "uk": "Участь беруть понад 16 000 дітей і молодих людей.",
+     "id": "Lebih dari 16.000 anak dan remaja ikut serta."
+    },
+    {
+     "de": "Manche Pfarren probieren auch andere Wege als den Besuch an der Haustür.",
+     "en": "Some parishes are also trying other ways than visiting people at their front door.",
+     "ar": "تجرّب بعض الرعايا أيضًا طرقًا أخرى غير زيارة الناس عند أبواب بيوتهم.",
+     "uk": "Деякі парафії пробують також інші способи, крім візитів до дверей осель.",
+     "id": "Beberapa paroki juga mencoba cara lain selain berkunjung ke pintu rumah."
+    },
+    {
+     "de": "Sternsinger verkleiden sich meist als die Heiligen Drei Könige.",
+     "en": "Sternsinger usually dress up as the Three Kings.",
+     "ar": "يتنكّر منشدو النجمة عادةً في زيّ الملوك المجوس الثلاثة.",
+     "uk": "Колядники зазвичай перевдягаються в Трьох Царів.",
+     "id": "Para Sternsinger biasanya berkostum sebagai Tiga Raja dari Timur."
+    },
+    {
+     "de": "Sie singen, bringen einen Segen und sammeln Spenden.",
+     "en": "They sing, bring a blessing and collect donations.",
+     "ar": "فهم ينشدون ويحملون البركة ويجمعون التبرعات.",
+     "uk": "Вони співають, несуть благословення та збирають пожертви.",
+     "id": "Mereka bernyanyi, membawa berkat, dan mengumpulkan sumbangan."
+    }
+   ],
+   "question": "Als wer verkleiden sich die Sternsinger meist?",
+   "options": [
+    "Als Nikolaus",
+    "Als Rauchfangkehrer",
+    "Als die Heiligen Drei Könige"
+   ],
+   "answer": 2
+  },
+  "S": {
+   "date": "2026-12-30",
+   "title": "Wieder mehr Wasser in der Erde",
+   "url": "https://salzburg.orf.at/stories/3385515/",
+   "sentences": [
+    {
+     "de": "Zu Weihnachten gab es in Salzburg viel Niederschlag.",
+     "en": "There was a lot of precipitation in Salzburg at Christmas.",
+     "ar": "هطلت في سالزبورغ أمطار وثلوج كثيرة في عيد الميلاد.",
+     "uk": "На Різдво в Зальцбурзі випало багато опадів.",
+     "id": "Saat Natal, curah hujan dan salju di Salzburg tinggi."
+    },
+    {
+     "de": "Das hilft der Versorgung mit Wasser, zum Teil erholt sich das Grundwasser.",
+     "en": "This helps the water supply, and in places the groundwater is recovering.",
+     "ar": "هذا يفيد إمدادات المياه، وتتعافى المياه الجوفية في بعض المناطق.",
+     "uk": "Це допомагає водопостачанню, подекуди відновлюються ґрунтові води.",
+     "id": "Hal ini membantu pasokan air, dan di sebagian daerah air tanah mulai pulih."
+    },
+    {
+     "de": "Die Folgen der trockenen Monate sind aber noch nicht vorbei.",
+     "en": "But the effects of the dry months are not over yet.",
+     "ar": "لكنّ آثار أشهر الجفاف لم تنتهِ بعد.",
+     "uk": "Але наслідки посушливих місяців ще не минули.",
+     "id": "Namun, dampak bulan-bulan kering belum berakhir."
+    },
+    {
+     "de": "Niederschlag ist zum Beispiel Regen oder Schnee.",
+     "en": "Precipitation is, for example, rain or snow.",
+     "ar": "الهطول هو مثلًا المطر أو الثلج.",
+     "uk": "Опади — це, наприклад, дощ або сніг.",
+     "id": "Presipitasi adalah, misalnya, hujan atau salju."
+    },
+    {
+     "de": "Grundwasser ist Wasser, das sich unter der Erde befindet.",
+     "en": "Groundwater is water that is located under the ground.",
+     "ar": "المياه الجوفية هي المياه الموجودة تحت الأرض.",
+     "uk": "Ґрунтові води — це вода, що міститься під землею.",
+     "id": "Air tanah adalah air yang berada di bawah permukaan tanah."
+    },
+    {
+     "de": "Es ist in Österreich sehr wichtig für das Trinkwasser.",
+     "en": "It is very important for drinking water in Austria.",
+     "ar": "وهي مهمة جدًا لمياه الشرب في النمسا.",
+     "uk": "Вони дуже важливі для питної води в Австрії.",
+     "id": "Air tanah sangat penting untuk air minum di Austria."
+    }
+   ],
+   "question": "Was ist Grundwasser?",
+   "options": [
+    "Wasser im Meer",
+    "Wasser in den Wolken",
+    "Wasser unter der Erde"
+   ],
+   "answer": 2
+  },
+  "ST": {
+   "date": "2026-12-30",
+   "title": "Viel Müll rund um die Feiertage",
+   "url": "https://steiermark.orf.at/stories/3385363/",
+   "sentences": [
+    {
+     "de": "In der Steiermark gibt es rund um die Feiertage besonders viel Müll.",
+     "en": "In Styria there is an especially large amount of waste around the holidays.",
+     "ar": "تكثر النفايات بشكل خاص في ستيريا خلال فترة الأعياد.",
+     "uk": "У Штирії під час свят накопичується особливо багато сміття.",
+     "id": "Di Steiermark, sampah sangat banyak pada masa sekitar hari raya."
+    },
+    {
+     "de": "Eine Entsorgungsfirma erwartet etwa 20 Prozent mehr Abfall.",
+     "en": "A waste disposal company expects about 20 percent more waste.",
+     "ar": "تتوقع شركة لتصريف النفايات زيادة في النفايات بنحو 20 بالمئة.",
+     "uk": "Компанія з вивезення відходів очікує приблизно на 20 відсотків більше сміття.",
+     "id": "Sebuah perusahaan pengelola sampah memperkirakan sampah bertambah sekitar 20 persen."
+    },
+    {
+     "de": "Die Firma erinnert daran, den Müll zu trennen.",
+     "en": "The company is reminding people to separate their waste.",
+     "ar": "وتذكّر الشركة بضرورة فرز النفايات.",
+     "uk": "Компанія нагадує, що сміття треба сортувати.",
+     "id": "Perusahaan itu mengingatkan agar sampah dipilah."
+    },
+    {
+     "de": "Beim Trennen kommen verschiedene Abfälle in verschiedene Behälter.",
+     "en": "When separating waste, different kinds go into different bins.",
+     "ar": "عند الفرز توضع الأنواع المختلفة من النفايات في حاويات مختلفة.",
+     "uk": "Під час сортування різні відходи кладуть у різні контейнери.",
+     "id": "Saat memilah, jenis sampah yang berbeda dimasukkan ke wadah yang berbeda."
+    },
+    {
+     "de": "Aus altem Papier und Glas kann man neue Dinge machen.",
+     "en": "New things can be made from old paper and glass.",
+     "ar": "يمكن صنع أشياء جديدة من الورق والزجاج المستعمل.",
+     "uk": "Зі старого паперу та скла можна виготовляти нові речі.",
+     "id": "Kertas dan kaca bekas bisa dibuat menjadi barang baru."
+    }
+   ],
+   "question": "Woran erinnert die Firma?",
+   "options": [
+    "Den Müll zu Hause zu lassen",
+    "Den Müll zu trennen",
+    "Den Müll zu verbrennen"
+   ],
+   "answer": 1
+  },
+  "K": {
+   "date": "2026-12-30",
+   "title": "Die Sternsinger sind unterwegs",
+   "url": "https://kaernten.orf.at/stories/3385368/",
+   "sentences": [
+    {
+     "de": "In Kärnten hat die Aktion der Sternsinger begonnen.",
+     "en": "The carol singers' campaign known as Sternsingen has begun in Carinthia.",
+     "ar": "بدأت في كيرنتن حملة «مغنّي النجمة».",
+     "uk": "У Каринтії розпочалася акція колядників зі звіздою.",
+     "id": "Aksi para penyanyi bintang (Sternsinger) sudah dimulai di Kärnten."
+    },
+    {
+     "de": "Bis zum 6. Jänner sammeln Kinder Spenden für Menschen in Not.",
+     "en": "Until 6 January, children are collecting donations for people in need.",
+     "ar": "يجمع الأطفال حتى 6 يناير تبرعات للمحتاجين.",
+     "uk": "До 6 січня діти збирають пожертви для людей у біді.",
+     "id": "Sampai 6 Januari, anak-anak mengumpulkan sumbangan untuk orang yang kesusahan."
+    },
+    {
+     "de": "In manchen Pfarren singen sie auf Plätzen und kommen nicht zu jedem Haus.",
+     "en": "In some parishes, they sing in public spots and do not visit every house.",
+     "ar": "في بعض الرعايا يغنّون في الساحات ولا يزورون كل بيت.",
+     "uk": "У деяких парафіях вони співають на площах і не заходять до кожного дому.",
+     "id": "Di beberapa paroki, mereka bernyanyi di lapangan dan tidak mendatangi setiap rumah."
+    },
+    {
+     "de": "Sternsinger verkleiden sich als die Heiligen Drei Könige.",
+     "en": "Carol singers dress up as the Three Wise Men.",
+     "ar": "يتنكر مغنّو النجمة في زي الملوك الثلاثة.",
+     "uk": "Колядники перевдягаються у трьох королів-волхвів.",
+     "id": "Para Sternsinger berdandan seperti Tiga Raja dari Timur."
+    },
+    {
+     "de": "Der 6. Jänner ist in Österreich ein Feiertag.",
+     "en": "6 January is a public holiday in Austria.",
+     "ar": "يوم 6 يناير عطلة رسمية في النمسا.",
+     "uk": "6 січня в Австрії є святковим вихідним днем.",
+     "id": "Tanggal 6 Januari adalah hari libur di Austria."
+    }
+   ],
+   "question": "Für wen sammeln die Kinder Spenden?",
+   "options": [
+    "Für Menschen in Not",
+    "Für einen Sportverein",
+    "Für ihre Schule"
+   ],
+   "answer": 0
+  },
+  "T": {
+   "date": "2026-12-30",
+   "title": "Mehr Menschen bekommen Wohnbauförderung",
+   "url": "https://tirol.orf.at/stories/3385454/",
+   "sentences": [
+    {
+     "de": "In Tirol ändert sich ab 1. Jänner die Wohnbauförderung.",
+     "en": "Housing subsidies in Tyrol are changing from 1 January.",
+     "ar": "يتغير دعم الإسكان في تيرول اعتبارًا من 1 يناير.",
+     "uk": "У Тіролі з 1 січня змінюється житлова субсидія.",
+     "id": "Di Tirol, subsidi perumahan berubah mulai 1 Januari."
+    },
+    {
+     "de": "Man darf dann mehr verdienen und trotzdem die Förderung bekommen.",
+     "en": "People will then be able to earn more and still get the subsidy.",
+     "ar": "سيكون بالإمكان عندئذ كسب دخل أعلى والحصول على الدعم رغم ذلك.",
+     "uk": "Тоді можна буде заробляти більше і все одно отримати субсидію.",
+     "id": "Nanti orang boleh berpenghasilan lebih tinggi dan tetap mendapat subsidi."
+    },
+    {
+     "de": "So soll die Hilfe mehr Menschen aus der Mittelschicht erreichen.",
+     "en": "This way, the help is meant to reach more people from the middle class.",
+     "ar": "والهدف أن يصل الدعم إلى عدد أكبر من أبناء الطبقة المتوسطة.",
+     "uk": "Так допомогу мають отримати більше людей із середнього класу.",
+     "id": "Dengan begitu, bantuan diharapkan menjangkau lebih banyak orang kelas menengah."
+    },
+    {
+     "de": "Die Wohnbauförderung ist eine Hilfe vom Bundesland für das Wohnen.",
+     "en": "The housing subsidy is help with housing from the federal state.",
+     "ar": "دعم الإسكان هو مساعدة تقدمها الولاية من أجل السكن.",
+     "uk": "Житлова субсидія — це допомога від федеральної землі на житло.",
+     "id": "Subsidi perumahan adalah bantuan dari negara bagian untuk tempat tinggal."
+    },
+    {
+     "de": "Eine Einkommensgrenze sagt, wie viel man höchstens verdienen darf.",
+     "en": "An income limit says how much you may earn at most.",
+     "ar": "حدّ الدخل يبيّن أقصى مبلغ يُسمح للشخص بكسبه.",
+     "uk": "Межа доходу визначає, скільки щонайбільше можна заробляти.",
+     "id": "Batas penghasilan menyatakan berapa penghasilan paling tinggi yang diperbolehkan."
+    }
+   ],
+   "question": "Was passiert mit den Einkommensgrenzen?",
+   "options": [
+    "Sie bleiben gleich.",
+    "Sie werden höher.",
+    "Sie werden niedriger."
+   ],
+   "answer": 1
+  },
+  "V": {
+   "date": "2026-12-30",
+   "title": "Viele Verkehrsstrafen werden teurer",
+   "url": "https://vorarlberg.orf.at/stories/3385513/",
+   "sentences": [
+    {
+     "de": "Ab 1. Jänner werden in Vorarlberg viele Strafen im Verkehr teurer.",
+     "en": "From 1 January, many traffic fines in Vorarlberg will become more expensive.",
+     "ar": "اعتبارًا من 1 يناير ترتفع قيمة كثير من مخالفات المرور في فورارلبرغ.",
+     "uk": "З 1 січня у Форарльберзі багато штрафів за порушення на дорозі подорожчають.",
+     "id": "Mulai 1 Januari, banyak denda lalu lintas di Vorarlberg menjadi lebih mahal."
+    },
+    {
+     "de": "Viele Anonymverfügungen kosten dann doppelt so viel wie bisher.",
+     "en": "Many anonymous penalty notices will then cost twice as much as before.",
+     "ar": "ستبلغ قيمة كثير من إشعارات الغرامة المجهّلة ضعف ما كانت عليه.",
+     "uk": "Багато так званих анонімних постанов про штраф коштуватимуть удвічі більше.",
+     "id": "Banyak surat denda anonim nanti biayanya dua kali lipat dari sebelumnya."
+    },
+    {
+     "de": "Der Grund: Der Bund macht die Höhe dieser Strafen einheitlich.",
+     "en": "The reason is that the federal government is standardising the amounts of these fines.",
+     "ar": "والسبب أن الحكومة الاتحادية توحّد قيمة هذه الغرامات.",
+     "uk": "Причина в тому, що федерація робить розміри цих штрафів однаковими.",
+     "id": "Alasannya, pemerintah federal menyeragamkan besaran denda ini."
+    },
+    {
+     "de": "Eine Anonymverfügung ist eine Strafe, die mit der Post kommt.",
+     "en": "An anonymous penalty notice is a fine that arrives by post.",
+     "ar": "إشعار الغرامة المجهّلة هو غرامة تصل بالبريد.",
+     "uk": "Анонімна постанова — це штраф, який надходить поштою.",
+     "id": "Surat denda anonim adalah denda yang dikirim lewat pos."
+    },
+    {
+     "de": "Meistens bekommt sie die Person, der das Auto gehört.",
+     "en": "It is usually sent to the person who owns the car.",
+     "ar": "وفي الغالب يتلقاها مالك السيارة.",
+     "uk": "Зазвичай її отримує власник автомобіля.",
+     "id": "Biasanya surat itu diterima oleh pemilik mobil."
+    },
+    {
+     "de": "Wenn man rechtzeitig zahlt, gibt es kein weiteres Verfahren.",
+     "en": "If you pay on time, there are no further proceedings.",
+     "ar": "إذا دُفعت الغرامة في الوقت المحدد، فلا تُتخذ إجراءات أخرى.",
+     "uk": "Якщо заплатити вчасно, подальшого провадження не буде.",
+     "id": "Jika dibayar tepat waktu, tidak ada proses hukum lebih lanjut."
+    }
+   ],
+   "question": "Ab wann werden viele Strafen teurer?",
+   "options": [
+    "Ab 1. Jänner",
+    "Ab 1. Mai",
+    "Ab 1. März"
+   ],
+   "answer": 0
+  }
+ }
+}
