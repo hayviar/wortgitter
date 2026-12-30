@@ -13,7 +13,7 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
   feedback from the profile page is stored there too (`about` starts with `feedback:`).
   Read both in the Firebase console under Firestore > `reports` and delete them when done
 - `pipeline/grow.py`: runs daily after `trends.py`. Three of 20 lists (topics, exam areas, jobs) get new words, and one level gets new
-  questions in all grammar topics. Verb families get up to 3 more verbs or meanings and one new family, chosen from `pipeline/verbs.txt`. A second request to Claude answers the questions without the solutions; only clear ones are kept.
+  questions in all grammar topics. Verb families: new ones and the missing verbs of a listed one, up to 12 verbs each, until everything in `pipeline/verbs.txt` is there; after that further meanings. A second request to Claude answers the questions without the solutions; only clear ones are kept.
   Results: `news-words.txt`, `content/more-lists.txt`, `content/more-grammar.txt`, `content/more-families.txt`. To take back a wrong question or word, delete its row there
 - `pipeline/trends.py`: builds `trends.txt` and adds its new words, and short words for the big puzzles if there are too few, to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 

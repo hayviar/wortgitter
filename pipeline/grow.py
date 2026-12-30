@@ -5,7 +5,7 @@ which exam area or job they belong to is in content/more-lists.txt.
 Grammar: each day the level with the fewest added questions gets new ones in all its topics (content/more-grammar.txt). Questions
 about forms are made from the words by grammar.py, those about prepositions are written by Claude. Then Claude answers all of them
 in a second request without seeing the solutions. A question is only kept if exactly the expected option is right.
-Verb families: a few more verbs with prefixes, or further meanings of listed ones, for families that take turns, and one new family
+Verb families: every day new families and the missing verbs of a listed one, until all common verbs are there; then further meanings
 (content/more-families.txt, same rows as families.txt), checked in the same way. Which verbs there are, their forms and what they mean
 come from the German Wiktionary (verbs.txt); a row that does not agree with it is not used.
 The three files begin with the date, so each part runs once a day and is tried again by the next run if it failed.
@@ -43,7 +43,7 @@ LISTS_PER_DAY, WORDS_PER_LIST, B1_PER_LIST = 3, 4, 3
 TOPICS = {"A1": "ARTICLE PLURAL PRESENT PERFECT CASES PREPOSITION".split(), "A2": "ARTICLE PLURAL PERFECT COMPARISON CASES PREPOSITION".split(),
           "B1": "ARTICLE PERFECT PAST COMPARISON CASES PREPOSITION".split()}
 PER_TOPIC, TRIES = 5, 9  # questions to add per topic, and how many are checked to get them
-FAMILIES_PER_DAY, NEW_VERBS, NEW_FAMILY, LEAST_VERBS = 5, 3, 4, 3  # LEAST_VERBS: a new family needs that many
+VERBS_AT_ONCE, NEW_MEANINGS, LEAST_VERBS = 12, 3, 3  # LEAST_VERBS: a new family needs that many
 MOST = 300  # added questions per topic and level; the phones load the whole file
 
 WORDS_PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria and are at level A1 to B1.
@@ -86,13 +86,11 @@ FAMILY_PROMPT = """You extend a list of German verb families for learners in Aus
 Write new entries, each for one meaning of one verb:
 {tasks}
 
-- Take the verbs and meanings only from the dictionary below. An entry is either a common verb that is still missing, or another common \
-meaning of a listed verb, for example umgehen (geht um = to deal with, umgeht = to avoid). Choose what learners up to B1 really need most \
-and hear in everyday life. Rather return fewer entries than rare, technical, vulgar or dated ones, or a meaning that hardly differs from a \
-listed one. At most one entry per verb.
+- Take the verbs and meanings only from the dictionary below. For each verb take the meaning that people hear most in everyday life. \
+Leave out rare, technical, vulgar or dated meanings. At most one entry per verb.
 - base: the basic verb. prefix: the prefix without a hyphen.
 - splits: true if the prefix is separable in the meaning given. aux: hat or ist, as used in Austria, for this meaning.
-- level: the true level, A1, A2 or B1.
+- level: the true level, A1, A2 or B1; also B1 if the verb is harder.
 - en, ar, uk, id: the meaning, short, clearly different from the listed meanings of the same verb, in English (with "to"), Modern Standard Arabic (third person singular), Ukrainian (infinitive) and Indonesian.
 - sentence: one natural everyday sentence in easy German, up to 80 characters, with this verb in this meaning. Only the prefix is in [square brackets], \
 where it stands: "Ich mache die Tür [zu]." or "Willst du [mit]machen?" or "Ich [ver]stehe dich." Not a form with ge or zu between prefix and verb. \
@@ -430,24 +428,54 @@ def family_questions(base, head, row, others=()):
     return out
 
 
-def write_families(families, extend, fresh, levels, source, rnd, client=None):
-    """New (basic verb, its line, member line) that passed the second request. [fresh] is the basic verb of the new family, if any."""
-    tasks = f"- up to {NEW_VERBS} for these families, for different ones if possible: {', '.join(extend)}"
-    if fresh:
-        tasks += f"\n- {NEW_FAMILY} different verbs for the new family {fresh}"
-    bases = [*extend, *([fresh] if fresh else [])]
+def missing_verbs(families, source):
+    """Basic verb: its verbs that the dictionary has and we do not, the most common ones first."""
+    have = {b: {r.split("|")[0] for r in rows} for b, (_, rows) in families.items()}
+    return {b: list(dict.fromkeys(p + b for p in (l.split("|")[0] for l in rows) if p not in have.get(b, ()))) for b, (_, rows) in source.items()}
+
+
+def family_jobs(families, source, today):
+    """What to write today: (basic verbs, the verbs wanted; none: further meanings of listed verbs). A verb that is refused by the
+    checks comes again when it is the turn of its family, so it never holds up the others."""
+    missing = {b: v for b, v in missing_verbs(families, source).items() if v}
+    new, old = [b for b in missing if b not in families][:5], [b for b in missing if b in families]
+    many = [b for b in old if len(missing[b]) > 3]
+    jobs = []
+    if new:  # small families together
+        bases, wanted = [], []
+        for b in new[today % len(new):] + new[:today % len(new)]:
+            if not wanted or len(wanted) + len(missing[b]) <= VERBS_AT_ONCE:
+                bases.append(b); wanted += missing[b][:VERBS_AT_ONCE]
+        jobs.append((bases, wanted))
+    if many:
+        b = many[today % len(many)]
+        jobs.append(([b], missing[b][:VERBS_AT_ONCE]))
+    if len(jobs) < 2 and old:  # single verbs of several families
+        few = list(dict.fromkeys(old[(today * 5 + i) % len(old)] for i in range(5)))
+        jobs.append((few, [v for b in few for v in missing[b][:3]][:VERBS_AT_ONCE]))
+    elif len(jobs) < 2:
+        names = [b for b in families if b in source]
+        jobs.append(([names[(today * 5 + i) % len(names)] for i in range(min(5, len(names)))], []))
+    return jobs
+
+
+def write_families(families, bases, wanted, levels, source, rnd, client=None):
+    """New (basic verb, its line, member line) that passed the second request, for one of the family_jobs."""
+    tasks = f"- one entry for each of these verbs: {', '.join(wanted)}. Leave out only those that hardly anybody uses." if wanted else \
+        f"- up to {NEW_MEANINGS} for listed verbs of different families that have another common meaning, for example umgehen (geht um = to deal with, " \
+        "umgeht = to avoid). Rather return none than a meaning that learners up to B1 do not need or that hardly differs from a listed one."
     meanings = {}  # verb: its English meanings so far
     for base, (_, rows) in families.items():
         for c in (r.split("|") for r in rows):
             meanings.setdefault(c[0] + base, []).append(c[4])
     lines = [l for l in rows_of(ROOT / "content/families.txt") if l[0] not in "=~"]
-    known = "\n".join(f"{b}: " + "; ".join(f"{v} ({' / '.join(m)})" for v, m in meanings.items() if v in {r.split('|')[0] + b for r in families.get(b, ("", []))[1]}) for b in bases)
+    known = "\n".join(f"{b}: " + "; ".join(f"{v} ({' / '.join(meanings[v])})" for v in dict.fromkeys(r.split("|")[0] + b for r in families.get(b, ("", []))[1])) for b in bases)
     text = ask(FAMILY_PROMPT.format(tasks=tasks, examples="\n".join(lines[::18]), known=known, source="\n".join("\n".join([source[b][0], *source[b][1]]) for b in bases)), family_model(), client)
     seen, found = set(), []
     for v in family_model().model_validate_json(text).verbs:
         verb = v.prefix.strip() + v.base.strip()
         row = family_row(v, source, None if verb in meanings else levels.get(verb))
-        if not row or verb in seen or row[0] not in bases or row[2].split("|")[4] in meanings.get(verb, []):
+        if not row or verb in seen or row[0] not in bases or verb not in (wanted or meanings) or row[2].split("|")[4] in meanings.get(verb, []):
             print(f"Skipped: {verb}: {v.sentence}", file=sys.stderr)
             continue
         seen.add(verb)
@@ -455,21 +483,28 @@ def write_families(families, extend, fresh, levels, source, rnd, client=None):
     questions = [q for _, qs in found for q in qs]
     right = collections.Counter(q[2] for q in checked(questions, [], rnd, client)) if questions else {}
     good = [r for r, qs in found if right[r[2]] == len(qs)]
-    more, new = [r for r in good if r[0] != fresh], [r for r in good if r[0] == fresh]
-    return more[:NEW_VERBS] + (new if len(new) >= LEAST_VERBS else [])
+    size = collections.Counter(r[0] for r in good)
+    return [r for r in good if r[0] in families or size[r[0]] >= LEAST_VERBS]
 
 
 def add_families():
     families, added, source = families_of(ROOT / "content/families.txt", FAMILIES), families_of(FAMILIES), verbs_source()
     levels = {l.split("|")[0]: l.split("|")[1] for l in rows_of(ROOT / "content/words.txt") + rows_of(COLLECTION)}
-    names, today = [b for b in families if b in source], datetime.date.today().toordinal()
-    extend = [names[(today * FAMILIES_PER_DAY + i) % len(names)] for i in range(FAMILIES_PER_DAY)]
-    missing = [b for b in source if b not in families][:5]  # another one the next day, if the checks leave too few verbs
-    new = write_families(families, extend, missing[today % len(missing)] if missing else None, levels, source, random.Random(day()))
+    new, failed = [], None
+    for bases, wanted in family_jobs(families, source, datetime.date.today().toordinal()):
+        try:
+            new += write_families(families, bases, wanted, levels, source, random.Random(day()))
+        except Exception as e:  # what the other one brings is still used
+            failed = e
+            print(f"::warning::{', '.join(bases)}: {e}")
+    if failed and not new:
+        raise failed
     for base, head, row in new:
         added.setdefault(base, (head, []))[1].append(row)
     write(FAMILIES, [l for head, rows in added.values() for l in (head, *rows)])
     print("New verbs: " + ", ".join(f"{row.split('|')[0]}{base} ({row.split('|')[4]})" for base, _, row in new))
+    left = missing_verbs(families_of(ROOT / "content/families.txt", FAMILIES), source)
+    print(f"{sum(map(len, left.values()))} common verbs are still missing")
 
 
 def main():

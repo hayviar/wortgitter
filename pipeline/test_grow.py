@@ -102,20 +102,38 @@ class Tests(unittest.TestCase):
         bad = [{**VERB, "prefix": "zu", "en": "to close", "sentence": "Mach [zu]!", "wrong": ["um", "ab", "an"]}, {**VERB, "prefix": "vor"}, {**VERB, "prefix": "an", "sentence": "Mach [an]!", "ar": "x"},
                {**VERB, "prefix": "auf", "splits": False, "sentence": "Er [auf]macht."}, {**VERB, "prefix": "aus", "aux": "ist", "sentence": "Es macht [aus].", "wrong": ["um", "ab", "an"]},
                {**VERB, "base": "stellen", "prefix": "ab", "sentence": "Er stellt es [ab]."}, {**VERB, "base": "legen", "prefix": "quer", "sentence": "Er legt es [quer]."}]
-        run = lambda verbs, fresh, *wrong: grow.write_families(fam, ["machen", "gehen", "legen"], fresh, {"abmachen": "B1"}, source, random.Random(1), client({"verbs": verbs}, solve(*wrong))[0])
+        run = lambda verbs, bases, wanted, *wrong: grow.write_families(fam, bases, wanted, {"abmachen": "B1"}, source, random.Random(1), client({"verbs": verbs}, solve(*wrong))[0])
         names = lambda rows: [r[2].split("|")[0] + r[0] for r in rows]
+        lift = ["aufheben", "abheben", "anheben"]
         with mock.patch.object(grow, "checked", spy):
-            rows = run([VERB, *bad, *new, deal], "heben")
-            self.assertEqual(["abmachen", "umgehen", "aufheben", "abheben", "anheben"], names(rows))
+            rows = run([VERB, *bad, *new], ["machen"], ["abmachen", "vormachen", "anmachen"]) + run([VERB, *new], ["heben"], lift)
+            self.assertEqual(["abmachen", *lift], names(rows))
             self.assertEqual("ab|B1|t|hat|to agree|يتفق|домовлятися|menyepakati|Wir machen einen Termin [ab].|zu;auf;mit|We agree on a date.|نتفق.|Ми домовляємося.|Kami sepakat.|zumachen|einen Termin abmachen", rows[0][2])
-            self.assertEqual("=heben|hebt|hob|gehoben", rows[2][1])
-            self.assertEqual(["abmachen"], names(run([VERB, *new], "heben", "anheben")))  # too few for a new family
-            self.assertEqual(["abmachen"], names(run([VERB, *new], None)))
-            self.assertEqual(["abmachen"], names(run([VERB, deal], None, "What does umgehen mean")))  # not clear which meaning it is
-            with tempfile.TemporaryDirectory() as d, mock.patch.object(grow, "FAMILIES", Path(d, "f.txt")), mock.patch.object(grow, "write_families", lambda *a: rows):
-                grow.add_families(); self.assertTrue(grow.done(grow.FAMILIES)); self.assertEqual({"machen": 1, "gehen": 1, "heben": 3}, {b: len(m) for b, (_, m) in grow.families_of(grow.FAMILIES).items()})
+            self.assertEqual("=heben|hebt|hob|gehoben", rows[1][1])
+            self.assertEqual([], run(new, ["heben"], lift, "anheben"))  # too few for a new family
+            self.assertEqual(["umgehen"], names(run([VERB, deal], ["machen", "gehen"], [])))  # abmachen is not listed yet, so it is no further meaning
+            self.assertEqual([], run([VERB, deal], ["machen", "gehen"], [], "What does umgehen mean"))  # not clear which meaning it is
+            for broken, sizes in ((None, {"machen": 1, "heben": 3}), ("heben", {"machen": 1})):
+                def write(families, bases, *a):
+                    if bases[0] == broken: raise RuntimeError("overloaded")
+                    return [r for r in rows if r[0] in bases]
+                with tempfile.TemporaryDirectory() as d, mock.patch.object(grow, "FAMILIES", Path(d, "f.txt")), mock.patch.object(grow, "write_families", write), mock.patch.object(grow, "family_jobs", lambda *a: [(["machen"], []), (["heben"], [])]):
+                    grow.add_families(); self.assertTrue(grow.done(grow.FAMILIES)); self.assertEqual(sizes, {b: len(m) for b, (_, m) in grow.families_of(grow.FAMILIES).items()})
         q = grow.family_questions("stehen", "=stehen|steht|stand|gestanden", "ver|A1|u|hat|to understand|a|u|i|Ich [ver]stehe dich.|be;ent;zer|I understand you.|a|u|i|", ["to get on; to like"])
         self.assertEqual([("ver", "be;ent;zer"), ("versteht", "steht ver"), ("hat verstanden", "ist verstanden;hat vergestanden"), ("to understand", "to get on, to like")], [tuple(r[4:6]) for r in q])
+
+    def test_all_common_verbs_get_their_turn(self):
+        source, families = grow.verbs_source(), grow.families_of(grow.ROOT / "content/families.txt", grow.FAMILIES)
+        self.assertNotIn("abrufen", grow.missing_verbs(families, source)["rufen"])
+        families = {b: (h, list(rows)) for b, (h, rows) in families.items()}; day = 0
+        while sum(map(len, grow.missing_verbs(families, source).values())) and day < 400:
+            for bases, wanted in grow.family_jobs(families, source, day):
+                self.assertLessEqual(len(wanted), grow.VERBS_AT_ONCE)
+                for v in wanted[day % 3 == 0:]:  # now and then the checks refuse one
+                    b = next(b for b in bases if v.endswith(b)); families.setdefault(b, (source[b][0], []))[1].append(v.removesuffix(b) + "|A1|t|hat|x")
+            day += 1
+        self.assertLess(day, 100); print("days until complete:", day)
+        self.assertEqual([[]], [wanted for _, wanted in grow.family_jobs(families, source, day)])
 
     def test_our_families_agree_with_the_dictionary(self):
         source, seen = grow.verbs_source(), set()
