@@ -1,63 +1,56 @@
 {
- "date": "2026-12-29",
- "title": "Neuer Versuch gegen laute Böller",
- "url": "https://orf.at/stories/3452232/",
+ "date": "2026-12-30",
+ "title": "Weniger Mangelberufe im Jahr 2027",
+ "url": "https://orf.at/stories/3452339/",
  "sentences": [
   {
-   "de": "In Österreich startet eine Allianz einen neuen Versuch gegen Böller.",
-   "en": "In Austria, an alliance is making a new attempt to take action against firecrackers.",
-   "ar": "في النمسا، يبدأ تحالف محاولة جديدة ضد المفرقعات.",
-   "uk": "В Австрії альянс починає нову спробу боротьби з петардами.",
-   "id": "Di Austria, sebuah aliansi memulai upaya baru untuk menentang petasan."
+   "de": "In Österreich gibt es eine Liste der Mangelberufe.",
+   "en": "In Austria there is a list of shortage occupations.",
+   "ar": "توجد في النمسا قائمة بالمهن التي تعاني من نقص في العمالة.",
+   "uk": "В Австрії є список дефіцитних професій.",
+   "id": "Di Austria ada daftar pekerjaan yang kekurangan tenaga kerja."
   },
   {
-   "de": "Eine Allianz ist eine Gruppe mit einem gemeinsamen Ziel.",
-   "en": "An alliance is a group with a common goal.",
-   "ar": "التحالف هو مجموعة لها هدف مشترك.",
-   "uk": "Альянс — це група зі спільною метою.",
-   "id": "Aliansi adalah kelompok yang memiliki tujuan bersama."
+   "de": "Im Jahr 2027 stehen weniger Berufe auf dieser Liste.",
+   "en": "In 2027 there are fewer occupations on this list.",
+   "ar": "في عام 2027 يقل عدد المهن في هذه القائمة.",
+   "uk": "У 2027 році в цьому списку менше професій.",
+   "id": "Pada tahun 2027, jumlah pekerjaan dalam daftar ini lebih sedikit."
   },
   {
-   "de": "Böller sind kleine Feuerwerkskörper und machen einen lauten Knall.",
-   "en": "Firecrackers are small fireworks and make a loud bang.",
-   "ar": "المفرقعات هي ألعاب نارية صغيرة تُحدث دويًّا عاليًا.",
-   "uk": "Петарди — це невеликі піротехнічні вироби, які голосно вибухають.",
-   "id": "Petasan adalah kembang api kecil yang mengeluarkan bunyi ledakan keras."
+   "de": "Ein Mangelberuf ist ein Beruf mit zu wenigen Fachkräften.",
+   "en": "A shortage occupation is an occupation with too few skilled workers.",
+   "ar": "مهنة النقص هي مهنة لا يتوفر فيها عدد كافٍ من العمال المهرة.",
+   "uk": "Дефіцитна професія – це професія, у якій бракує кваліфікованих працівників.",
+   "id": "Pekerjaan yang kekurangan tenaga adalah pekerjaan dengan terlalu sedikit tenaga terampil."
   },
   {
-   "de": "Man hört sie oft zu Silvester, also am 31. Dezember.",
-   "en": "You often hear them on New Year's Eve, that is, on 31 December.",
-   "ar": "نسمعها كثيرًا ليلة رأس السنة، أي في 31 ديسمبر.",
-   "uk": "Їх часто чути на Новий рік, тобто 31 грудня.",
-   "id": "Petasan sering terdengar pada malam tahun baru, yaitu tanggal 31 Desember."
+   "de": "Fachkräfte haben eine Ausbildung für ihren Beruf.",
+   "en": "Skilled workers have training for their occupation.",
+   "ar": "العمال المهرة لديهم تأهيل مهني في مهنتهم.",
+   "uk": "Кваліфіковані працівники мають освіту за своєю професією.",
+   "id": "Tenaga terampil memiliki pendidikan untuk pekerjaan mereka."
   },
   {
-   "de": "Viele Hunde und Katzen haben Angst vor dem Lärm.",
-   "en": "Many dogs and cats are afraid of the noise.",
-   "ar": "تخاف كلاب وقطط كثيرة من الضجيج.",
-   "uk": "Багато собак і котів бояться цього шуму.",
-   "id": "Banyak anjing dan kucing takut pada suara bising itu."
+   "de": "Die Liste ist wichtig für Fachkräfte aus Ländern außerhalb der EU.",
+   "en": "The list is important for skilled workers from countries outside the EU.",
+   "ar": "هذه القائمة مهمة للعمال المهرة من دول خارج الاتحاد الأوروبي.",
+   "uk": "Цей список важливий для кваліфікованих працівників із країн поза межами ЄС.",
+   "id": "Daftar ini penting bagi tenaga terampil dari negara di luar Uni Eropa."
   },
   {
-   "de": "Man kann mit Haustieren zu Hause bleiben und die Fenster schließen.",
-   "en": "You can stay at home with your pets and close the windows.",
-   "ar": "يمكن البقاء في المنزل مع الحيوانات الأليفة وإغلاق النوافذ.",
-   "uk": "Можна залишитися з домашніми тваринами вдома й зачинити вікна.",
-   "id": "Kita bisa tinggal di rumah bersama hewan peliharaan dan menutup jendela."
-  },
-  {
-   "de": "Man kann Silvester auch ohne Böller feiern, zum Beispiel mit Musik.",
-   "en": "You can also celebrate New Year's Eve without firecrackers, for example with music.",
-   "ar": "يمكن أيضًا الاحتفال بليلة رأس السنة من دون مفرقعات، مثلًا بالموسيقى.",
-   "uk": "Новий рік можна святкувати й без петард, наприклад, з музикою.",
-   "id": "Malam tahun baru juga bisa dirayakan tanpa petasan, misalnya dengan musik."
+   "de": "Beim AMS bekommt man Informationen über Berufe und Arbeit.",
+   "en": "At the AMS, the public employment service, you can get information about occupations and work.",
+   "ar": "يمكن الحصول على معلومات عن المهن والعمل لدى مكتب العمل النمساوي (AMS).",
+   "uk": "У службі зайнятості AMS можна отримати інформацію про професії та роботу.",
+   "id": "Di AMS, kantor layanan ketenagakerjaan, orang bisa mendapat informasi tentang profesi dan pekerjaan."
   }
  ],
- "question": "Wovor haben viele Hunde und Katzen Angst?",
+ "question": "Was ist ein Mangelberuf?",
  "options": [
-  "Vor dem Lärm",
-  "Vor den Fenstern",
-  "Vor der Musik"
+  "Ein Beruf mit zu vielen Fachkräften",
+  "Ein Beruf mit zu wenigen Fachkräften",
+  "Ein Beruf ohne Ausbildung"
  ],
- "answer": 0
+ "answer": 1
 }

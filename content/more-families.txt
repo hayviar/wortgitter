@@ -1,1 +1,12 @@
-# 2026-12-29
+# 2026-12-30
+=machen|macht|machte|gemacht
+weiter|A2|t|hat|to continue, to carry on|يواصل، يستمر|продовжувати|melanjutkan|Nach der Pause machen wir mit der Übung [weiter].|zu;ab;um|After the break we'll carry on with the exercise.|بعد الاستراحة سنواصل التمرين.|Після перерви ми продовжимо вправу.|Setelah istirahat kita melanjutkan latihannya.|
+=kommen|kommt|kam|gekommen
+vorbei|A2|t|ist|to drop by, to come round|يمرّ (على شخص لزيارته)|заходити (до когось)|mampir|Kommst du nach der Arbeit kurz bei mir [vorbei]?|aus;zu;ab|Will you drop by my place for a bit after work?|هل ستمرّ عليّ قليلًا بعد العمل؟|Зайдеш до мене ненадовго після роботи?|Apakah kamu mau mampir sebentar ke tempatku setelah kerja?|
+=nehmen|nimmt|nahm|genommen
+über|B1|u|hat|to take over, to take on (a task)|يتولّى (مهمة)|брати на себе, переймати (завдання)|mengambil alih (tugas)|Meine Kollegin ist krank, ich [über]nehme heute ihren Dienst.|be;ent;zer|My colleague is ill, so I'm taking over her shift today.|زميلتي مريضة، وسأتولّى مناوبتها اليوم.|Моя колега захворіла, сьогодні я беру на себе її зміну.|Rekan kerja saya sakit, hari ini saya mengambil alih tugas jaganya.|
+=passen|passt|passte|gepasst
+auf|A2|t|hat|to be careful, to pay attention|ينتبه|бути уважним, пильнувати|berhati-hati, memperhatikan|Pass bitte [auf], die Straße ist heute sehr glatt!|zu;ein;aus|Please be careful, the road is very slippery today!|انتبه من فضلك، الطريق زلق جدًا اليوم!|Будь ласка, будь обережний, дорога сьогодні дуже слизька!|Tolong hati-hati, jalannya sangat licin hari ini!|
+ver|A2|u|hat|to miss (a bus, a chance)|يفوته (الحافلة، فرصة)|пропустити, запізнитися (на автобус)|ketinggalan, melewatkan|Beeil dich, sonst [ver]passen wir den Bus!|be;ent;zer|Hurry up, or we'll miss the bus!|أسرع، وإلا ستفوتنا الحافلة!|Поспішай, бо ми запізнимося на автобус!|Cepat, nanti kita ketinggalan bus!|
+zusammen|B1|t|hat|to go together, to match|يتناسب، يتلاءم (مع بعض)|пасувати одне до одного|cocok satu sama lain|Die Hose und das Hemd passen gut [zusammen].|aus;nach;ein|The trousers and the shirt go well together.|البنطال والقميص يتناسبان جيدًا معًا.|Штани й сорочка добре пасують одне до одного.|Celana dan kemeja itu cocok dipadukan.|
+an|B1|t|hat|to adapt, to adjust|يكيّف، يعدّل|пристосовувати, адаптувати|menyesuaikan|Wir passen den Plan an die neue Situation [an].|aus;mit;nach|We are adapting the plan to the new situation.|نكيّف الخطة مع الوضع الجديد.|Ми пристосовуємо план до нової ситуації.|Kami menyesuaikan rencana dengan situasi baru.|

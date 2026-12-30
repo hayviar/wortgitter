@@ -1,4 +1,4 @@
-# 2026-12-29
+# 2026-12-30
 A1|ARTICLE|Balkon|___ Balkon|der|die;das|ART|||||
 A1|ARTICLE|Pullover|___ Pullover|der|die;das|ART|||||
 A1|ARTICLE|Supermarkt|___ Supermarkt|der|die;das|ART|||||
@@ -59,3 +59,28 @@ A2|PREPOSITION|von-ce40b9c0|Diese Kette habe ich ___ meiner Oma bekommen.|von|f�
 A2|PREPOSITION|neben-2aeaca08|Im Deutschkurs sitze ich ___ meiner Freundin.|neben|zu;um;durch|PREP_WHERE|Wo? neben meiner Freundin (Dativ)|In the German course I sit next to my friend.|في دورة اللغة الألمانية أجلس بجانب صديقتي.|На курсі німецької я сиджу поруч із подругою.|Di kursus bahasa Jerman saya duduk di sebelah teman saya.
 A2|PREPOSITION|in-a06c70bb|Häng deine Jacke bitte ___ den Kasten!|in|nach;aus;bei|PREP_WHERETO|Wohin? in den Kasten (Akkusativ)|Please hang your jacket in the wardrobe!|علّق سترتك في الخزانة من فضلك!|Повісь, будь ласка, свою куртку в шафу!|Tolong gantung jaketmu di dalam lemari!
 A2|PREPOSITION|zum-5b024da1|Dieser Bus fährt direkt ___ Stadion.|zum|nach;in;aus|PREP_GO|zu + Dativ · zu dem = zum|This bus goes directly to the stadium.|تذهب هذه الحافلة مباشرة إلى الملعب.|Цей автобус їде прямо до стадіону.|Bus ini langsung menuju stadion.
+B1|ARTICLE|Pfad|___ Pfad|der|die;das|ART|||||
+B1|ARTICLE|Ehrenamt|___ Ehrenamt|das|der;die|ART|||||
+B1|ARTICLE|Labor|___ Labor|das|der;die|ART|||||
+B1|ARTICLE|Amt|___ Amt|das|der;die|ART|||||
+B1|ARTICLE|Akte|___ Akte|die|der;das|ART|||||
+B1|PERFECT|füttern|füttern → er/sie/es ___|hat gefüttert|hat gefüttern;ist gefüttern;hat füttern|PERF_T|füttern – fütterte – hat gefüttert||||
+B1|PERFECT|impfen|impfen → er/sie/es ___|hat geimpft|hat geimpfen;ist geimpfen;hat impfen|PERF_T|impfen – impfte – hat geimpft||||
+B1|PERFECT|erledigen|erledigen → er/sie/es ___|hat erledigt|hat geerledigt;hat erledigen;ist erledigen|PERF_NOGE|erledigen – erledigte – hat erledigt||||
+B1|PERFECT|vorlesen|vorlesen → er/sie/es ___|hat vorgelesen|hat gevorlesen;hat vorgelest;ist vorgelest|PERF_SEP|vorlesen – las vor – hat vorgelesen||||
+B1|PERFECT|lüften|lüften → er/sie/es ___|hat gelüftet|hat gelüften;ist gelüften;hat lüften|PERF_T|lüften – lüftete – hat gelüftet||||
+B1|COMPARISON|schüchtern|schüchtern – schüchterner – ___|am schüchternsten|am schüchterner;am schüchternesten;am mehr schüchtern|SUP|schüchtern – schüchterner – am schüchternsten||||
+B1|COMPARISON|schädlich|schädlich – schädlicher – ___|am schädlichsten|am schädlicher;am schädlichesten;am mehr schädlich|SUP|schädlich – schädlicher – am schädlichsten||||
+B1|COMPARISON|zart|zart – zarter – ___|am zartesten|am zarter;am zartsten;am mehr zart|SUP|zart – zarter – am zartesten||||
+B1|COMPARISON|wild|wild – wilder – ___|am wildesten|am wilder;am wildsten;am mehr wild|SUP|wild – wilder – am wildesten||||
+B1|COMPARISON|kreativ|kreativ – kreativer – ___|am kreativsten|am kreativer;am kreativesten;am mehr kreativ|SUP|kreativ – kreativer – am kreativsten||||
+B1|CASES|Kern|Vorsicht, in der Marille ist noch ___ Kern! (der Kern)|der|den;dem;die|CASE_N|Nominativ der · Akkusativ den · Dativ dem · Genitiv des||||
+B1|CASES|Trikot|Er trägt ___ Trikot mit der Nummer zehn. (das Trikot)|das|dem;der;die|CASE_A|Nominativ das · Akkusativ das · Dativ dem · Genitiv des||||
+B1|CASES|Anzeige|Mein Rad ist weg, ich mache bei der Polizei ___ Anzeige. (die Anzeige)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Ermittlung|Die Polizei hat nach dem Diebstahl ___ Ermittlung begonnen. (die Ermittlung)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Feuerwerk|Viele Tiere haben Angst, wenn sie ___ Feuerwerk hören. (das Feuerwerk)|ein|einem;eine;einen|CASE_A|Nominativ ein · Akkusativ ein · Dativ einem · Genitiv eines||||
+B1|PREPOSITION|um-7b064a31|Am Sonntag machen wir einen Spaziergang ___ den See.|um|bei;mit;zu|PREP_ACC|um + Akkusativ|On Sunday we're going for a walk around the lake.|سنتنزه يوم الأحد سيرًا على الأقدام حول البحيرة.|У неділю ми підемо на прогулянку навколо озера.|Pada hari Minggu kami akan berjalan-jalan mengelilingi danau.
+B1|PREPOSITION|seit-92d98895|Sie hat ___ dem Umzug einen kurzen Weg zur Arbeit.|seit|für;um;ohne|PREP_DAT|seit + Dativ|Since the move, she has had a short commute to work.|منذ انتقالها إلى مسكن جديد أصبح طريقها إلى العمل قصيرًا.|Після переїзду їй стало близько добиратися до роботи.|Sejak pindah rumah, perjalanannya ke tempat kerja jadi dekat.
+B1|PREPOSITION|auf-a7ad3cb4|Im Urlaub haben wir ___ einem Campingplatz geschlafen.|auf|zu;nach;für|PREP_WHERE|Wo? auf + Dativ|On holiday we slept at a campsite.|في الإجازة نمنا في موقع للتخييم.|У відпустці ми ночували в кемпінгу.|Saat liburan kami menginap di tempat perkemahan.
+B1|PREPOSITION|in-9cc8d905|Steck das Handy bitte ___ die Tasche!|in|zu;bei;nach|PREP_WHERETO|Wohin? in + Akkusativ|Please put the phone in your bag!|ضع الهاتف في الحقيبة من فضلك!|Поклади, будь ласка, телефон у сумку!|Tolong masukkan ponselnya ke dalam tas!
+B1|PREPOSITION|zum-0d70f5d1|Wir müssen die Katze heute ___ Tierarzt bringen.|zum|beim;nach;am|PREP_GO|Wohin? zu + Person (zum = zu dem)|We have to take the cat to the vet today.|علينا أن نأخذ القطة إلى الطبيب البيطري اليوم.|Сьогодні нам треба відвезти кішку до ветеринара.|Hari ini kami harus membawa kucing ke dokter hewan.
