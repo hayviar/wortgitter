@@ -64,14 +64,18 @@ fun FamilyScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
 
 /** A panel that shows its content after a tap on the title. */
 @Composable
-internal fun Fold(title: String, open: Boolean, toggle: () -> Unit, note: String = "", content: @Composable ColumnScope.() -> Unit) = Panel {
+private fun Fold(title: String, open: Boolean, toggle: () -> Unit, note: String = "", content: @Composable ColumnScope.() -> Unit) = Panel {
+    PartTitle(title, open, note, toggle)
+    if (open) content()
+}
+
+@Composable
+internal fun PartTitle(title: String, open: Boolean, note: String, toggle: () -> Unit) =
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { toggle() }.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
         Text(note, Modifier.padding(horizontal = 8.dp), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
     }
-    if (open) content()
-}
 
 /** The verbs of a family. A tap on one shows its forms and an example for each meaning. [current] is the word whose card is open. */
 @Composable

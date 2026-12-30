@@ -1,5 +1,7 @@
 package at.wortgitter.core
 
+import kotlin.random.Random
+
 /** The nine Bundesländer. [code] is used in content/dialect.txt; the names are the same in every app language. */
 enum class Region(val code: String, val title: String) {
     BURGENLAND("B", "Burgenland"), KAERNTEN("K", "Kärnten"), NIEDEROESTERREICH("N", "Niederösterreich"), OBEROESTERREICH("O", "Oberösterreich"), SALZBURG("S", "Salzburg"),
@@ -31,18 +33,23 @@ object Dialect {
     /** Things with several names, by the standard German word. */
     fun names(words: List<DialectWord>): Map<String, List<DialectWord>> = words.groupBy { it.standard }.filterValues { it.size > 1 }
 
-    /** Two questions for each word: its meaning in [language], and the standard German word. */
-    fun questions(words: List<DialectWord>, language: ClueLanguage): List<GrammarItem> = words.flatMap { w ->
-        val meaning = w.meanings[language.ordinal]
-        // Words of the same kind are the best wrong answers, but none that could be right too.
-        val others = words.filter { it != w && !near(it, w) }.shuffled(kotlin.random.Random(w.word.hashCode())).sortedBy { kind(it) != kind(w) }
-        fun item(topic: GrammarTopic, mark: String, right: String, wrong: List<String>) = GrammarItem(
-            Level.A1, topic, w.word + mark, "${w.sentence}\n${w.word} = ___", right, wrong.filter { it != right }.distinct().take(3), if (w.official) "DIA_OFFICIAL" else "DIA_${w.tone}",
-            "${w.word} = ${w.standard}\n$meaning\n${w.standardSentence}", emptyList())
-        listOf(
-            item(GrammarTopic.DIALECT_MEANING, "-m", meaning, others.map { it.meanings[language.ordinal] }),
-            item(if (w.official) GrammarTopic.DIALECT_GERMANY else GrammarTopic.DIALECT_STANDARD, "-s", w.standard, others.map { it.standard }),
-        )
+    /** Two questions for each word: its meaning in [language], and the standard German word. This runs while the learner waits, so the work for a word must not grow with the list. */
+    fun questions(words: List<DialectWord>, language: ClueLanguage): List<GrammarItem> {
+        val terms = words.associateWith(::terms)
+        fun near(a: DialectWord, b: DialectWord) = a.standard == b.standard || terms.getValue(b).let { t -> terms.getValue(a).any { it in t } }
+        // Words of the same kind are the best wrong answers. They are mixed once, and each word starts at another place.
+        val pools = words.shuffled(Random(words.size)).groupBy(::kind)
+        fun others(w: DialectWord) = (listOf(kind(w)) + pools.keys).distinct().asSequence().flatMap { pools.getValue(it).rotated(w.word.hashCode()) }.filter { it != w && !near(it, w) }
+        return words.flatMap { w ->
+            val meaning = w.meanings[language.ordinal]
+            fun item(topic: GrammarTopic, mark: String, right: String, wrong: Sequence<String>) = GrammarItem(
+                Level.A1, topic, w.word + mark, "${w.sentence}\n${w.word} = ___", right, wrong.filter { it != right }.distinct().take(3).toList(), if (w.official) "DIA_OFFICIAL" else "DIA_${w.tone}",
+                "${w.word} = ${w.standard}\n$meaning\n${w.standardSentence}", emptyList())
+            listOf(
+                item(GrammarTopic.DIALECT_MEANING, "-m", meaning, others(w).map { it.meanings[language.ordinal] }),
+                item(if (w.official) GrammarTopic.DIALECT_GERMANY else GrammarTopic.DIALECT_STANDARD, "-s", w.standard, others(w).map { it.standard }),
+            )
+        }
     }
 
     /** One question for each word: the standard German word is asked once the meaning is known. */
@@ -51,6 +58,9 @@ object Dialect {
     }
 
     private fun kind(w: DialectWord) = when { w.standard.substringBefore(" ") in setOf("der", "die", "das") -> 0; w.standard.endsWith("n") -> 1; else -> 2 }
-    private fun terms(w: DialectWord) = Regex("[a-z]{3,}").findAll(w.meanings[0].lowercase()).map { it.value }.toSet() - setOf("the", "and", "with", "for", "from", "small", "little", "also", "person", "man", "one", "you", "know")
-    private fun near(a: DialectWord, b: DialectWord) = a.standard == b.standard || terms(a).any { it in terms(b) }
+    private val WORD = Regex("[a-z]{3,}")
+    private fun terms(w: DialectWord) = WORD.findAll(w.meanings[0].lowercase()).map { it.value }.toSet() - setOf("the", "and", "with", "for", "from", "small", "little", "also", "person", "man", "one", "you", "know")
 }
+
+/** All elements, starting at a place that depends on [seed]. */
+internal fun <T> List<T>.rotated(seed: Int): Sequence<T> = indices.asSequence().map { this[(it + seed.mod(size)) % size] }

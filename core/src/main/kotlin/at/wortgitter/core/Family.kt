@@ -13,7 +13,7 @@ data class Member(
     /** Part of the saved progress: the verb, and for its further meanings also a mark made from the sentence. */
     val key: String = prefix + base,
 ) {
-    val verb get() = prefix + base
+    val verb = prefix + base
     val sentence get() = marked.replace("[", "").replace("]", "")
 }
 
@@ -32,21 +32,21 @@ class Families(val all: List<Family>, val prefixes: List<Prefix>) {
     fun of(verb: String): Family? = all.firstOrNull { it.base == verb } ?: all.firstOrNull { f -> f.members.any { it.verb == verb } }
 
     /** Three kinds of questions about every verb: which prefix, what it means in [language], and whether it splits. */
-    fun questions(language: ClueLanguage): List<GrammarItem> = all.flatMap { f -> f.members.flatMap { m ->
+    fun questions(language: ClueLanguage): List<GrammarItem> { val pools = all.flatMap { it.members }.shuffled(Random(1)).groupBy { it.level }; return all.flatMap { f -> f.members.flatMap { m ->
         val meaning = m.meanings[language.ordinal]
         fun item(topic: GrammarTopic, name: String, question: String, right: String, wrong: List<String>, translations: List<String>) =
             GrammarItem(m.level, topic, name, question, right, wrong, when { m.prefix in BOTH -> "FAM_BOTH"; m.splits -> "FAM_SPLIT"; else -> "FAM_FIXED" }, "${m.use.ifEmpty { m.verb }} = $meaning\n${m.forms}", translations)
         // Another meaning of the same verb is the best wrong answer, because the sentence decides.
         val same = f.members.filter { it.verb == m.verb && it != m }; val twoWays = same.any { it.splits != m.splits }
         val near = SIMILAR.firstOrNull { m.verb in it }.orEmpty() + m.similar + f.members.filter { m.verb in it.similar }.map { it.verb }
-        val others = same + f.members.filter { it.verb !in near && it.verb != m.verb }.shuffled(Random(m.verb.hashCode())) + all.filter { it != f }.flatMap { it.members }.filter { it.level == m.level }.shuffled(Random(m.verb.hashCode()))
+        val others = same.asSequence() + f.members.filter { it.verb !in near && it.verb != m.verb }.shuffled(Random(m.verb.hashCode())) + pools.getValue(m.level).rotated(m.verb.hashCode()).filter { it.base != f.base }
         listOfNotNull(
             item(GrammarTopic.FAMILY_PREFIX, m.key, m.marked.replace("[${m.prefix}]", "___"), m.prefix, m.wrong, m.sentences),
-            item(GrammarTopic.FAMILY_MEANING, m.key + "-m", "${m.sentence}\n${m.verb} = ___", meaning, others.map { it.meanings[language.ordinal] }.distinct().filter { it != meaning }.take(3), emptyList()),
+            item(GrammarTopic.FAMILY_MEANING, m.key + "-m", "${m.sentence}\n${m.verb} = ___", meaning, others.map { it.meanings[language.ordinal] }.distinct().filter { it != meaning }.take(3).toList(), emptyList()),
             item(GrammarTopic.FAMILY_SPLIT, m.key + "-s", "${m.verb} → er ___" + if (twoWays) " ($meaning)" else "", "${m.prefix}${f.present}", listOf("${f.present} ${m.prefix}"), emptyList())
                 .let { if (m.splits) it.copy(right = it.wrong[0], wrong = listOf(it.right)) else it }.takeIf { m.prefix != "ge" && (twoWays || m.key == m.verb) },
         )
-    } }
+    } } }
 
     companion object {
         /** These prefixes split from some verbs only. */

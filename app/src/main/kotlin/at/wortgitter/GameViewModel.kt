@@ -7,6 +7,7 @@ import android.net.Uri
 import android.app.Application
 import android.content.Context
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.*
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
@@ -61,7 +62,7 @@ class GameViewModel(
     private val familyFile = File(app.filesDir, "more-families.txt")
     private val builtInFamilies = asset("families.txt")
     private val dialectFile = File(app.filesDir, "dialect.txt")
-    var dialect by mutableStateOf(Dialect.parse(asset("dialect.txt"))); private set
+    var dialect by mutableStateOf(Dialect.parse(saved(dialectFile)).takeIf { it.size > 100 } ?: Dialect.parse(asset("dialect.txt"))); private set
     var families by mutableStateOf(Families.parse(builtInFamilies)); private set
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
@@ -121,7 +122,7 @@ class GameViewModel(
     init {
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
-        useAdded(saved(listsFile), saved(grammarFile), saved(familyFile)); useDialect(saved(dialectFile))
+        useAdded(saved(listsFile), saved(grammarFile), saved(familyFile))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         regionNews = prefs.getString("regionNews", null)?.let(NewsText::parseRegions) ?: runCatching { asset("region-news.json") }.getOrNull()?.let(NewsText::parseRegions).orEmpty()
@@ -604,8 +605,10 @@ class GameViewModel(
     private val dialectItems by derivedStateOf { Dialect.questions(dialect, language) }
     private val dialectOfRegion by derivedStateOf { Dialect.of(dialect, profile.region).flatMap { listOf(it.word + "-m", it.word + "-s") }.toSet().let { mine -> dialectItems.filter { it.word in mine } } }
     var dialectOpen by mutableStateOf(false); private set
-    var dialectScroll = ScrollState(0); private set
-    fun openDialect() { dialectScroll = ScrollState(0); dialectOpen = true }
+    var dialectScroll = LazyListState(); private set
+    /** The part of the overview that is open. */
+    var dialectPart by mutableStateOf("")
+    fun openDialect() { dialectScroll = LazyListState(); dialectPart = profile.region?.code.orEmpty(); dialectOpen = true }
     fun closeDialect() { dialectOpen = false; sync() }
     fun dialectProgress() = dialectOfRegion.let { Grammar.known(it, profile.grammar) to it.size }
     fun chooseRegion(r: Region?) = saveProfile(profile.copy(region = r, settingsAt = System.currentTimeMillis()))

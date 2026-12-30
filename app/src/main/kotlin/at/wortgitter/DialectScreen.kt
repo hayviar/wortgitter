@@ -2,6 +2,8 @@ package at.wortgitter
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -20,57 +22,79 @@ import at.wortgitter.core.*
 /** What is opened with [GameViewModel.openReport] to send in a word. It is stored with the reports, like feedback. */
 const val DIALECT = "dialect"
 
+/** One line of the page. Only the lines on screen are drawn, because a part can have a hundred words. */
+private class Line(val key: String, val first: Boolean = false, val last: Boolean = false, val content: @Composable () -> Unit)
+
 /** Practice, the learner's Bundesland, and all words by where they are used. */
 @Composable
 fun DialectScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val mine = vm.profile.region
-    var open by rememberSaveable { mutableStateOf(mine?.code ?: "") }
+    val mine = vm.profile.region; val open = vm.dialectPart
+    val lines = remember(vm.dialect, mine, open, s, vm.language) {
+        buildList {
+            fun part(id: String, title: String, size: Int, rows: () -> List<Pair<String, @Composable () -> Unit>>) {
+                if (size == 0) return
+                val shown = if (open == id) rows() else emptyList()
+                add(Line(id, first = true, last = shown.isEmpty()) { PartTitle(title, open == id, "$size") { vm.dialectPart = if (vm.dialectPart == id) "" else id } })
+                shown.forEachIndexed { i, (key, content) -> add(Line("$id $key", last = i == shown.lastIndex, content = content)) }
+            }
+            fun words(id: String, title: String, words: List<DialectWord>) = part(id, title, words.size) { words.map { w -> w.word to @Composable { WordRow(vm, w, s, speak) } } }
+            fun region(r: Region) = words(r.code, r.title, vm.dialect.filter { r in it.regions }.sortedBy { it.regions.size })
+            mine?.let { region(it) }
+            words("official", s.dialectOfficial, vm.dialect.filter { it.official })
+            words("everywhere", s.dialectEverywhere, vm.dialect.filter { !it.official && it.regions.isEmpty() })
+            val names = Dialect.names(vm.dialect)
+            part("names", s.dialectNames, names.size) { names.map { (standard, words) -> standard to @Composable { NameRow(standard, words, s) } } }
+            Region.entries.filter { it != mine }.forEach { region(it) }
+        }
+    }
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(vm::closeDialect) { Icon(Icons.AutoMirrored.Filled.ArrowBack, s.back) }
             Text(s.dialect, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         }
-        Column(Modifier.weight(1f).verticalScroll(vm.dialectScroll).padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(12.dp)) {
-            RegionButton(mine, s) { vm.chooseRegion(it); open = it?.code ?: "" }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SignalYellow).clickable { vm.newDialectRound() }.padding(horizontal = 18.dp, vertical = 16.dp)) {
-                Full(s.prepositionsStart, MaterialTheme.typography.headlineSmall, Ink)
-                Full(s.dialectStartText, MaterialTheme.typography.bodyMedium, Ink)
-            }
-            val (done, all) = vm.dialectProgress()
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f)) { Progress(done, all) }
-                Text("$done/$all", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            }
-            Full(s.prepositionsOverview, MaterialTheme.typography.titleMedium)
-            @Composable fun part(id: String, title: String, words: List<DialectWord>) = key(id) {
-                if (words.isNotEmpty()) Fold(title, open == id, { open = if (open == id) "" else id }, "${words.size}") { words.forEach { key(it.word) { WordRow(vm, it, s, speak) } } }
-            }
-            @Composable fun region(r: Region) = part(r.code, r.title, vm.dialect.filter { r in it.regions }.sortedBy { it.regions.size })
-            mine?.let { region(it) }
-            part("official", s.dialectOfficial, vm.dialect.filter { it.official })
-            part("everywhere", s.dialectEverywhere, vm.dialect.filter { !it.official && it.regions.isEmpty() })
-            val names = remember(vm.dialect) { Dialect.names(vm.dialect) }
-            Fold(s.dialectNames, open == "names", { open = if (open == "names") "" else "names" }, "${names.size}") {
-                names.forEach { (standard, words) ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(standard, Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                        words.forEach { w ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text(w.word, Modifier.weight(1f), colors.primary, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
-                                Text(where(w, s), Modifier.weight(1f), colors.onSurfaceVariant, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
+        LazyColumn(Modifier.weight(1f), vm.dialectScroll, PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+            item("top") {
+                Column(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
+                    RegionButton(mine, s) { vm.chooseRegion(it); vm.dialectPart = it?.code.orEmpty() }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SignalYellow).clickable { vm.newDialectRound() }.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                        Full(s.prepositionsStart, MaterialTheme.typography.headlineSmall, Ink)
+                        Full(s.dialectStartText, MaterialTheme.typography.bodyMedium, Ink)
                     }
+                    val (done, all) = vm.dialectProgress()
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.weight(1f)) { Progress(done, all) }
+                        Text("$done/$all", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                    }
+                    Full(s.prepositionsOverview, MaterialTheme.typography.titleMedium)
                 }
             }
-            Region.entries.filter { it != mine }.forEach { region(it) }
-            if (vm.accountsAvailable) Panel {
-                Full(s.suggest, MaterialTheme.typography.titleMedium)
-                Full(s.suggestText)
-                Button({ vm.openReport(DIALECT) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.suggest) }
+            items(lines, { it.key }, { it.first }) { l ->
+                val top = if (l.first) 12.dp else 0.dp; val bottom = if (l.last) 12.dp else 0.dp
+                // The lines of a part touch each other and look like one panel.
+                Box(Modifier.padding(bottom = bottom).fillMaxWidth().background(colors.surfaceContainer, RoundedCornerShape(top, top, bottom, bottom))
+                    .padding(start = 16.dp, end = 16.dp, top = if (l.first) 16.dp else 5.dp, bottom = if (l.last) 16.dp else 5.dp)) { l.content() }
             }
-            Spacer(Modifier.height(8.dp))
+            if (vm.accountsAvailable) item("suggest") {
+                Panel {
+                    Full(s.suggest, MaterialTheme.typography.titleMedium)
+                    Full(s.suggestText)
+                    Button({ vm.openReport(DIALECT) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(s.suggest) }
+                }
+            }
+        }
+    }
+}
+
+/** The standard German word and what it is called where. */
+@Composable
+private fun NameRow(standard: String, words: List<DialectWord>, s: Strings) = Column(Modifier.fillMaxWidth()) {
+    val colors = MaterialTheme.colorScheme
+    Text(standard, Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
+    words.forEach { w ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(w.word, Modifier.weight(1f), colors.primary, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
+            Text(where(w, s), Modifier.weight(1f), colors.onSurfaceVariant, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

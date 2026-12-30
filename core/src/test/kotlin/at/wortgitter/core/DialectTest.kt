@@ -33,4 +33,12 @@ class DialectTest {
         assertTrue(Dialect.next(items, mapOf(first.key to Progress(box = 0, dueDay = 0, seen = 1)))[0].word.endsWith("-m"))
         assertTrue(Dialect.next(items, mapOf(first.key to Progress(box = 1, dueDay = 1, seen = 1)))[0].word.endsWith("-s"))
     }
+
+    /** Questions are made while the learner waits. Four times the words may take about four times as long, not sixteen times. */
+    @Test fun manyWordsStayFast() {
+        val many = (1..8).flatMap { n -> words.map { it.copy(word = it.word + n) } }
+        fun time(list: List<DialectWord>) = (1..5).minOf { kotlin.time.measureTime { Dialect.questions(list, ClueLanguage.EN) } }
+        time(many)  // warm up
+        assertTrue(time(many) < time(many.take(many.size / 4)) * 10 + kotlin.time.Duration.parse("20ms"))
+    }
 }

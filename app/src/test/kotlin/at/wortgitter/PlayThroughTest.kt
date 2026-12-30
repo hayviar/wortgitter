@@ -117,18 +117,19 @@ class PlayThroughTest {
     @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun dialect() {
         val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.EN, level = Level.A2); vm.canSpeak = true
         rule.setContent { WortgitterApp(vm) {} }
+        fun line(text: String): SemanticsNodeInteraction { rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text)); rule.waitForIdle(); return rule.onNodeWithText(text) }
         rule.onNodeWithText(English.dialect).performScrollTo().performClick(); rule.waitForIdle(); shot("dia-page")
         val everything = vm.dialectProgress().second; assertEquals(vm.dialect.size * 2, everything)
         rule.onNodeWithText("${English.myRegion}: ${English.allRegions}").performClick(); rule.waitForIdle()
         rule.onAllNodesWithText("Kärnten").filterToOne(hasAnyAncestor(isPopup())).performClick(); rule.waitForIdle()
         assertEquals(Region.KAERNTEN, vm.profile.region); assertTrue(vm.dialectProgress().second < everything)
-        rule.onNodeWithText("das Strankerl").performScrollTo().performClick(); rule.waitForIdle(); shot("dia-region")
+        line("das Strankerl").performClick(); rule.waitForIdle(); shot("dia-region")
         rule.onNodeWithText("Standard German: die grüne Bohne").assertExists(); rule.onNodeWithText(English.listen).assertDoesNotExist()
-        rule.onNodeWithText("lei").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(English.unchecked, substring = true).assertExists()
-        rule.onNodeWithText(English.dialectNames).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("die Käsespätzle").performScrollTo(); shot("dia-names")
-        rule.onNodeWithText(English.dialectEverywhere).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("deppert").performScrollTo().performClick(); rule.waitForIdle(); shot("dia-rude")
-        rule.onNodeWithText(English.dialectOfficial).performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText("heuer").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithText(English.listen).assertExists(); shot("dia-official")
-        rule.onNodeWithText(English.prepositionsStart).performScrollTo().performClick(); rule.waitForIdle()
+        line("lei").performClick(); rule.waitForIdle(); rule.onNodeWithText(English.unchecked, substring = true).assertExists()
+        line(English.dialectNames).performClick(); rule.waitForIdle(); line("die Käsespätzle"); shot("dia-names")
+        line(English.dialectEverywhere).performClick(); rule.waitForIdle(); line("deppert").performClick(); rule.waitForIdle(); shot("dia-rude")
+        line(English.dialectOfficial).performClick(); rule.waitForIdle(); line("heuer").performClick(); rule.waitForIdle(); rule.onNodeWithText(English.listen).assertExists(); shot("dia-official")
+        line(English.prepositionsStart).performClick(); rule.waitForIdle()
         val asked = mutableListOf<String>()
         repeat(10) { n ->
             val i = vm.grammarRound!!.question!!.item; asked += i.word; assertEquals(3, i.wrong.toSet().size)
@@ -141,7 +142,7 @@ class PlayThroughTest {
         repeat(3) { vm.newDialectRound(); if (vm.grammarRound!!.questions.none { it.item.word.endsWith("-s") }) vm.grammarRound!!.questions.forEach { q -> vm.pickGrammar(q.item.right); vm.nextGrammar() } }
         vm.closeGrammarRound(); vm.closeDialect(); rule.waitForIdle(); rule.onNodeWithText(English.newGrid).assertExists()
         vm.newGrammarRound(null); assertTrue(vm.grammarRound!!.questions.none { it.item.topic.name.startsWith("DIALECT") }); vm.closeGrammarRound()
-        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openDialect(); rule.waitForIdle(); rule.onNodeWithText("das Strankerl").performScrollTo().performClick(); shot("dia-ar")
+        vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR); vm.openDialect(); rule.waitForIdle(); line("das Strankerl").performClick(); shot("dia-ar")
         vm.newDialectRound(); rule.waitForIdle(); vm.pickGrammar(vm.grammarRound!!.question!!.item.right); shot("dia-ar-quiz"); vm.closeGrammarRound()
         // A newer file replaces the built-in words; a broken one does not.
         val size = vm.dialect.size; vm.useDialect("404"); assertEquals(size, vm.dialect.size)
