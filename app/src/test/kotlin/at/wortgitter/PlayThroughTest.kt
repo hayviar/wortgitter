@@ -154,11 +154,13 @@ class PlayThroughTest {
 
     @Test fun dailyAdditionsAreUsed() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
-        vm.useAdded("", ""); vm.openPrepositions()
+        vm.useAdded("", "", ""); vm.openPrepositions(); val verbs = vm.families.verbs.size
         val care = vm.jobTotal(JobArea.CARE); val office = vm.examTotal(ExamArea.OFFICE); val exam = vm.examTotal(ExamArea.ALL); val n = vm.grammarTotal(GrammarTopic.PREPOSITION)
         val row = "A2|PREPOSITION|mit-1a2b3c4d|Sie fährt ___ dem Rad.|mit|für;um;ohne|PREP_DAT|mit + Dativ|She goes by bike.|a|b|c"
         vm.useAdded("# 2026-12-29\nJOB_CARE|Tisch, Gibtesnicht\nEXAM_OFFICE|Apfel\nJOB_NEW|Tisch",
-            "# 2026-12-29\n$row\n$row\n${row.replace("PREP_DAT", "PREP_NEW").replace("1a2b", "2")}\nA2|NEWTOPIC|x|___|a|b;c;d|ART|\nbroken|row\n${row.replace("für;", "mit;").replace("1a2b", "3")}")
+            "# 2026-12-29\n$row\n$row\n${row.replace("PREP_DAT", "PREP_NEW").replace("1a2b", "2")}\nA2|NEWTOPIC|x|___|a|b;c;d|ART|\nbroken|row\n${row.replace("für;", "mit;").replace("1a2b", "3")}",
+            "# 2026-12-30\n=machen|macht|machte|gemacht\nab|A2|t|hat|to agree|a|b|c|Wir machen einen Termin [ab].|zu;auf;mit|We agree on a date.|a|b|c|\nzu|A1|t|hat|x|a|b|c|Zu [zu].|ab;auf;mit|x|a|b|c|\n=heben|hebt|hob|gehoben\nauf|A2|t|hat|to pick up|a|b|c|Heb das Papier [auf]!|zu;mit;aus|Pick up the paper!|a|b|c|")
+        assertEquals(verbs + 2, vm.families.verbs.size); assertEquals("abmachen", vm.families.of("machen")!!.members.last().verb); assertEquals("heben", vm.families.all.last().base)
         assertEquals(care + 1, vm.jobTotal(JobArea.CARE)); assertEquals(office + 1, vm.examTotal(ExamArea.OFFICE)); assertEquals(exam + 1, vm.examTotal(ExamArea.ALL))
         assertEquals(n + 1, vm.grammarTotal(GrammarTopic.PREPOSITION))
     }
@@ -172,6 +174,8 @@ class PlayThroughTest {
         val all = Grammar.parse(text("grammar.txt")) + items; assertEquals(all.size, all.map { it.key }.toSet().size)
         val known = (WordFile.parse(text("words.txt")) + WordFile.parseLenient(text("news-words.txt"))).map { it.text }.toSet()
         assertEquals(emptySet<String>(), items.filter { it.topic != GrammarTopic.PREPOSITION }.map { it.word }.toSet() - known)
+        val own = Families.parse(text("families.txt")).verbs; val more = text("more-families.txt")
+        assertEquals(own.size + more.lines().count { "|" in it && it[0] !in "=#" }, Families.parse(text("families.txt") + "\n" + more).verbs.size)
         val lists = MoreWords.parse(text("more-lists.txt")); assertEquals(emptySet<String>(), lists.values.flatten().toSet() - known)
         assertEquals(emptySet<String>(), lists.keys - ExamArea.entries.map { "EXAM_$it" }.toSet() - JobArea.entries.map { "JOB_$it" }.toSet())
     }

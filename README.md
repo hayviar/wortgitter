@@ -4,7 +4,7 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 
 - `core/`: grid generators (small grids and big black-and-white puzzles), speech comparison, spaced repetition, hints, quick round questions, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose). The level test (`core/.../LevelTest.kt`) recommends A1, A2 or B1 with at most 15 built-in questions
-- `content/families.txt`: verb families (machen: aufmachen, zumachen …), our own choice and sentences;
+- `content/families.txt`: verb families (machen: aufmachen, zumachen …), our own choice and sentences; `content/more-families.txt`: those added daily;
 - `content/words.txt`: bundled words; `content/trends.txt`: today's trend words; `content/news-words.txt`: every news word so far;
   `content/exam-b1.txt`: which words belong to the B1 exam section (our own choice, not an official list); `content/jobs.txt`: words for six jobs;
   `content/news-text.json`: the text of the day in easy German, written by AI from headlines;
@@ -13,8 +13,8 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
   feedback from the profile page is stored there too (`about` starts with `feedback:`).
   Read both in the Firebase console under Firestore > `reports` and delete them when done
 - `pipeline/grow.py`: runs daily after `trends.py`. Three of 20 lists (topics, exam areas, jobs) get new words, and one level gets new
-  questions in all grammar topics. A second request to Claude answers the questions without the solutions; only clear ones are kept.
-  Results: `news-words.txt`, `content/more-lists.txt`, `content/more-grammar.txt`. To take back a wrong question or word, delete its row there
+  questions in all grammar topics. Verb families get up to 3 more verbs and, up to 60 families, one new family. A second request to Claude answers the questions without the solutions; only clear ones are kept.
+  Results: `news-words.txt`, `content/more-lists.txt`, `content/more-grammar.txt`, `content/more-families.txt`. To take back a wrong question or word, delete its row there
 - `pipeline/trends.py`: builds `trends.txt` and adds its new words, and short words for the big puzzles if there are too few, to `news-words.txt`; `.github/workflows/trends.yml` runs it daily
 
 ## Build and test

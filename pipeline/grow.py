@@ -5,7 +5,9 @@ which exam area or job they belong to is in content/more-lists.txt.
 Grammar: each day the level with the fewest added questions gets new ones in all its topics (content/more-grammar.txt). Questions
 about forms are made from the words by grammar.py, those about prepositions are written by Claude. Then Claude answers all of them
 in a second request without seeing the solutions. A question is only kept if exactly the expected option is right.
-Both files begin with the date, so each part runs once a day and is tried again by the next run if it failed.
+Verb families: a few more verbs with prefixes for families that take turns, and one new family (content/more-families.txt, same rows as
+families.txt), checked in the same way.
+The three files begin with the date, so each part runs once a day and is tried again by the next run if it failed.
 """
 import collections, datetime, hashlib, json, os, random, re, sys
 from typing import Literal
@@ -13,7 +15,7 @@ from typing import Literal
 import grammar, trends
 from trends import ROOT, ask, rows_of
 
-LISTS, GRAMMAR, COLLECTION = (ROOT / "content" / n for n in ("more-lists.txt", "more-grammar.txt", "news-words.txt"))
+LISTS, GRAMMAR, COLLECTION, FAMILIES = (ROOT / "content" / n for n in ("more-lists.txt", "more-grammar.txt", "news-words.txt", "more-families.txt"))
 AREAS = {  # list: (what it is about, allowed themes). Same names as Topic, ExamArea and JobArea in the app.
     "TOPIC_EVERYDAY": ("everyday life: food, home, people, time", {"food", "home", "people", "time"}),
     "TOPIC_WORK": ("work, economy and education", {"work", "economy", "education"}),
@@ -40,6 +42,7 @@ LISTS_PER_DAY, WORDS_PER_LIST, B1_PER_LIST = 3, 4, 3
 TOPICS = {"A1": "ARTICLE PLURAL PRESENT PERFECT CASES PREPOSITION".split(), "A2": "ARTICLE PLURAL PERFECT COMPARISON CASES PREPOSITION".split(),
           "B1": "ARTICLE PERFECT PAST COMPARISON CASES PREPOSITION".split()}
 PER_TOPIC, TRIES = 5, 9  # questions to add per topic, and how many are checked to get them
+FAMILIES_PER_DAY, NEW_VERBS, NEW_FAMILY, LEAST_VERBS, MOST_FAMILIES = 5, 3, 4, 3, 60  # LEAST_VERBS: a new family needs that many
 MOST = 300  # added questions per topic and level; the phones load the whole file
 
 WORDS_PROMPT = """You write vocabulary entries for a German crossword app. Learners live in Austria and are at level A1 to B1.
@@ -77,11 +80,38 @@ Examples (sentence|wrong|rule|detail):
 
 Existing sentences: {known}"""
 
+FAMILY_PROMPT = """You extend a list of German verb families for learners in Austria at level A1 to B1: basic verbs that get another meaning with a prefix.
+
+Write new verbs:
+{tasks}
+
+- base: the basic verb. prefix: the prefix without a hyphen. Together they are one common verb that learners up to B1 really need. \
+Rather return fewer verbs than rare, technical, vulgar or dated ones. No reflexive-only or impersonal basic verbs.
+- present, past, participle: er/sie/es form in the present, the same in the Präteritum, and the participle, all of the BASIC verb alone, \
+for example geht, ging, gegangen.
+- splits: true if the prefix is separable in the meaning given. aux: hat or ist, as used in Austria, for the verb with its prefix.
+- level: the true level, A1, A2 or B1.
+- en, ar, uk, id: the most common meaning, short, in English (with "to"), Modern Standard Arabic (third person singular), Ukrainian (infinitive) and Indonesian.
+- sentence: one natural everyday sentence in easy German, up to 80 characters, with this verb in this meaning. Only the prefix is in [square brackets], \
+where it stands: "Ich mache die Tür [zu]." or "Willst du [mit]machen?" or "Ich [ver]stehe dich." Not a form with ge or zu between prefix and verb. \
+No names of real people.
+- wrong: three other prefixes that are clearly wrong in this sentence. None may give a sentence that is possible with another meaning, and none may be offensive. \
+For a verb that does not split, take other prefixes that do not split.
+- similar: verbs of the same family whose meaning is close to this one, so that both could be accepted as its translation; usually empty.
+- sentence_en, sentence_ar, sentence_uk, sentence_id: natural translations of the sentence.
+
+Examples (prefix|level|t = splits, u = does not|aux|en|ar|uk|id|sentence|wrong|translations):
+{examples}
+
+All families so far, do not repeat their verbs:
+{known}"""
+
 CHECK_PROMPT = """You check exercises for learners of German. For each question, find ALL options that are correct in the gap ___.
 
 - An option is correct if it gives a grammatical and sensible German sentence or form, also if it is a less common variant, or only usual in \
 Austria. Think of nouns with two genders or two plurals, singular and plural with the same form, verbs with haben and sein, and \
 prepositions that are possible with another meaning.
+- If a meaning is given in (= …), only options that fit this meaning are correct.
 - "→" asks for a form of the word: plural, er/sie/es in the present, perfect or past, or comparative and superlative.
 - correct: every correct option, written exactly as given. Empty if there is none or if the question itself has a mistake.
 - case: for a question whose options are articles in a sentence, the case of the noun (N, A, D or G); otherwise empty.
@@ -111,12 +141,12 @@ def areas_today(ordinal):
 def family_verbs(known):
     """Verbs of content/families.txt that are short enough for a grid but not in the word list yet."""
     out, base, have = [], "", {l.split("|")[0] for l in known}
-    for l in rows_of(ROOT / "content/families.txt"):
+    for l in rows_of(ROOT / "content/families.txt") + rows_of(FAMILIES):
         c = l.split("|")
         if l[0] == "=":
             base = c[0][1:]
         elif l[0] != "~" and c[0] + base not in have and len(c[0] + base) <= 10:
-            out.append(c[0] + base)
+            out.append(f"{c[0]}{base} ({c[1]})")
     return out
 
 
@@ -295,10 +325,132 @@ def add_grammar():
     print(f"New grammar questions for {level}: {dict(count)}")
 
 
+# --- Verb families ---
+
+def families_of(*paths):
+    """Basic verb: (its line, the lines of its members)."""
+    out, base = {}, None
+    for l in (l for p in paths for l in rows_of(p)):
+        if l[0] == "=":
+            base = l[1:].split("|")[0]
+            out.setdefault(base, (l, []))
+        elif l[0] != "~":
+            out[base][1].append(l)
+    return out
+
+
+def family_model():
+    from pydantic import BaseModel, ConfigDict
+
+    class Verb(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        base: str
+        prefix: str
+        present: str
+        past: str
+        participle: str
+        splits: bool
+        aux: Literal["hat", "ist"]
+        level: Literal["A1", "A2", "B1"]
+        en: str
+        ar: str
+        uk: str
+        id: str
+        sentence: str
+        wrong: list[str]
+        similar: list[str]
+        sentence_en: str
+        sentence_ar: str
+        sentence_uk: str
+        sentence_id: str
+
+    class Verbs(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        verbs: list[Verb]
+
+    return Verbs
+
+
+def family_row(v, families, levels):
+    """(basic verb, its line, the member's line), or None if something does not fit."""
+    word = "[a-zäöüß]+"
+    base, prefix, wrong = v.base.strip(), v.prefix.strip(), [w.strip() for w in v.wrong]
+    head = families[base][0] if base in families else "=" + "|".join([base, v.present.strip(), v.past.strip(), v.participle.strip()])
+    cells = [t.strip() for t in (v.en, v.ar, v.uk, v.id, v.sentence, v.sentence_en, v.sentence_ar, v.sentence_uk, v.sentence_id)]
+    sentence = cells[4]
+    ok = all(re.fullmatch(word, x) for x in [*head[1:].split("|"), prefix, *wrong]) and len(head.split("|")) == 4 and base.endswith("n") \
+        and len(set(wrong)) == 3 and prefix not in wrong and all(cells) and not any(s in c for c in cells for s in "|\n_") \
+        and re.findall(r"\[(.*?)\]", sentence) == [prefix] and sentence.count("[") == 1 and len(sentence) <= 100 \
+        and not any("[" in c for i, c in enumerate(cells) if i != 4) \
+        and all(re.search("[\u0600-\u06ff]", cells[i]) for i in (1, 6)) and all(re.search("[\u0400-\u04ff]", cells[i]) for i in (2, 7)) \
+        and (v.splits or re.search(rf"\[{prefix}\]\w", sentence)) and not (v.splits and prefix in {"be", "ver", "er", "ent", "ge", "zer"})
+    if not ok:
+        return None
+    similar = ";".join(s.strip() for s in v.similar if re.fullmatch(word, s.strip()) and s.strip().endswith(base) and s.strip() != prefix + base)
+    return base, head, "|".join([prefix, levels.get(prefix + base, v.level), "t" if v.splits else "u", v.aux, *cells[:5], ";".join(wrong), *cells[5:], similar])
+
+
+def family_questions(base, head, row):
+    """What the second request has to find out: the prefix, the present and the perfect. Same cells as a grammar row."""
+    c, (_, present, _, participle) = row.split("|"), head.split("|")
+    prefix, verb, other = c[0], c[0] + base, {"hat": "ist", "ist": "hat"}[c[3]]
+    apart, joined = f"{present} {prefix}", prefix + present
+    bare = participle.removeprefix("ge")
+    good, bad = (prefix + participle, prefix + bare) if c[2] == "t" else (prefix + bare, prefix + participle)
+    if good == bad:  # studiert
+        bad = "ge" + good
+    q = lambda question, right, *wrong: ["", "FAMILY", verb, question, right, ";".join(wrong)]
+    return [q(f"{c[8].replace(f'[{prefix}]', '___')} (= {c[10]})", prefix, *c[9].split(";")),
+            q(f"{verb} (= {c[4]}) → er ___", *((apart, joined) if c[2] == "t" else (joined, apart))),
+            q(f"{verb} (= {c[4]}) → er ___", f"{c[3]} {good}", f"{other} {good}", f"{c[3]} {bad}")]
+
+
+def write_families(families, extend, new_family, levels, rnd, client=None):
+    """New (basic verb, its line, member line) that passed the second request."""
+    tasks = f"- up to {NEW_VERBS} for these families, for different ones if possible: {', '.join(extend)}"
+    if new_family:
+        tasks += f"\n- {NEW_FAMILY} for ONE new family: a common basic verb that is not in the list below and has several common verbs with prefixes"
+    lines = rows_of(ROOT / "content/families.txt")
+    text = ask(FAMILY_PROMPT.format(tasks=tasks, examples="\n".join([l for l in lines if l[0] not in "=~"][::12]),
+                                    known="\n".join(f"{b}: {', '.join(r.split('|')[0] + b for r in rows)}" for b, (_, rows) in families.items())), family_model(), client)
+    seen, found, fresh = {r.split("|")[0] + b for b, (_, rows) in families.items() for r in rows}, [], None
+    for v in family_model().model_validate_json(text).verbs:
+        row = family_row(v, families, levels)
+        if row and row[0] not in families:
+            fresh = fresh or row[:2]  # one new family, and all its verbs agree on the forms of the basic verb
+        verb = v.prefix.strip() + v.base.strip()
+        if not row or verb in seen or (row[0] not in extend and not (new_family and row[:2] == fresh)):
+            print(f"Skipped: {verb}: {v.sentence}", file=sys.stderr)
+            continue
+        seen.add(verb)
+        found.append(row)
+    questions = [q for r in found for q in family_questions(*r)]
+    right = collections.Counter(q[2] for q in checked(questions, [], rnd, client)) if questions else {}
+    good = [r for r in found if right[r[2].split("|")[0] + r[0]] == 3]
+    size, out = collections.Counter(r[0] for r in good), []
+    for r in good:
+        known = r[0] in families
+        if known and sum(o[0] in families for o in out) < NEW_VERBS or not known and size[r[0]] >= LEAST_VERBS:
+            out.append(r)
+    return out
+
+
+def add_families():
+    families, added = families_of(ROOT / "content/families.txt", FAMILIES), families_of(FAMILIES)
+    levels = {l.split("|")[0]: l.split("|")[1] for l in rows_of(ROOT / "content/words.txt") + rows_of(COLLECTION)}
+    names, start = list(families), datetime.date.today().toordinal() * FAMILIES_PER_DAY
+    extend = [names[(start + i) % len(names)] for i in range(FAMILIES_PER_DAY)]
+    new = write_families(families, extend, len(names) < MOST_FAMILIES, levels, random.Random(day()))
+    for base, head, row in new:
+        added.setdefault(base, (head, []))[1].append(row)
+    write(FAMILIES, [l for head, rows in added.values() for l in (head, *rows)])
+    print("New verbs: " + ", ".join(row.split("|")[0] + base for base, _, row in new))
+
+
 def main():
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return print("No ANTHROPIC_API_KEY, nothing added.")  # the news words are still saved
-    for path, part in ((LISTS, add_words), (GRAMMAR, add_grammar)):
+    for path, part in ((LISTS, add_words), (GRAMMAR, add_grammar), (FAMILIES, add_families)):
         if done(path):
             print(f"{path.name} is from today already")
             continue

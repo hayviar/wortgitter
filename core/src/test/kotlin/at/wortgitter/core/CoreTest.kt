@@ -241,7 +241,7 @@ class CoreTest {
         for (m in members) { assertTrue("[${m.prefix}]" in m.marked, m.verb); assertEquals(3, (m.wrong - m.prefix).toSet().size, m.verb); assertTrue((m.meanings + m.sentences).none { it.isBlank() }) }
         fun forms(v: String) = members.first { it.verb == v }.forms
         assertEquals("macht auf, machte auf, hat aufgemacht", forms("aufmachen")); assertEquals("versteht, verstand, hat verstanden", forms("verstehen")); assertEquals("gefällt, gefiel, hat gefallen", forms("gefallen"))
-        val known = (words + WordFile.parseLenient(File(System.getProperty("contentDir"), "news-words.txt").readText())).associateBy { it.text }
+        val known = words.associateBy { it.text }
         for (m in members) known[m.verb]?.let { if (m.verb != "ausziehen") assertEquals(it.form.removePrefix("er/sie "), m.forms); assertEquals(it.level, m.level, m.verb) }
         assertEquals("machen", f.of("machen")?.base); assertEquals("machen", f.of("zumachen")?.base); assertNull(f.of("lernen"))
         for (l in ClueLanguage.entries) {
@@ -249,6 +249,11 @@ class CoreTest {
             for (i in q) { assertTrue("___" in i.question); assertEquals(if (i.topic == GrammarTopic.FAMILY_SPLIT) 1 else 3, (i.wrong.toSet() - i.right).size, i.key) }
             for (v in Level.entries) assertTrue(q.count { it.level == v } >= 60, "$v")
         }
+        val row = "ab|A2|t|hat|to agree|a|b|c|Wir machen das [ab].|zu;auf;mit|x|a|b|c|"
+        fun more(text: String) = Families.parse(File(System.getProperty("contentDir"), "families.txt").readText() + "\n" + text)
+        for (bad in listOf("=heben|hebt\n$row", "=machen|macht|machte|gemacht\n" + row.replace("[ab]", "ab"), "=machen|macht|machte|gemacht\n" + row.replace("zu;", "ab;"), "=machen|macht|machte|gemacht\nbroken|row", "=neu|a|b|c")) more(bad).let { assertEquals(members.size, it.verbs.size, bad); assertEquals(25, it.all.size) }
+        val near = more("=machen|macht|machte|gemacht\n${row}zumachen;aufmachen").questions(ClueLanguage.EN).associateBy { it.word }
+        assertFalse("to close" in near.getValue("abmachen-m").wrong || "to agree" in near.getValue("zumachen-m").wrong)
         val q = f.questions(ClueLanguage.EN).associateBy { it.word }
         assertEquals("steht auf" to listOf("aufsteht"), q.getValue("aufstehen-s").let { it.right to it.wrong }); assertEquals("versteht" to listOf("steht ver"), q.getValue("verstehen-s").let { it.right to it.wrong })
         val round = Grammar.pick(f.questions(ClueLanguage.EN), Level.A2, null, emptyMap(), emptySet(), 1, Random(1)); assertEquals(10, round.size); assertEquals(3, round.map { it.item.topic }.toSet().size)

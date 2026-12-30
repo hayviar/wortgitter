@@ -58,6 +58,9 @@ class GameViewModel(
     private var grammarItems by mutableStateOf(builtInGrammar)
     private val listsFile = File(app.filesDir, "more-lists.txt")
     private val grammarFile = File(app.filesDir, "more-grammar.txt")
+    private val familyFile = File(app.filesDir, "more-families.txt")
+    private val builtInFamilies = asset("families.txt")
+    var families by mutableStateOf(Families.parse(builtInFamilies)); private set
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
 
@@ -111,7 +114,7 @@ class GameViewModel(
     init {
         WordFile.parseLenient(prefs.getString("kept", "")!!).forEach { dictionary[it.text] = it }  // news words from version 0.1
         useCollection(runCatching { collectionFile.readText() }.getOrNull() ?: runCatching { asset("news-words.txt") }.getOrDefault(""))
-        useAdded(saved(listsFile), saved(grammarFile))
+        useAdded(saved(listsFile), saved(grammarFile), saved(familyFile))
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
@@ -130,13 +133,13 @@ class GameViewModel(
                     val all = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-words.txt")) }.getOrNull() }
                     if (all != null && WordFile.parseLenient(all).isNotEmpty()) { 
                         withContext(io) { write(collectionFile, all) }; useCollection(all)
-                        val (lists, questions) = withContext(io) {
-                            listOf(listsFile, grammarFile).map { f ->
+                        val (lists, questions, verbs) = withContext(io) {
+                            listOf(listsFile, grammarFile, familyFile).map { f ->
                                 // Any other answer than the file, such as an error page, keeps the saved one.
                                 runCatching { download(feedUrl.replaceAfterLast('/', f.name)) }.getOrNull()?.takeIf { it.startsWith("# ") }?.also { write(f, it) } ?: saved(f)
                             }
                         }
-                        useAdded(lists, questions)
+                        useAdded(lists, questions, verbs)
                         prefs.edit { putInt("collectedFor", text.hashCode()) }
                     }
                 }
@@ -164,7 +167,8 @@ class GameViewModel(
 
     private fun saved(f: File) = runCatching { f.readText() }.getOrNull() ?: runCatching { asset(f.name) }.getOrDefault("")
 
-    internal fun useAdded(lists: String, questions: String) {
+    internal fun useAdded(lists: String, questions: String, verbs: String) {
+        families = Families.parse(builtInFamilies + "\n" + verbs)
         val known = lexicon.map { it.text }.toSet()
         val more = MoreWords.parse(lists).mapValues { it.value intersect known }
         val exam = (builtInExam - ExamArea.ALL).mapValues { (a, words) -> words + more["EXAM_$a"].orEmpty() }
@@ -564,7 +568,6 @@ class GameViewModel(
     fun closePrepositions() { prepositionsOpen = false; sync() }
 
     /** The page about verb families. Its questions are kept apart from the other grammar questions, but work the same way. */
-    val families = Families.parse(asset("families.txt"))
     private val familyItems by derivedStateOf { families.questions(language) }
     var familiesOpen by mutableStateOf(false); private set
     var familyScroll = ScrollState(0); private set
