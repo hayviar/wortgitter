@@ -212,7 +212,7 @@ def ask(prompt, model, client=None):
     import anthropic
 
     response = (client or anthropic.Anthropic()).beta.messages.create(
-        model="claude-opus-5-6",
+        model=os.environ["TEST_MODEL"],
         max_tokens=16000,
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
@@ -220,7 +220,7 @@ def ask(prompt, model, client=None):
         messages=[{"role": "user", "content": prompt}],
     )
     if usage := getattr(response, "usage", None):
-        print(f"Claude read {usage.input_tokens} and wrote {usage.output_tokens} tokens")
+        print(f"USAGE {usage.input_tokens} {usage.output_tokens} served {response.model}")
     if response.stop_reason != "end_turn":
         raise RuntimeError(f"Claude stopped with {response.stop_reason}")
     return "".join(b.text for b in response.content if b.type == "text")

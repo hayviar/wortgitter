@@ -1,55 +1,22 @@
 name: Daily trend words
-on:
-  schedule:
-    # GitHub starts scheduled runs late or drops them. So the first ones are in the night in Vienna, to have the words by
-    # breakfast. A run only does something if no earlier one has succeeded that day (UTC).
-    # If Claude fails, trends.txt gets the line "# retry": words from the headlines are there, and the next run tries again.
-    - cron: "17 22 * * *"
-    - cron: "17 0 * * *"
-    - cron: "17 3 * * *"
-    - cron: "47 5 * * *"
-    - cron: "24 8 * * *"
-    - cron: "41 11 * * *"
-    - cron: "13 15 * * *"
-  workflow_dispatch:
-concurrency: trends
-permissions:
-  contents: write
+on: { workflow_dispatch: }
+concurrency: model-test
+permissions: { contents: read }
 jobs:
-  trends:
+  compare:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }   # the newest state, also if this run had to wait for another one
-      - id: today
-        name: Stop if today's words are already there
-        if: github.event_name == 'schedule'
-        run: |
-          if [ "$(head -1 content/trends.txt)" = "# $(date -u +%F)" ] && ! grep -qx "# retry" content/trends.txt; then echo "done=yes" >> "$GITHUB_OUTPUT"; fi
-          if [ "$(cat content/more-lists.txt content/more-grammar.txt content/more-families.txt | grep -cx "# $(date -u +%F)")" = 3 ]; then echo "grown=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
         with: { python-version: "3.13" }
-      - run: pip install -r pipeline/requirements.txt
-        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes'
-      - run: python pipeline/trends.py
-        if: steps.today.outputs.done != 'yes'
-        env:
+      - run: pip install -q -r pipeline/requirements.txt
+      - env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-      - name: Add words, grammar questions and verb families
-        if: steps.today.outputs.grown != 'yes'
-        run: python pipeline/grow.py
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content
-          git diff --cached --quiet || { git commit -m "Update trend words"; git push; }
-      - name: Show it if Claude failed
-        if: steps.today.outputs.done != 'yes'
-        run: if grep -qx "# retry" content/trends.txt; then echo "::error::Claude wrote no new words. The next run tries again."; exit 1; fi
-      - name: Show it if nothing could be added
-        if: steps.today.outputs.grown != 'yes'
-        run: if [ "$(cat content/more-lists.txt content/more-grammar.txt content/more-families.txt | grep -cx "# $(date -u +%F)")" != 3 ]; then echo "::error::Not all lists were extended. The next run tries again."; exit 1; fi
+        run: |
+          cd pipeline
+          python -c "import json,trends; json.dump(trends.collect(), open('/tmp/topics.json','w'))"
+          TEST_MODEL=claude-opus-5-6 python compare.py 0 > /tmp/o0 2>&1 &
+          TEST_MODEL=claude-sonnet-5-6 python compare.py 0 > /tmp/s0 2>&1 &
+          TEST_MODEL=claude-sonnet-5-6 python compare.py 1 > /tmp/s1 2>&1 &
+          wait
+          for f in o0 s0 s1; do sed "s/^/$f: /" /tmp/$f; done
