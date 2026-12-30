@@ -1,56 +1,63 @@
 {
  "date": "2026-12-30",
- "title": "Weniger Mangelberufe im Jahr 2027",
+ "title": "Weniger Berufe auf der Mangelliste",
  "url": "https://orf.at/stories/3452339/",
  "sentences": [
   {
-   "de": "In Österreich gibt es eine Liste der Mangelberufe.",
-   "en": "In Austria there is a list of shortage occupations.",
-   "ar": "توجد في النمسا قائمة بالمهن التي تعاني من نقص في العمالة.",
-   "uk": "В Австрії є список дефіцитних професій.",
-   "id": "Di Austria ada daftar pekerjaan yang kekurangan tenaga kerja."
+   "de": "Im Jahr 2027 stehen in Österreich weniger Berufe auf der Liste der Mangelberufe.",
+   "en": "In 2027, there will be fewer jobs on Austria's list of shortage occupations.",
+   "ar": "في عام 2027 سيقل عدد المهن المدرجة في قائمة المهن التي تعاني من نقص في العمالة في النمسا.",
+   "uk": "У 2027 році в Австрії буде менше професій у списку дефіцитних професій.",
+   "id": "Pada tahun 2027, jumlah pekerjaan dalam daftar profesi yang kekurangan tenaga di Austria akan berkurang."
   },
   {
-   "de": "Im Jahr 2027 stehen weniger Berufe auf dieser Liste.",
-   "en": "In 2027 there are fewer occupations on this list.",
-   "ar": "في عام 2027 يقل عدد المهن في هذه القائمة.",
-   "uk": "У 2027 році в цьому списку менше професій.",
-   "id": "Pada tahun 2027, jumlah pekerjaan dalam daftar ini lebih sedikit."
+   "de": "In einem Mangelberuf gibt es zu wenige Fachkräfte.",
+   "en": "In a shortage occupation, there are too few skilled workers.",
+   "ar": "في المهنة التي تعاني من نقص يكون عدد العمال المؤهلين قليلًا جدًا.",
+   "uk": "У дефіцитній професії замало кваліфікованих працівників.",
+   "id": "Dalam profesi yang kekurangan tenaga, jumlah pekerja terampil terlalu sedikit."
   },
   {
-   "de": "Ein Mangelberuf ist ein Beruf mit zu wenigen Fachkräften.",
-   "en": "A shortage occupation is an occupation with too few skilled workers.",
-   "ar": "مهنة النقص هي مهنة لا يتوفر فيها عدد كافٍ من العمال المهرة.",
-   "uk": "Дефіцитна професія – це професія, у якій бракує кваліфікованих працівників.",
-   "id": "Pekerjaan yang kekurangan tenaga adalah pekerjaan dengan terlalu sedikit tenaga terampil."
+   "de": "Die Liste ist wichtig für Menschen aus Ländern außerhalb der EU.",
+   "en": "The list is important for people from countries outside the EU.",
+   "ar": "هذه القائمة مهمة للأشخاص القادمين من دول خارج الاتحاد الأوروبي.",
+   "uk": "Цей список важливий для людей із країн за межами ЄС.",
+   "id": "Daftar ini penting bagi orang-orang dari negara di luar Uni Eropa."
   },
   {
-   "de": "Fachkräfte haben eine Ausbildung für ihren Beruf.",
-   "en": "Skilled workers have training for their occupation.",
-   "ar": "العمال المهرة لديهم تأهيل مهني في مهنتهم.",
-   "uk": "Кваліфіковані працівники мають освіту за своєю професією.",
-   "id": "Tenaga terampil memiliki pendidikan untuk pekerjaan mereka."
+   "de": "Fachkräfte in diesen Berufen können eine Rot-Weiß-Rot-Karte beantragen.",
+   "en": "Skilled workers in these occupations can apply for a Red-White-Red Card.",
+   "ar": "يمكن للعمال المؤهلين في هذه المهن التقدم بطلب للحصول على بطاقة «أحمر-أبيض-أحمر».",
+   "uk": "Кваліфіковані працівники цих професій можуть подати заяву на картку «Червоний-Білий-Червоний».",
+   "id": "Pekerja terampil dalam profesi ini dapat mengajukan permohonan Kartu Merah-Putih-Merah."
   },
   {
-   "de": "Die Liste ist wichtig für Fachkräfte aus Ländern außerhalb der EU.",
-   "en": "The list is important for skilled workers from countries outside the EU.",
-   "ar": "هذه القائمة مهمة للعمال المهرة من دول خارج الاتحاد الأوروبي.",
-   "uk": "Цей список важливий для кваліфікованих працівників із країн поза межами ЄС.",
-   "id": "Daftar ini penting bagi tenaga terampil dari negara di luar Uni Eropa."
+   "de": "Dafür gibt es aber auch noch andere Regeln.",
+   "en": "However, there are other rules for this as well.",
+   "ar": "ولكن توجد أيضًا قواعد أخرى لذلك.",
+   "uk": "Але для цього є ще й інші правила.",
+   "id": "Namun, ada juga aturan lain untuk itu."
   },
   {
-   "de": "Beim AMS bekommt man Informationen über Berufe und Arbeit.",
-   "en": "At the AMS, the public employment service, you can get information about occupations and work.",
-   "ar": "يمكن الحصول على معلومات عن المهن والعمل لدى مكتب العمل النمساوي (AMS).",
-   "uk": "У службі зайнятості AMS можна отримати інформацію про професії та роботу.",
-   "id": "Di AMS, kantor layanan ketenagakerjaan, orang bisa mendapat informasi tentang profesi dan pekerjaan."
+   "de": "Mit dieser Karte darf man in Österreich wohnen und arbeiten.",
+   "en": "With this card, you are allowed to live and work in Austria.",
+   "ar": "تسمح هذه البطاقة لحاملها بالإقامة والعمل في النمسا.",
+   "uk": "Із цією карткою можна жити й працювати в Австрії.",
+   "id": "Dengan kartu ini, orang boleh tinggal dan bekerja di Austria."
+  },
+  {
+   "de": "Das AMS informiert über Berufe und hilft bei der Suche nach Arbeit.",
+   "en": "The AMS (public employment service) gives information about jobs and helps people look for work.",
+   "ar": "تقدم دائرة سوق العمل (AMS) معلومات عن المهن وتساعد في البحث عن عمل.",
+   "uk": "Служба зайнятості AMS інформує про професії та допомагає в пошуку роботи.",
+   "id": "AMS (dinas ketenagakerjaan) memberikan informasi tentang profesi dan membantu mencari pekerjaan."
   }
  ],
  "question": "Was ist ein Mangelberuf?",
  "options": [
-  "Ein Beruf mit zu vielen Fachkräften",
   "Ein Beruf mit zu wenigen Fachkräften",
+  "Ein Beruf nur für junge Menschen",
   "Ein Beruf ohne Ausbildung"
  ],
- "answer": 1
+ "answer": 0
 }
