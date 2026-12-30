@@ -271,6 +271,22 @@ class PlayThroughTest {
         vm.select(5); vm.tap(2 to 6); assertEquals("Therapie", word()); vm.tap(2 to 6); assertEquals("heben", word())  // no number: stays, then switches
     }
 
+    @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun wordsFilledByCrossingsStayQuiet() {
+        val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(German.big).performClick(); rule.waitForIdle()
+        fun open() = vm.entries.indices.filter { !vm.entries[it].slot.solved }
+        // Solves the other words until one is filled by its crossings alone; typing goes on without a window
+        val quiet = generateSequence { val before = open()
+            if (before.isEmpty()) null else { vm.select(before[0]); val e = vm.entries[before[0]]
+                e.cells.zip(e.word.answer.toList()).forEach { (c, ch) -> if (!vm.entries[before[0]].slot.solved && vm.letters[c] != ch) { assertNull(vm.card); vm.tap(c); if (vm.selected != before[0]) vm.tap(c); vm.type(ch) } }
+                assertEquals(e.word, vm.card); vm.closeCard(); (before - before[0]).filter { it !in open() } } }.first { it.isNotEmpty() }[0]
+        val w = vm.entries[quiet].word; assertNull(vm.profile.progress[w.text]); assertFalse(vm.finished); shot("big-crossing")
+        repeat(vm.entries.size) { vm.step(1); assertFalse(vm.entries[vm.selected].slot.solved) }
+        vm.select(quiet); rule.waitForIdle(); shot("big-solved"); rule.onNodeWithText(German.showWord).performClick(); assertEquals(w, vm.card)
+        vm.closeCard(); assertFalse(vm.entries[vm.selected].slot.solved)
+    }
+
     @Test @Config(qualifiers = "w392dp-h871dp-xhdpi") fun ownWordsAndSearch() {
         val vm = newModel(); vm.configure(app = AppLanguage.DE, language = ClueLanguage.EN, level = Level.A2)
         rule.setContent { WortgitterApp(vm) {} }

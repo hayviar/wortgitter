@@ -212,7 +212,7 @@ def ask(prompt, model, client=None):
     import anthropic
 
     response = (client or anthropic.Anthropic()).beta.messages.create(
-        model="claude-opus-5-6",
+        model="claude-sonnet-5-6",
         max_tokens=16000,
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",

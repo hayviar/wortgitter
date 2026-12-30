@@ -98,7 +98,9 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
                 val bg by animateColorAsState(when {
                     vm.finished -> Color.White
                     cell == vm.cursor -> SignalYellow
+                    cell in current && cell in solved -> Color(0xFFA6D8CF)
                     cell in current -> Color(0xFFBFD2F7)
+                    cell in solved -> Color(0xFFD5F0D8)
                     else -> Color.White
                 }, label = "cell")
                 val fg = when { cell in wrong -> Color(0xFFB3282D); cell in solved -> Enamel; else -> Ink }
@@ -148,11 +150,12 @@ private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
                 Full(Clues.text(e.word, h, vm.language))
             }
         }
-        Row(Modifier.offset(x = (-12).dp)) {
-            TextButton(vm::hint, enabled = !slot.solved && slot.hints < ladder.size) {
+        if (slot.solved) TextButton({ vm.openCard(e.word) }, Modifier.offset(x = (-12).dp)) { Text(s.showWord) }
+        else Row(Modifier.offset(x = (-12).dp)) {
+            TextButton(vm::hint, enabled = slot.hints < ladder.size) {
                 Text(if (slot.hints < ladder.size) "${s.hint} ${slot.hints}/${ladder.size}" else s.moreHints)
             }
-            TextButton(vm::reveal, enabled = !slot.solved) { Text(s.reveal) }
+            TextButton(vm::reveal) { Text(s.reveal) }
         }
     }
 }

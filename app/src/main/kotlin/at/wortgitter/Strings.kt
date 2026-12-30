@@ -6,7 +6,7 @@ import java.util.Locale
 class Strings(
     val locale: Locale,
     val home: String, val history: String, val words: String, val profile: String,
-    val across: String, val down: String, val hint: String, val reveal: String, val moreHints: String,
+    val across: String, val down: String, val hint: String, val reveal: String, val showWord: String, val moreHints: String,
     val whichArticle: String, val correct: String, val wrongArticle: (String) -> String, val next: String,
     val listen: String, val synonyms: String, val trending: String, val readMore: String,
     val done: String, val doneText: String, val another: String, val toHome: String, val back: String, val previous: String, val following: String,
@@ -61,7 +61,7 @@ class Strings(
 val German = Strings(
     Locale.forLanguageTag("de-AT"),
     home = "Spielen", history = "Verlauf", words = "Wörter", profile = "Profil",
-    across = "waagrecht", down = "senkrecht", hint = "Tipp", reveal = "Lösung zeigen", moreHints = "Keine Tipps mehr",
+    across = "waagrecht", down = "senkrecht", hint = "Tipp", reveal = "Lösung zeigen", showWord = "Wort ansehen", moreHints = "Keine Tipps mehr",
     whichArticle = "Welcher Artikel?", correct = "Richtig!", wrongArticle = { "Richtig ist „$it“. Dieses Wort kommt morgen wieder." },
     next = "Weiter", listen = "Anhören", synonyms = "Synonyme", trending = "Aktuell in Österreich", readMore = "Nachricht lesen",
     done = "Geschafft!", doneText = "Tippe auf ein Wort, um seine Karte noch einmal zu sehen. Wörter, bei denen du Hilfe gebraucht hast, kommen am schnellsten wieder.",
@@ -137,7 +137,7 @@ val German = Strings(
 val English = Strings(
     Locale.ENGLISH,
     home = "Play", history = "History", words = "My words", profile = "Profile",
-    across = "across", down = "down", hint = "Hint", reveal = "Show answer", moreHints = "No more hints",
+    across = "across", down = "down", hint = "Hint", reveal = "Show answer", showWord = "See word", moreHints = "No more hints",
     whichArticle = "Which article?", correct = "Correct!", wrongArticle = { "It is “$it”. You will see this word again tomorrow." },
     next = "Continue", listen = "Listen", synonyms = "Synonyms", trending = "Trending in Austria", readMore = "Read the news story",
     done = "Grid complete!", doneText = "Tap a word to see its card again. Words you needed help with come back soonest.",
@@ -213,7 +213,7 @@ val English = Strings(
 val Arabic = Strings(
     Locale.forLanguageTag("ar"),
     home = "العب", history = "السجل", words = "كلماتي", profile = "حسابي",
-    across = "أفقي", down = "عمودي", hint = "تلميح", reveal = "أظهر الحل", moreHints = "لا مزيد من التلميحات",
+    across = "أفقي", down = "عمودي", hint = "تلميح", reveal = "أظهر الحل", showWord = "عرض الكلمة", moreHints = "لا مزيد من التلميحات",
     whichArticle = "ما أداة التعريف؟", correct = "صحيح!", wrongArticle = { "الأداة هي «$it». ستعود هذه الكلمة غدًا." },
     next = "متابعة", listen = "استمع", synonyms = "مرادفات", trending = "رائج في النمسا", readMore = "اقرأ الخبر",
     done = "اكتملت الشبكة!", doneText = "اضغط على كلمة لترى بطاقتها من جديد. الكلمات التي احتجت فيها إلى مساعدة تعود أولًا.",
@@ -296,7 +296,7 @@ internal fun plural(n: Int, one: String, few: String, many: String) = "$n " + wh
 val Ukrainian = Strings(
     Locale.forLanguageTag("uk"),
     home = "Грати", history = "Історія", words = "Слова", profile = "Профіль",
-    across = "по горизонталі", down = "по вертикалі", hint = "Підказка", reveal = "Показати відповідь", moreHints = "Підказок більше немає",
+    across = "по горизонталі", down = "по вертикалі", hint = "Підказка", reveal = "Показати відповідь", showWord = "Переглянути слово", moreHints = "Підказок більше немає",
     whichArticle = "Який артикль?", correct = "Правильно!", wrongArticle = { "Правильно — «$it». Це слово знову з’явиться завтра." },
     next = "Далі", listen = "Слухати", synonyms = "Синоніми", trending = "Актуально в Австрії", readMore = "Читати новину",
     done = "Готово!", doneText = "Торкніться слова, щоб знову побачити його картку. Слова, з якими була потрібна допомога, повернуться найшвидше.",
@@ -372,7 +372,7 @@ val Ukrainian = Strings(
 val Indonesian = Strings(
     Locale.forLanguageTag("id"),
     home = "Main", history = "Riwayat", words = "Kata", profile = "Profil",
-    across = "mendatar", down = "menurun", hint = "Petunjuk", reveal = "Tampilkan jawaban", moreHints = "Petunjuk habis",
+    across = "mendatar", down = "menurun", hint = "Petunjuk", reveal = "Tampilkan jawaban", showWord = "Lihat kata", moreHints = "Petunjuk habis",
     whichArticle = "Artikel yang mana?", correct = "Benar!", wrongArticle = { "Yang benar “$it”. Kata ini muncul lagi besok." },
     next = "Lanjut", listen = "Dengarkan", synonyms = "Sinonim", trending = "Berita terkini di Austria", readMore = "Baca beritanya",
     done = "Selesai!", doneText = "Ketuk sebuah kata untuk melihat kartunya lagi. Kata yang perlu bantuan akan muncul lagi paling cepat.",

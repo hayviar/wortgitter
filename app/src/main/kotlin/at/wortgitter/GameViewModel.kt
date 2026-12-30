@@ -371,7 +371,11 @@ class GameViewModel(
         if (finished) openCard(entries[selected].word)
     }
 
-    fun step(by: Int) = select((selected + by).mod(entries.size))
+    /** To the next or previous open word. */
+    fun step(by: Int) {
+        val open = entries.indices.filter { finished || !entries[it].slot.solved || it == selected }
+        select(open[(open.indexOf(selected) + by).mod(open.size)])
+    }
 
     private fun locked(cell: Cell) = entries.any { it.slot.solved && cell in it.cells }
 
@@ -447,14 +451,14 @@ class GameViewModel(
         }
         if (newly.isEmpty()) return saveGame(game!!)
         var progress = profile.progress
-        newly.map(entries::get).forEach { (s, w) ->
+        // A word that only its crossings filled says nothing about what the learner knows, so it is neither reviewed nor shown.
+        newly.filter { it == selected || entries[it].slot.hints > 0 }.map(entries::get).forEach { (s, w) ->
             progress = progress + (w.text to Scheduler.review(progress[w.text], s.hints, s.revealed, today))
         }
         saveProfile(profile.copy(progress = progress))
         val g = change(newly) { it.copy(solved = true) }
         saveGame(if (g.slots.all { it.solved }) g.copy(finishedAt = System.currentTimeMillis()) else g)
-        card = entries[if (selected in newly) selected else newly[0]].word
-        quiz = card?.article != null
+        if (selected in newly) { card = entries[selected].word; quiz = card?.article != null }
         if (finished) sync()
     }
 
