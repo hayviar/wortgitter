@@ -75,6 +75,22 @@ class PlayThroughTest {
         rule.onNodeWithText(English.another).performScrollTo().assertIsDisplayed()
     }
 
+    /** A sentence with a gap comes with its translation, and every German clue says what to do. */
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi") fun germanCluesAreExplained() {
+        val vm = newModel(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR, level = Level.A1)
+        repeat(3) { vm.newRound(); while (vm.round!!.question != null) { val q = vm.round!!.question!!; if (q.kind == QuestionKind.LISTEN) vm.giveUp() else vm.pick(q.word); vm.nextQuestion() }; vm.closeRound() }
+        rule.setContent { WortgitterApp(vm) {} }
+        fun open(stage: ClueStage) { vm.newGame(Topic.MIXED); val g = vm.game!!; vm.closeGame(); vm.open(g.copy(slots = g.slots.map { it.copy(stage = stage) })); rule.waitForIdle() }
+        for ((app, s) in listOf(AppLanguage.AR to Arabic, AppLanguage.ID to Indonesian)) {
+            vm.configure(app = app, language = if (app == AppLanguage.AR) ClueLanguage.AR else ClueLanguage.ID)
+            open(ClueStage.GAP); val w = vm.entries[vm.selected].word
+            rule.onNodeWithText(w.gapSentence).assertIsDisplayed(); rule.onNodeWithText(w.sentenceIn(vm.language)).assertExists()
+            rule.onNodeWithText(s.whichMissing, substring = true).assertIsDisplayed(); shot("clue-gap-$app")
+            open(ClueStage.DEFINITION); rule.onNodeWithText(s.whichMeant, substring = true).assertIsDisplayed(); shot("clue-def-$app")
+            open(ClueStage.TRANSLATION); rule.onNodeWithText(s.whichMeant, substring = true).assertDoesNotExist()
+        }
+    }
+
     @Test fun grammarRound() {
         val said = mutableListOf<String>()
         val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A2); vm.canSpeak = true

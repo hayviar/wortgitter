@@ -133,6 +133,13 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
     }
 }
 
+/** What to do with a clue that is only in German. */
+private fun task(slot: GameSlot, listening: Boolean, s: Strings) = when {
+    listening || slot.solved || slot.stage == ClueStage.TRANSLATION -> ""
+    slot.stage == ClueStage.GAP -> " · ${s.whichMissing}"
+    else -> " · ${s.whichMeant}"
+}
+
 @Composable
 private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit, modifier: Modifier = Modifier) {
     val e = vm.entries.getOrNull(vm.selected) ?: return
@@ -145,7 +152,7 @@ private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit, mo
     }
     Column(modifier.fillMaxWidth().padding(top = if (isFlat()) 0.dp else 8.dp, bottom = 8.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 4.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${slot.number} ${if (slot.across) s.across else s.down}" + if (e.word.trendTopic != null) " · ${s.trending}" else "", Modifier.weight(1f), quiet, style = MaterialTheme.typography.labelMedium)
+            Text("${slot.number} ${if (slot.across) s.across else s.down}${task(slot, vm.listening, s)}" + if (e.word.trendTopic != null) " · ${s.trending}" else "", Modifier.weight(1f), quiet, style = MaterialTheme.typography.labelMedium)
             IconButton({ vm.step(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, s.previous) }
             IconButton({ vm.step(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, s.following) }
         }
@@ -160,6 +167,8 @@ private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit, mo
             } else {
                 Full(Clues.clue(e.word, slot.stage, vm.language), MaterialTheme.typography.titleLarge)
                 Clues.description(e.word, slot.stage)?.let { Full(it, color = quiet) }
+                // Often several words fit the gap. The translation tells which one is meant.
+                if (slot.stage == ClueStage.GAP) Full(e.word.sentenceIn(vm.language), color = quiet)
             }
             ladder.take(slot.hints).forEach { h ->
                 Full(s.hints.getValue(h), MaterialTheme.typography.labelSmall, quiet)
