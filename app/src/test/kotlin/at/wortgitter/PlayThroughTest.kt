@@ -60,6 +60,21 @@ class PlayThroughTest {
         tab(Indonesian.profile); shot("small-profile-id")
     }
 
+    /** On its side the grid is next to the keyboard, and all of both is on screen. */
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun landscape() {
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, level = Level.A2)
+        rule.setContent { WortgitterApp(vm) {} }
+        vm.newGame(Topic.MIXED); shot("land-grid")
+        listOf(vm.entries.minBy { it.slot.row }.cells.first(), vm.entries.maxBy { it.cells.last().first }.cells.last()).forEach { c ->
+            vm.tap(c); rule.waitForIdle()
+            rule.onNodeWithContentDescription("${c.first + 1}/${c.second + 1} ").assertIsDisplayed().assertWidthIsAtLeast(23.dp)
+        }
+        listOf("Taste Q", "Taste ẞ").forEach { rule.onNodeWithContentDescription(it).assertIsDisplayed() }
+        rule.onNodeWithText(English.reveal).assertIsDisplayed()
+        vm.solveAll(); shot("land-done")
+        rule.onNodeWithText(English.another).performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun grammarRound() {
         val said = mutableListOf<String>()
         val vm = newModel(); vm.configure(app = AppLanguage.DE, level = Level.A2); vm.canSpeak = true

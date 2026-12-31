@@ -2,5 +2,6 @@
 <resources>
     <string name="app_name">Wortgitter</string>
     <color name="ink">#17408B</color>
-    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar" />
+    <color name="background">#EDF1F7</color>
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/background</item></style>
 </resources>

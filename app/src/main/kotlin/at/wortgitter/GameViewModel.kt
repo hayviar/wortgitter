@@ -52,18 +52,21 @@ class GameViewModel(
     private var lexicon = builtIn
     private val builtInExam = ExamWords.parse(asset("exam-b1.txt"))
     private val builtInJobs = JobWords.parse(asset("jobs.txt"))
-    private val builtInGrammar = Grammar.parse(asset("grammar.txt"))
+    private val builtInGrammar by lazy { Grammar.parse(asset("grammar.txt")) }
     /** Built-in lists and questions, and those that were added since. Loaded together with the collection. */
     private var examWords by mutableStateOf(builtInExam)
     private var jobWords by mutableStateOf(builtInJobs)
-    private var grammarItems by mutableStateOf(builtInGrammar)
+    private var addedGrammar by mutableStateOf("")
+    // Grammar, verb families and dialect are only read when they are needed, so that they do not hold up the start.
+    private val grammarItems by derivedStateOf { (builtInGrammar + Grammar.parseLenient(addedGrammar, GrammarRules.rules.keys)).distinctBy { it.key } }
     private val listsFile = File(app.filesDir, "more-lists.txt")
     private val grammarFile = File(app.filesDir, "more-grammar.txt")
     private val familyFile = File(app.filesDir, "more-families.txt")
-    private val builtInFamilies = asset("families.txt")
     private val dialectFile = File(app.filesDir, "dialect.txt")
-    var dialect by mutableStateOf(Dialect.parse(saved(dialectFile)).takeIf { it.size > 100 } ?: Dialect.parse(asset("dialect.txt"))); private set
-    var families by mutableStateOf(Families.parse(builtInFamilies)); private set
+    private var newDialect by mutableStateOf<List<DialectWord>?>(null)
+    val dialect: List<DialectWord> by derivedStateOf { newDialect ?: Dialect.parse(saved(dialectFile)).takeIf { it.size > 100 } ?: Dialect.parse(asset("dialect.txt")) }
+    private var addedFamilies by mutableStateOf("")
+    val families: Families by derivedStateOf { Families.parse(asset("families.txt") + "\n" + addedFamilies) }
     private var trending = emptyList<Word>()
     private val dictionary = HashMap<String, Word>()
 
@@ -188,16 +191,15 @@ class GameViewModel(
     private fun saved(f: File) = runCatching { f.readText() }.getOrNull() ?: runCatching { asset(f.name) }.getOrDefault("")
 
     /** The file is complete and replaces the built-in one, so that words can be added and corrected without a new app. A much shorter one is not trusted. */
-    internal fun useDialect(text: String) { Dialect.parse(text).takeIf { it.size > dialect.size / 2 }?.let { dialect = it } }
+    internal fun useDialect(text: String) { Dialect.parse(text).takeIf { it.size > dialect.size / 2 }?.let { newDialect = it } }
 
     internal fun useAdded(lists: String, questions: String, verbs: String) {
-        families = Families.parse(builtInFamilies + "\n" + verbs)
+        addedFamilies = verbs; addedGrammar = questions
         val known = lexicon.map { it.text }.toSet()
         val more = MoreWords.parse(lists).mapValues { it.value intersect known }
         val exam = (builtInExam - ExamArea.ALL).mapValues { (a, words) -> words + more["EXAM_$a"].orEmpty() }
         examWords = exam + (ExamArea.ALL to exam.values.flatten().toSet())
         jobWords = builtInJobs.mapValues { (j, words) -> words + more["JOB_$j"].orEmpty() }
-        grammarItems = (builtInGrammar + Grammar.parseLenient(questions, GrammarRules.rules.keys)).distinctBy { it.key }
     }
 
     private fun useFeed(text: String) {

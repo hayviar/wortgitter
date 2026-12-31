@@ -2,4 +2,6 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ink" />
     <foreground android:drawable="@drawable/ic_foreground" />
+    <!-- For phones that colour all icons alike. The shape is the same; the system ignores the colours. -->
+    <monochrome android:drawable="@drawable/ic_foreground" />
 </adaptive-icon>

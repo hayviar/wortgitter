@@ -28,6 +28,10 @@ import at.wortgitter.core.*
 @Composable
 internal fun isSmall() = LocalConfiguration.current.screenHeightDp < 700
 
+/** A phone on its side: too low for the grid above the keyboard. */
+@Composable
+internal fun isFlat() = LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
+
 @Composable
 fun PlayScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     val g = vm.game ?: return
@@ -37,35 +41,47 @@ fun PlayScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
             Text(s.title(g), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Text(s.solved(g.solvedCount, g.slots.size), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            BoxWithConstraints(
-                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(8.dp), Alignment.Center,
-            ) {
-                val cells = vm.entries.flatMap { it.cells }
-                val rows = cells.maxOf { it.first } + 1; val cols = cells.maxOf { it.second } + 1
-                // The whole grid is shown if its cells stay large enough to read and tap. Otherwise it scrolls to the current
-                // word, and arrows show that there is more.
-                val byWidth = minOf(maxWidth / cols, 50.dp)
-                val size = maxOf(minOf(byWidth, maxHeight / rows), minOf(byWidth, 26.dp))
-                val scroll = rememberScrollState()
-                val word = vm.entries.getOrNull(vm.selected)?.cells.orEmpty().map { it.first } + vm.cursor.first
-                val (first, last) = if (size * (word.max() - word.min() + 1) <= maxHeight) word.min() to word.max() else vm.cursor.first to vm.cursor.first
-                val target = with(LocalDensity.current) { (size * (first + last + 1) / 2 - maxHeight / 2).roundToPx() }
-                LaunchedEffect(target) { scroll.animateScrollTo(target.coerceAtLeast(0)) }
-                Box(Modifier.verticalScroll(scroll)) { Board(vm, size, rows, cols) }
-                val scope = rememberCoroutineScope()
-                @Composable fun more(icon: ImageVector, label: String, to: Int) = FilledIconButton({ scope.launch { scroll.animateScrollTo(to) } }, Modifier.size(40.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(SignalYellow, Ink)) { Icon(icon, label) }
-                if (scroll.canScrollBackward) Box(Modifier.align(Alignment.TopEnd)) { more(Icons.Filled.KeyboardArrowUp, s.gridUp, 0) }
-                if (scroll.canScrollForward) Box(Modifier.align(Alignment.BottomEnd)) { more(Icons.Filled.KeyboardArrowDown, s.gridDown, scroll.maxValue) }
+        if (isFlat()) Row(Modifier.weight(1f), Arrangement.spacedBy(10.dp)) {
+            GridPane(vm, s, Modifier.weight(1f).fillMaxHeight().padding(bottom = 8.dp))
+            if (vm.finished) Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { Result(vm, g, s) } else Column(Modifier.weight(1f)) {
+                CluePanel(vm, s, speak, Modifier.weight(1f))
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Keyboard(vm::type, vm::erase) }
             }
-        }
-        if (vm.finished) Result(vm, g, s) else {
-            CluePanel(vm, s, speak)
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Keyboard(vm::type, vm::erase) }
+        } else {
+            GridPane(vm, s, Modifier.fillMaxWidth().weight(1f))
+            if (vm.finished) Result(vm, g, s) else {
+                CluePanel(vm, s, speak)
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Keyboard(vm::type, vm::erase) }
+            }
         }
     }
 }
+
+@Composable
+private fun GridPane(vm: GameViewModel, s: Strings, modifier: Modifier) =
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(
+            modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(8.dp), Alignment.Center,
+        ) {
+            val cells = vm.entries.flatMap { it.cells }
+            val rows = cells.maxOf { it.first } + 1; val cols = cells.maxOf { it.second } + 1
+            // The whole grid is shown if its cells stay large enough to read and tap. Otherwise it scrolls to the current
+            // word, and arrows show that there is more.
+            val byWidth = minOf(maxWidth / cols, 50.dp)
+            val size = maxOf(minOf(byWidth, maxHeight / rows), minOf(byWidth, 26.dp))
+            val scroll = rememberScrollState()
+            val word = vm.entries.getOrNull(vm.selected)?.cells.orEmpty().map { it.first } + vm.cursor.first
+            val (first, last) = if (size * (word.max() - word.min() + 1) <= maxHeight) word.min() to word.max() else vm.cursor.first to vm.cursor.first
+            val target = with(LocalDensity.current) { (size * (first + last + 1) / 2 - maxHeight / 2).roundToPx() }
+            LaunchedEffect(target) { scroll.animateScrollTo(target.coerceAtLeast(0)) }
+            Box(Modifier.verticalScroll(scroll)) { Board(vm, size, rows, cols) }
+            val scope = rememberCoroutineScope()
+            @Composable fun more(icon: ImageVector, label: String, to: Int) = FilledIconButton({ scope.launch { scroll.animateScrollTo(to) } }, Modifier.size(40.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(SignalYellow, Ink)) { Icon(icon, label) }
+            if (scroll.canScrollBackward) Box(Modifier.align(Alignment.TopEnd)) { more(Icons.Filled.KeyboardArrowUp, s.gridUp, 0) }
+            if (scroll.canScrollForward) Box(Modifier.align(Alignment.BottomEnd)) { more(Icons.Filled.KeyboardArrowDown, s.gridDown, scroll.maxValue) }
+        }
+    }
 
 @Composable
 private fun Result(vm: GameViewModel, g: Game, s: Strings) = Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), Arrangement.spacedBy(10.dp)) {
@@ -118,7 +134,7 @@ private fun Board(vm: GameViewModel, size: Dp, rows: Int, cols: Int) {
 }
 
 @Composable
-private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
+private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit, modifier: Modifier = Modifier) {
     val e = vm.entries.getOrNull(vm.selected) ?: return
     val slot = e.slot
     val ladder = vm.ladder(e)
@@ -127,13 +143,13 @@ private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
     LaunchedEffect(vm.selected, slot.hints) {
         if (slot.hints == 0) scroll.scrollTo(0) else { withFrameNanos {}; scroll.animateScrollTo(scroll.maxValue) }  // show the newest hint
     }
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 4.dp, bottom = 4.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = if (isFlat()) 0.dp else 8.dp, bottom = 8.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 4.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${slot.number} ${if (slot.across) s.across else s.down}" + if (e.word.trendTopic != null) " · ${s.trending}" else "", Modifier.weight(1f), quiet, style = MaterialTheme.typography.labelMedium)
             IconButton({ vm.step(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, s.previous) }
             IconButton({ vm.step(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, s.following) }
         }
-        Column(Modifier.padding(end = 10.dp).heightIn(max = if (isSmall()) 84.dp else 150.dp).verticalScroll(scroll), Arrangement.spacedBy(3.dp)) {
+        Column((if (isFlat()) Modifier.weight(1f) else Modifier.heightIn(max = if (isSmall()) 84.dp else 150.dp)).padding(end = 10.dp).verticalScroll(scroll), Arrangement.spacedBy(3.dp)) {
             if (vm.listening) {
                 LaunchedEffect(vm.selected) { if (!slot.solved) speak(spoken(e.word)) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

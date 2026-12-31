@@ -48,8 +48,7 @@ data class Word(
  * columns, which are ignored, so that a new language does not stop this version from getting news words.
  */
 object WordFile {
-    private val ANSWER = Regex("[A-ZÄÖÜẞ]{2,10}")
-    private val MARKED = Regex("\\[([^\\]]*)]")
+    private const val LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜẞ"
 
     fun parse(text: String): List<Word> = text.lineSequence()
         .map { it.trim() }
@@ -83,11 +82,12 @@ object WordFile {
             uk = c.getOrElse(15) { "" }, sentenceUk = c.getOrElse(16) { "" },
             id = c.getOrElse(17) { "" }, sentenceId = c.getOrElse(18) { "" },
         )
-        require(ANSWER.matches(w.answer)) { "Not usable in a grid: ${w.text}" }
+        // Without regular expressions: they are slow on Android, and this runs for every word at each start.
+        require(w.answer.length in 2..10 && w.answer.all { it in LETTERS }) { "Not usable in a grid: ${w.text}" }
         require(w.kind in setOf("noun", "verb", "adj", "other")) { "Unknown kind: $line" }
         require((w.kind == "noun") == (w.article in setOf("der", "die", "das"))) { "Bad article: $line" }
-        val marked = MARKED.findAll(w.sentence).map { it.groupValues[1] }.toList()
-        require(marked.size == 1 && Word.gridForm(marked[0]) == w.answer) { "Gap must equal the word: $line" }
+        val from = w.sentence.indexOf('['); val to = w.sentence.indexOf(']', from + 1)
+        require(from >= 0 && to > from && w.sentence.indexOf('[', to) < 0 && Word.gridForm(w.sentence.substring(from + 1, to)) == w.answer) { "Gap must equal the word: $line" }
         require(listOf(w.en, w.ar, w.definition, w.sentenceEn, w.sentenceAr).none { it.isEmpty() }) { "Empty field: $line" }
         return w
     }
