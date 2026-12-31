@@ -232,7 +232,7 @@ class PlayThroughTest {
             rule.onNodeWithText(English.listen).performScrollTo().performClick(); assertFalse("___" in said.last() || "\n" in said.last())
             rule.onNodeWithText(English.next).performClick(); rule.waitForIdle()
         }
-        assertEquals(3, seen.size); shot("fam-done"); rule.onNodeWithText(English.back).performClick(); rule.waitForIdle()
+        assertEquals(3, seen.size); assertTrue(vm.profile.rounds.values.last().startsWith("FAMILY ")); shot("fam-done"); rule.onNodeWithText(English.back).performClick(); rule.waitForIdle()
         assertEquals(9 to all, vm.familyProgress()); rule.onNodeWithText("9/$all").assertExists()
         rule.onNodeWithContentDescription(English.back).performClick(); rule.waitForIdle(); rule.onNodeWithText(English.newGrid).assertExists()
         vm.newGrammarRound(null); assertTrue(vm.grammarRound!!.questions.none { it.item.topic.name.startsWith("FAMILY") }); vm.closeGrammarRound()  // not in the usual grammar rounds
@@ -456,6 +456,7 @@ class PlayThroughTest {
         repeat(8) { val w = vm.speakRound!!.word!!.text; vm.heard(listOf("x", w)); assertEquals(w, vm.speakRound!!.heard); vm.nextSpeaking() }
         shot("speak-done"); rule.onNodeWithText(German.speakResult(9, 10)).assertExists()
         assertEquals(before, vm.profile.progress); assertTrue(vm.today in vm.profile.roundDays)
+        assertEquals(listOf("SPEAKING 9/10"), vm.profile.rounds.values.toList())
         vm.newSpeaking(); rule.waitForIdle(); rule.onNodeWithText(German.speakSentences).performClick(); rule.waitForIdle(); shot("speak-sentence")
         val full = vm.speakRound!!.word!!.fullSentence; assertTrue(vm.speakRound!!.sentences)
         rule.onNodeWithText(German.listenSlowly).performClick(); assertFalse(vm.slow)

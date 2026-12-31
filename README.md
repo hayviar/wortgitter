@@ -111,5 +111,5 @@ The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
 7. **The noun of a verb on its card** (asked for on 31 Dec 2026): beobachten -> die Beobachtung, with article, plural and translation; also the way back on the card of the
    noun. The forms are irregular (fahren -> die Fahrt, helfen -> die Hilfe), so they need a checked list and not a rule. Verbs without a common noun show nothing.
 8. **Calendar with points** (asked for on 31 Dec 2026): the week on the home page shows the points of each day; a tap opens a card with the whole month, colours by points,
-   the sum of the month and what was done on the chosen day. Grid points can be counted for past days from the saved grids. Rounds save only their day (`roundDays`),
-   so they need a new saved field with points per day; old rounds stay a mark without points.
+   the sum of the month and what was done on the chosen day. Grid points can be counted for past days from the saved grids. Rounds are saved since 0.44
+   with their right answers (`Profile.rounds`), but not shown yet; older ones only have their day (`roundDays`).

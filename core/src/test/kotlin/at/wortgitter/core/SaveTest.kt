@@ -29,7 +29,8 @@ class SaveTest {
             fun p() = Profile(AppLanguage.entries.random(r), ClueLanguage.entries.random(r), Level.entries.random(r), "ab${r.nextInt(2)}", r.nextLong(3),
                 listOf("a", "b", "c").filter { r.nextBoolean() }.associateWith { Progress(r.nextInt(3), r.nextLong(3), r.nextInt(3), r.nextInt(3)) }, List(r.nextInt(3)) { r.nextLong(4) }.toSet(),
                 listOf("x", "y").filter { r.nextBoolean() }.associateWith { Progress(r.nextInt(3), r.nextLong(3), r.nextInt(3)) },
-                listOf("a", "b").filter { r.nextBoolean() }.associateWith { r.nextLong(-3, 4) })
+                listOf("a", "b").filter { r.nextBoolean() }.associateWith { r.nextLong(-3, 4) },
+                rounds = listOf(1L, 2L).filter { r.nextBoolean() }.associateWith { "QUICK ${r.nextInt(3)}/3" })
             val (a, b, c) = List(3) { p() }
             assertEquals(Profile.merge(a, b), Profile.merge(b, a))
             assertEquals(Profile.merge(a, Profile.merge(b, c)), Profile.merge(Profile.merge(a, b), c))
@@ -58,6 +59,14 @@ class SaveTest {
         assertEquals(18, Stats.weekPoints(listOf(g, g.copy(startedAt = 0)), 1798243200000))
         assertEquals(1, Stats.activeDays(listOf(g, g.copy(finishedAt = 1798243200000)), ZoneId.of("Europe/Vienna")).size)
         assertEquals(g, SaveJson.decodeFromString(SaveJson.encodeToString(g)))
+    }
+
+    @Test fun roundsOfTwoDevicesAddUp() {
+        val a = Profile().withRound("QUICK", listOf(true, false, true), 1000, 5); val b = Profile().withRound("GRAMMAR", listOf(true), 2000, 5)
+        val m = Profile.merge(a, b)
+        assertEquals(mapOf(1000L to "QUICK 2/3", 2000L to "GRAMMAR 1/1"), m.rounds); assertEquals(setOf(5L), m.roundDays)
+        assertEquals(m, SaveJson.decodeFromString<Profile>(SaveJson.encodeToString(m)))
+        assertEquals(emptyMap(), SaveJson.decodeFromString<Profile>("""{"roundDays":[5]}""").rounds)  // saved by an older version
     }
 
     @Test fun allWeeks() {

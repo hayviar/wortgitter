@@ -549,7 +549,7 @@ class GameViewModel(
         val r = round ?: return
         if (!r.answered) return
         round = r.copy(index = r.index + 1, typed = "", picked = null)
-        if (r.index + 1 == r.questions.size) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+        if (r.index + 1 == r.questions.size) finishRound("QUICK", r.results)
     }
 
     /** For learners who cannot listen right now: the remaining listening questions become gap sentences. */
@@ -596,7 +596,7 @@ class GameViewModel(
         val r = speakRound ?: return
         if (r.word == null) return
         speakRound = r.copy(index = r.index + 1, heard = null, right = false, parts = emptyList(), results = r.results + r.right)
-        if (r.index + 1 == r.words.size && (r.results + r.right).any { it }) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+        if (r.index + 1 == r.words.size && (r.results + r.right).any { it }) finishRound("SPEAKING", r.results + r.right)
     }
 
     fun closeSpeaking() { speakRound = null; closeCard() }
@@ -665,8 +665,14 @@ class GameViewModel(
         val r = grammarRound ?: return
         if (r.picked == null) return
         grammarRound = r.copy(index = r.index + 1, picked = null)
-        if (r.index + 1 == r.questions.size) { saveProfile(profile.copy(roundDays = profile.roundDays + today)); sync() }
+        if (r.index + 1 == r.questions.size) finishRound(kindOf(r), r.results)
     }
+
+    /** PREPOSITION, FAMILY or DIALECT if all questions are about it, otherwise GRAMMAR. */
+    private fun kindOf(r: GrammarRound) = r.questions.map { it.item.topic.name.substringBefore("_") }.distinct().singleOrNull()
+        ?.takeIf { it in setOf("PREPOSITION", "FAMILY", "DIALECT") } ?: "GRAMMAR"
+
+    private fun finishRound(kind: String, results: List<Boolean>) { saveProfile(profile.withRound(kind, results, System.currentTimeMillis(), today)); sync() }
 
     fun closeGrammarRound() { grammarRound = null }
 

@@ -65,13 +65,20 @@ data class Profile(
     val saved: Map<String, Long> = emptyMap(),
     /** The Bundesland whose words come first in the dialect section. */
     val region: Region? = null,
+    /** Every finished round since 0.44: when it ended, and "KIND right/all", for example "QUICK 7/10". Not shown yet; it is for a calendar with points.
+     *  One entry per round, so that rounds on two devices on the same day add up. */
+    val rounds: Map<Long, String> = emptyMap(),
 ) {
+    fun withRound(kind: String, results: List<Boolean>, now: Long, today: Long) =
+        copy(roundDays = roundDays + today, rounds = rounds + (now to "$kind ${results.count { it }}/${results.size}"))
+
     companion object {
         fun merge(a: Profile, b: Profile): Profile {
             val settings = maxOf(a, b, compareBy({ it.settingsAt }, { "${it.app}${it.language}${it.level}${it.nickname}${it.region}" }))
             val best = compareBy<Progress>({ it.seen }, { it.dueDay }, { it.box }, { it.misses })
             fun join(x: Map<String, Progress>, y: Map<String, Progress>) = (x.keys + y.keys).sorted().associateWith { listOfNotNull(x[it], y[it]).maxWith(best) }
             return settings.copy(progress = join(a.progress, b.progress), grammar = join(a.grammar, b.grammar), roundDays = (a.roundDays + b.roundDays).toSortedSet(),
+                rounds = (a.rounds.keys + b.rounds.keys).sorted().associateWith { listOfNotNull(a.rounds[it], b.rounds[it]).max() },
                 saved = (a.saved.keys + b.saved.keys).sorted().associateWith { listOfNotNull(a.saved[it], b.saved[it]).maxWith(compareBy({ kotlin.math.abs(it) }, { it })) })
         }
     }
