@@ -1,4 +1,4 @@
-# 2026-12-30
+# 2026-12-31
 A1|ARTICLE|Balkon|___ Balkon|der|die;das|ART|||||
 A1|ARTICLE|Pullover|___ Pullover|der|die;das|ART|||||
 A1|ARTICLE|Supermarkt|___ Supermarkt|der|die;das|ART|||||
@@ -84,3 +84,33 @@ B1|PREPOSITION|seit-92d98895|Sie hat ___ dem Umzug einen kurzen Weg zur Arbeit.|
 B1|PREPOSITION|auf-a7ad3cb4|Im Urlaub haben wir ___ einem Campingplatz geschlafen.|auf|zu;nach;für|PREP_WHERE|Wo? auf + Dativ|On holiday we slept at a campsite.|في الإجازة نمنا في موقع للتخييم.|У відпустці ми ночували в кемпінгу.|Saat liburan kami menginap di tempat perkemahan.
 B1|PREPOSITION|in-9cc8d905|Steck das Handy bitte ___ die Tasche!|in|zu;bei;nach|PREP_WHERETO|Wohin? in + Akkusativ|Please put the phone in your bag!|ضع الهاتف في الحقيبة من فضلك!|Поклади, будь ласка, телефон у сумку!|Tolong masukkan ponselnya ke dalam tas!
 B1|PREPOSITION|zum-0d70f5d1|Wir müssen die Katze heute ___ Tierarzt bringen.|zum|beim;nach;am|PREP_GO|Wohin? zu + Person (zum = zu dem)|We have to take the cat to the vet today.|علينا أن نأخذ القطة إلى الطبيب البيطري اليوم.|Сьогодні нам треба відвезти кішку до ветеринара.|Hari ini kami harus membawa kucing ke dokter hewan.
+B1|ARTICLE|Alltag|___ Alltag|der|die;das|ART|||||
+B1|ARTICLE|Nachteil|___ Nachteil|der|die;das|ART|||||
+B1|ARTICLE|Kindheit|___ Kindheit|die|der;das|ART_END|-heit → die||||
+B1|ARTICLE|Appetit|___ Appetit|der|die;das|ART|||||
+B1|ARTICLE|Personal|___ Personal|das|der;die|ART|||||
+B1|PERFECT|wischen|wischen → er/sie/es ___|hat gewischt|hat gewischen;ist gewischen;hat wischen|PERF_T|wischen – wischte – hat gewischt||||
+B1|PERFECT|servieren|servieren → er/sie/es ___|hat serviert|hat geserviert;hat servieren;ist servieren|PERF_NOGE|servieren – servierte – hat serviert||||
+B1|PERFECT|klagen|klagen → er/sie/es ___|hat geklagt|hat geklagen;ist geklagen;hat klagen|PERF_T|klagen – klagte – hat geklagt||||
+B1|PERFECT|verhandeln|verhandeln → er/sie/es ___|hat verhandelt|hat geverhandelt;hat verhandeln;ist verhandeln|PERF_NOGE|verhandeln – verhandelte – hat verhandelt||||
+B1|PERFECT|zweifeln|zweifeln → er/sie/es ___|hat gezweifelt|hat gezweifeln;ist gezweifeln;hat zweifeln|PERF_T|zweifeln – zweifelte – hat gezweifelt||||
+B1|PAST|erwarten|erwarten → er/sie/es ___|erwartete|erwarteten;erwartet;geerwartet|PAST_TE|erwarten – erwartete – hat erwartet||||
+B1|PAST|umtauschen|umtauschen → er/sie/es ___|tauschte um|umtauschte;tauscht um;umgetauscht|PAST_X|umtauschen – tauschte um – hat umgetauscht||||
+B1|PAST|klagen|klagen → er/sie/es ___|klagte|klagten;klagt;geklagt|PAST_TE|klagen – klagte – hat geklagt||||
+B1|PAST|entsorgen|entsorgen → er/sie/es ___|entsorgte|entsorgten;entsorgt;geentsorgt|PAST_TE|entsorgen – entsorgte – hat entsorgt||||
+B1|PAST|genehmigen|genehmigen → er/sie/es ___|genehmigte|genehmigten;genehmigt;gegenehmigt|PAST_TE|genehmigen – genehmigte – hat genehmigt||||
+B1|COMPARISON|fair|fair – fairer – ___|am fairsten|am fairer;am fairesten;am mehr fair|SUP|fair – fairer – am fairsten||||
+B1|COMPARISON|rutschig|rutschig – rutschiger – ___|am rutschigsten|am rutschiger;am rutschigesten;am mehr rutschig|SUP|rutschig – rutschiger – am rutschigsten||||
+B1|COMPARISON|mild|mild – milder – ___|am mildesten|am milder;am mildsten;am mehr mild|SUP|mild – milder – am mildesten||||
+B1|COMPARISON|stur|stur – sturer – ___|am stursten|am sturer;am sturesten;am mehr stur|SUP|stur – sturer – am stursten||||
+B1|COMPARISON|haltbar|haltbar – haltbarer – ___|am haltbarsten|am haltbarer;am haltbaresten;am mehr haltbar|SUP|haltbar – haltbarer – am haltbarsten||||
+B1|CASES|Neubau|Wir ziehen in ___ Neubau mit Lift. (der Neubau)|einen|ein;einem;eine|CASE_A|Nominativ ein · Akkusativ einen · Dativ einem · Genitiv eines||||
+B1|CASES|Republik|Österreich ist seit 1918 ___ Republik und hat keinen Kaiser mehr. (die Republik)|eine|einer;ein;einen|CASE_N|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Gebühr|Für den neuen Reisepass muss man ___ Gebühr bezahlen. (die Gebühr)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|CASES|Vorschrift|Auf der Baustelle gilt ___ Vorschrift, dass alle einen Helm tragen müssen. (die Vorschrift)|die|der;das;den|CASE_N|Nominativ die · Akkusativ die · Dativ der · Genitiv der||||
+B1|CASES|Mahnung|Er hat die Rechnung vergessen und jetzt ___ Mahnung bekommen. (die Mahnung)|eine|einer;ein;einen|CASE_A|Nominativ eine · Akkusativ eine · Dativ einer · Genitiv einer||||
+B1|PREPOSITION|gegen-ecdc61a6|Das Auto ist ___ einen Baum gefahren.|gegen|aus;zu;seit|PREP_ACC|gegen + Akkusativ|The car drove into a tree.|اصطدمت السيارة بشجرة.|Автомобіль врізався в дерево.|Mobil itu menabrak pohon.
+B1|PREPOSITION|durch-6d8953ab|Wir spazieren gemütlich ___ die Altstadt.|durch|bei;aus;von|PREP_ACC|durch + Akkusativ|We are taking a leisurely stroll through the old town.|نتجول على مهل في أنحاء المدينة القديمة.|Ми неспішно прогулюємося старим містом.|Kami berjalan-jalan santai menyusuri kota tua.
+B1|PREPOSITION|von-5f5f7acc|Der Brief ist ___ der Bank.|von|für;um;durch|PREP_DAT|von + Dativ|The letter is from the bank.|الرسالة من البنك.|Цей лист із банку.|Surat itu dari bank.
+B1|PREPOSITION|vor-2d9d6fc1|Die schmutzigen Schuhe stehen ___ der Tür.|vor|durch;um;für|PREP_WHERE|Wo? vor + Dativ|The dirty shoes are outside the door.|الحذاء المتسخ موجود أمام الباب.|Брудне взуття стоїть перед дверима.|Sepatu yang kotor ada di depan pintu.
+B1|PREPOSITION|hinter-e211720d|Die Maus läuft schnell ___ den Kasten.|hinter|bei;aus;zu|PREP_WHERETO|Wohin? hinter + Akkusativ|The mouse quickly runs behind the cupboard.|يركض الفأر بسرعة إلى خلف الخزانة.|Миша швидко біжить за шафу.|Tikus itu berlari cepat ke belakang lemari.

@@ -1,4 +1,4 @@
-# 2026-12-30
+# 2026-12-31
 JOB_CARE|Hörgerät, Gebiss, stützen, schwindlig
 JOB_HOSPITALITY|Schüssel, decken, abräumen, vegan
 JOB_CLEANING|Putzmittel, feucht, entsorgen, bügeln

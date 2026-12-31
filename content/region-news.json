@@ -1,8 +1,8 @@
 {
  "tried": {
-  "W": "2026-12-30",
-  "N": "2026-12-30",
-  "B": "2026-12-30",
+  "W": "2026-12-31",
+  "N": "2026-12-31",
+  "B": "2026-12-31",
   "O": "2026-12-30",
   "S": "2026-12-30",
   "ST": "2026-12-30",
@@ -12,149 +12,156 @@
  },
  "regions": {
   "W": {
-   "date": "2026-12-30",
-   "title": "Kein Leih-Scooter in vielen Parks",
-   "url": "https://wien.orf.at/stories/3385280/",
+   "date": "2026-12-31",
+   "title": "Die Pollen sind schon da",
+   "url": "https://wien.orf.at/stories/3385553/",
    "sentences": [
     {
-     "de": "In Wien darf man mit Leih-E-Scootern in viel mehr Parks nicht mehr fahren.",
-     "en": "In Vienna, riding rental e-scooters is now banned in many more parks.",
-     "ar": "في فيينا أصبحت قيادة السكوترات الكهربائية المستأجرة ممنوعة في عدد أكبر بكثير من الحدائق.",
-     "uk": "У Відні тепер у значно більшій кількості парків заборонено їздити на орендованих електросамокатах.",
-     "id": "Di Wina, skuter listrik sewaan kini dilarang di jauh lebih banyak taman."
+     "de": "In Wien hat die Pollen-Saison schon rund um Weihnachten begonnen.",
+     "en": "In Vienna, the pollen season already started around Christmas.",
+     "ar": "في فيينا بدأ موسم حبوب اللقاح منذ فترة عيد الميلاد.",
+     "uk": "У Відні сезон пилку почався вже приблизно на Різдво.",
+     "id": "Di Wina, musim serbuk sari sudah dimulai sekitar Natal."
     },
     {
-     "de": "Zu den bisher 19 Parks kommen 460 weitere dazu.",
-     "en": "460 more parks are being added to the 19 parks so far.",
-     "ar": "تُضاف 460 حديقة أخرى إلى الحدائق التسع عشرة الحالية.",
-     "uk": "До 19 парків, які були досі, додаються ще 460.",
-     "id": "Sebanyak 460 taman lagi ditambahkan ke 19 taman yang sudah ada."
+     "de": "Das merkt man, weil das Wetter mild ist.",
+     "en": "This is noticeable because the weather is mild.",
+     "ar": "ويظهر ذلك بسبب الطقس المعتدل.",
+     "uk": "Це відчутно через м’яку погоду.",
+     "id": "Hal ini terasa karena cuacanya sejuk dan tidak terlalu dingin."
     },
     {
-     "de": "Fährt man trotzdem hinein, bremst der Scooter automatisch.",
-     "en": "If you ride in anyway, the scooter brakes automatically.",
-     "ar": "وإذا دخلها أحد رغم ذلك، يفرمل السكوتر تلقائيًا.",
-     "uk": "Якщо все ж заїхати туди, самокат автоматично гальмує.",
-     "id": "Jika tetap masuk, skuternya mengerem secara otomatis."
+     "de": "Zum Teil fliegen schon die Pollen von der Hasel.",
+     "en": "In some cases, hazel pollen is already in the air.",
+     "ar": "وبدأت حبوب لقاح البندق تتطاير جزئيًا.",
+     "uk": "Подекуди вже літає пилок ліщини.",
+     "id": "Sebagian serbuk sari pohon hazel sudah mulai beterbangan."
     },
     {
-     "de": "Ein E-Scooter ist ein Roller mit einem elektrischen Motor.",
-     "en": "An e-scooter is a scooter with an electric motor.",
-     "ar": "السكوتر الكهربائي هو سكوتر بمحرك كهربائي.",
-     "uk": "Електросамокат — це самокат з електричним мотором.",
-     "id": "Skuter listrik adalah skuter yang memiliki motor listrik."
+     "de": "Pollen sind ein feiner Staub aus Blüten.",
+     "en": "Pollen is a fine dust from blossoms.",
+     "ar": "حبوب اللقاح غبار ناعم يخرج من الأزهار.",
+     "uk": "Пилок — це дрібний порошок із квіток.",
+     "id": "Serbuk sari adalah debu halus dari bunga."
     },
     {
-     "de": "Einen Leih-Scooter kauft man nicht, man mietet ihn für eine gewisse Zeit.",
-     "en": "You do not buy a rental scooter, you rent it for a certain time.",
-     "ar": "السكوتر المستأجر لا يشتريه المرء، بل يستأجره لمدة معينة.",
-     "uk": "Орендований самокат не купують, його беруть в оренду на певний час.",
-     "id": "Skuter sewaan tidak dibeli, melainkan disewa untuk jangka waktu tertentu."
+     "de": "Manche Menschen sind gegen Pollen allergisch.",
+     "en": "Some people are allergic to pollen.",
+     "ar": "بعض الناس لديهم حساسية من حبوب اللقاح.",
+     "uk": "Деякі люди мають алергію на пилок.",
+     "id": "Sebagian orang alergi terhadap serbuk sari."
+    },
+    {
+     "de": "Sie müssen dann zum Beispiel oft niesen.",
+     "en": "Then, for example, they have to sneeze often.",
+     "ar": "فيعطسون مثلًا كثيرًا.",
+     "uk": "Тоді вони, наприклад, часто чхають.",
+     "id": "Mereka lalu, misalnya, sering bersin."
     }
    ],
-   "question": "Was passiert mit den Leih-Scootern in diesen Parks?",
+   "question": "Wie ist das Wetter?",
    "options": [
-    "Sie bremsen automatisch.",
-    "Sie fahren schneller.",
-    "Sie kosten nichts."
+    "Mild",
+    "Sehr heiß",
+    "Sehr kalt"
    ],
    "answer": 0
   },
   "N": {
-   "date": "2026-12-30",
-   "title": "Skigebiete sind zufrieden",
-   "url": "https://noe.orf.at/stories/3385505/",
+   "date": "2026-12-31",
+   "title": "Öffis: Für Senioren wird es billiger",
+   "url": "https://noe.orf.at/stories/3385466/",
    "sentences": [
     {
-     "de": "Die Bergbahnen in Niederösterreich sind bisher zufrieden mit der Skisaison.",
-     "en": "The mountain lift companies in Lower Austria are satisfied with the ski season so far.",
-     "ar": "شركات التلفريك في النمسا السفلى راضية حتى الآن عن موسم التزلج.",
-     "uk": "Компанії гірських підйомників у Нижній Австрії поки що задоволені лижним сезоном.",
-     "id": "Pengelola kereta gantung di Niederösterreich sejauh ini puas dengan musim ski."
+     "de": "In Niederösterreich fahren ältere Menschen ab 2027 günstiger mit den Öffis.",
+     "en": "In Lower Austria, older people will travel more cheaply on public transport from 2027.",
+     "ar": "في النمسا السفلى سيتنقل كبار السن بسعر أرخص في المواصلات العامة ابتداءً من 2027.",
+     "uk": "У Нижній Австрії з 2027 року літні люди їздитимуть громадським транспортом дешевше.",
+     "id": "Di Austria Hilir, para lansia akan naik transportasi umum lebih murah mulai 2027."
     },
     {
-     "de": "Das Wetter war nicht immer gleich, aber die Bilanz ist trotzdem gut.",
-     "en": "The weather has been changeable, but the results so far are still good.",
-     "ar": "لم يكن الطقس مستقراً دائماً، لكن الحصيلة جيدة رغم ذلك.",
-     "uk": "Погода була мінливою, але підсумки все одно хороші.",
-     "id": "Cuaca tidak selalu sama, tetapi hasilnya tetap baik."
+     "de": "Für billigere Tickets brauchen sie dann keine Vorteilscard mehr.",
+     "en": "They will then no longer need a Vorteilscard discount card for cheaper tickets.",
+     "ar": "ولن يحتاجوا بعد ذلك إلى بطاقة التخفيض (Vorteilscard) للحصول على تذاكر أرخص.",
+     "uk": "Для дешевших квитків їм більше не потрібна буде знижкова картка Vorteilscard.",
+     "id": "Untuk tiket yang lebih murah, mereka tidak perlu lagi kartu diskon Vorteilscard."
     },
     {
-     "de": "Für die Skigebiete sind die Weihnachtsferien eine sehr wichtige Zeit.",
-     "en": "For the ski areas, the Christmas holidays are a very important time.",
-     "ar": "عطلة عيد الميلاد فترة مهمة جداً لمناطق التزلج.",
-     "uk": "Для гірськолижних курортів різдвяні канікули — дуже важливий час.",
-     "id": "Bagi kawasan ski, liburan Natal adalah masa yang sangat penting."
+     "de": "Ein amtlicher Ausweis mit Foto ist dann genug.",
+     "en": "An official photo ID will then be enough.",
+     "ar": "ستكفي عندئذ بطاقة هوية رسمية عليها صورة.",
+     "uk": "Тоді буде достатньо офіційного посвідчення з фотографією.",
+     "id": "Cukup dengan kartu identitas resmi berfoto."
     },
     {
-     "de": "Hochsaison bedeutet, dass besonders viele Gäste kommen.",
-     "en": "High season means that especially many guests come.",
-     "ar": "ذروة الموسم تعني أن عدداً كبيراً جداً من الزوار يأتي.",
-     "uk": "Високий сезон означає, що приїжджає особливо багато гостей.",
-     "id": "Musim puncak berarti tamu yang datang sangat banyak."
+     "de": "Öffis sind öffentliche Verkehrsmittel, zum Beispiel Busse und Züge.",
+     "en": "\"Öffis\" means public transport, for example buses and trains.",
+     "ar": "كلمة Öffis تعني وسائل النقل العامة، مثل الحافلات والقطارات.",
+     "uk": "Öffis — це громадський транспорт, наприклад автобуси та поїзди.",
+     "id": "\"Öffis\" adalah transportasi umum, misalnya bus dan kereta."
     },
     {
-     "de": "Eine Bergbahn bringt die Menschen auf den Berg hinauf.",
-     "en": "A mountain lift takes people up the mountain.",
-     "ar": "ينقل التلفريك الناس إلى أعلى الجبل.",
-     "uk": "Гірський підйомник доставляє людей нагору.",
-     "id": "Kereta gantung membawa orang naik ke atas gunung."
+     "de": "Ein Reisepass ist zum Beispiel ein amtlicher Ausweis mit Foto.",
+     "en": "A passport, for example, is an official photo ID.",
+     "ar": "جواز السفر مثلًا وثيقة هوية رسمية عليها صورة.",
+     "uk": "Наприклад, закордонний паспорт — це офіційне посвідчення з фотографією.",
+     "id": "Paspor, misalnya, adalah identitas resmi berfoto."
     }
    ],
-   "question": "Wie finden die Bergbahnen die Saison bisher?",
+   "question": "Was brauchen Senioren ab 2027 nicht mehr für billigere Tickets?",
    "options": [
-    "Sie finden sie viel zu kurz.",
-    "Sie sind sehr enttäuscht.",
-    "Sie sind zufrieden."
+    "Die Vorteilscard",
+    "Ein Foto im Ausweis",
+    "Einen Ausweis"
    ],
-   "answer": 2
+   "answer": 0
   },
   "B": {
-   "date": "2026-12-30",
-   "title": "Viele Gäste in den Thermen",
-   "url": "https://burgenland.orf.at/stories/3385259/",
+   "date": "2026-12-31",
+   "title": "Neues bei den Pflegeheimen",
+   "url": "https://burgenland.orf.at/stories/3385574/",
    "sentences": [
     {
-     "de": "Die Thermen im Burgenland haben in den Weihnachtsferien viele Gäste.",
-     "en": "The thermal spas in Burgenland have many guests during the Christmas holidays.",
-     "ar": "تستقبل الحمامات الحرارية في بورغنلاند زواراً كثيرين في عطلة عيد الميلاد.",
-     "uk": "У термальних курортах Бургенланду на різдвяні канікули багато гостей.",
-     "id": "Pemandian air panas di Burgenland dikunjungi banyak tamu selama liburan Natal."
+     "de": "Im Burgenland sollen bis 2029 alle Pflegeheime gemeinnützig sein.",
+     "en": "In Burgenland, all care homes are to be non-profit by 2029.",
+     "ar": "في بورغنلاند يجب أن تصبح كل دور الرعاية غير ربحية بحلول 2029.",
+     "uk": "У Бургенланді до 2029 року всі будинки догляду мають стати неприбутковими.",
+     "id": "Di Burgenland, semua panti perawatan harus bersifat nirlaba hingga 2029."
     },
     {
-     "de": "Zum Beispiel in Frauenkirchen und Stegersbach läuft es sehr gut.",
-     "en": "In Frauenkirchen and Stegersbach, for example, business is going very well.",
-     "ar": "فمثلاً تسير الأمور بشكل جيد جداً في فراونكيرشن وشتيغرسباخ.",
-     "uk": "Наприклад, у Фрауенкірхені та Штегерсбаху справи йдуть дуже добре.",
-     "id": "Misalnya, di Frauenkirchen dan Stegersbach keadaannya sangat baik."
+     "de": "Alle haben gemeldet, dass sie diese Änderung rechtzeitig machen werden.",
+     "en": "All of them have reported that they will make this change in time.",
+     "ar": "وقد أبلغت جميعها بأنها ستجري هذا التغيير في الوقت المحدد.",
+     "uk": "Усі повідомили, що вчасно зроблять цю зміну.",
+     "id": "Semuanya telah menyatakan akan melakukan perubahan ini tepat waktu."
     },
     {
-     "de": "In dieser Zeit gibt es in den Thermen auch ein besonderes Programm.",
-     "en": "During this time, the thermal spas also offer a special programme.",
-     "ar": "وفي هذه الفترة تقدم الحمامات الحرارية أيضاً برنامجاً خاصاً.",
-     "uk": "У цей час у термах є також особлива програма.",
-     "id": "Pada masa ini, pemandian air panas juga menawarkan program khusus."
+     "de": "In einem Pflegeheim wohnen Menschen, die viel Hilfe brauchen.",
+     "en": "People who need a lot of help live in a care home.",
+     "ar": "يسكن في دار الرعاية أشخاص يحتاجون إلى مساعدة كبيرة.",
+     "uk": "У будинку догляду живуть люди, яким потрібно багато допомоги.",
+     "id": "Di panti perawatan tinggal orang-orang yang membutuhkan banyak bantuan."
     },
     {
-     "de": "Eine Therme ist ein Bad mit warmem Wasser.",
-     "en": "A thermal spa is a bath with warm water.",
-     "ar": "الحمام الحراري هو مسبح بمياه دافئة.",
-     "uk": "Терми — це купальня з теплою водою.",
-     "id": "Therme adalah tempat pemandian dengan air hangat."
+     "de": "Gemeinnützig bedeutet: Die Arbeit soll der Allgemeinheit nützen.",
+     "en": "\"Gemeinnützig\" means that the work should benefit the general public.",
+     "ar": "كلمة gemeinnützig تعني أن العمل يجب أن يخدم الصالح العام.",
+     "uk": "Gemeinnützig означає: робота має приносити користь суспільству.",
+     "id": "\"Gemeinnützig\" berarti pekerjaannya harus bermanfaat bagi masyarakat umum."
     },
     {
-     "de": "Viele Menschen gehen dorthin, um sich zu erholen.",
-     "en": "Many people go there to relax.",
-     "ar": "يذهب كثير من الناس إلى هناك للاستجمام.",
-     "uk": "Багато людей ходять туди, щоб відпочити.",
-     "id": "Banyak orang pergi ke sana untuk bersantai."
+     "de": "Der Gewinn für einzelne Personen ist dabei nicht das Ziel.",
+     "en": "Profit for individual people is not the goal.",
+     "ar": "وليس الهدف تحقيق ربح لأشخاص بعينهم.",
+     "uk": "Прибуток для окремих осіб не є метою.",
+     "id": "Keuntungan bagi orang perorangan bukanlah tujuannya."
     }
    ],
-   "question": "Was ist eine Therme?",
+   "question": "Wie sollen die Pflegeheime bis 2029 sein?",
    "options": [
-    "Ein Bad mit warmem Wasser",
-    "Ein Geschäft für Kleidung",
-    "Ein Lift auf einen Berg"
+    "Gemeinnützig",
+    "Geschlossen",
+    "Größer"
    ],
    "answer": 0
   },

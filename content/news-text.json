@@ -1,63 +1,56 @@
 {
- "date": "2026-12-30",
- "title": "Weniger Berufe auf der Mangelliste",
- "url": "https://orf.at/stories/3452339/",
+ "date": "2026-12-31",
+ "title": "Weniger aktive Klimatickets",
+ "url": "https://orf.at/stories/3452399/",
  "sentences": [
   {
-   "de": "Im Jahr 2027 stehen in Österreich weniger Berufe auf der Liste der Mangelberufe.",
-   "en": "In 2027, there will be fewer jobs on Austria's list of shortage occupations.",
-   "ar": "في عام 2027 سيقل عدد المهن المدرجة في قائمة المهن التي تعاني من نقص في العمالة في النمسا.",
-   "uk": "У 2027 році в Австрії буде менше професій у списку дефіцитних професій.",
-   "id": "Pada tahun 2027, jumlah pekerjaan dalam daftar profesi yang kekurangan tenaga di Austria akan berkurang."
+   "de": "Die Zahl der aktiven Klimatickets ist kleiner geworden.",
+   "en": "The number of active Klimatickets has become smaller.",
+   "ar": "انخفض عدد تذاكر المناخ (Klimaticket) السارية.",
+   "uk": "Кількість активних кліматичних квитків (Klimaticket) зменшилася.",
+   "id": "Jumlah Klimaticket (tiket iklim) yang aktif telah berkurang."
   },
   {
-   "de": "In einem Mangelberuf gibt es zu wenige Fachkräfte.",
-   "en": "In a shortage occupation, there are too few skilled workers.",
-   "ar": "في المهنة التي تعاني من نقص يكون عدد العمال المؤهلين قليلًا جدًا.",
-   "uk": "У дефіцитній професії замало кваліфікованих працівників.",
-   "id": "Dalam profesi yang kekurangan tenaga, jumlah pekerja terampil terlalu sedikit."
+   "de": "Das Klimaticket ist eine Fahrkarte für öffentliche Verkehrsmittel.",
+   "en": "The Klimaticket is a ticket for public transport.",
+   "ar": "تذكرة المناخ هي تذكرة لوسائل النقل العام.",
+   "uk": "Klimaticket — це проїзний квиток на громадський транспорт.",
+   "id": "Klimaticket adalah tiket untuk transportasi umum."
   },
   {
-   "de": "Die Liste ist wichtig für Menschen aus Ländern außerhalb der EU.",
-   "en": "The list is important for people from countries outside the EU.",
-   "ar": "هذه القائمة مهمة للأشخاص القادمين من دول خارج الاتحاد الأوروبي.",
-   "uk": "Цей список важливий для людей із країн за межами ЄС.",
-   "id": "Daftar ini penting bagi orang-orang dari negara di luar Uni Eropa."
+   "de": "Öffentliche Verkehrsmittel sind zum Beispiel Zug, Bus und Straßenbahn.",
+   "en": "Public transport includes, for example, trains, buses and trams.",
+   "ar": "وسائل النقل العام هي مثلاً القطار والحافلة والترام.",
+   "uk": "Громадський транспорт — це, наприклад, поїзд, автобус і трамвай.",
+   "id": "Transportasi umum misalnya kereta, bus, dan trem."
   },
   {
-   "de": "Fachkräfte in diesen Berufen können eine Rot-Weiß-Rot-Karte beantragen.",
-   "en": "Skilled workers in these occupations can apply for a Red-White-Red Card.",
-   "ar": "يمكن للعمال المؤهلين في هذه المهن التقدم بطلب للحصول على بطاقة «أحمر-أبيض-أحمر».",
-   "uk": "Кваліфіковані працівники цих професій можуть подати заяву на картку «Червоний-Білий-Червоний».",
-   "id": "Pekerja terampil dalam profesi ini dapat mengajukan permohonan Kartu Merah-Putih-Merah."
+   "de": "Ein Klimaticket gilt normalerweise ein Jahr lang.",
+   "en": "A Klimaticket is usually valid for one year.",
+   "ar": "تكون تذكرة المناخ صالحة عادةً لمدة سنة.",
+   "uk": "Зазвичай Klimaticket діє один рік.",
+   "id": "Klimaticket biasanya berlaku selama satu tahun."
   },
   {
-   "de": "Dafür gibt es aber auch noch andere Regeln.",
-   "en": "However, there are other rules for this as well.",
-   "ar": "ولكن توجد أيضًا قواعد أخرى لذلك.",
-   "uk": "Але для цього є ще й інші правила.",
-   "id": "Namun, ada juga aturan lain untuk itu."
+   "de": "Es gibt Klimatickets für ganz Österreich und für einzelne Regionen.",
+   "en": "There are Klimatickets for all of Austria and for individual regions.",
+   "ar": "توجد تذاكر مناخ لكل النمسا وأخرى لمناطق معينة.",
+   "uk": "Є кліматичні квитки для всієї Австрії та для окремих регіонів.",
+   "id": "Ada Klimaticket untuk seluruh Austria dan untuk wilayah tertentu."
   },
   {
-   "de": "Mit dieser Karte darf man in Österreich wohnen und arbeiten.",
-   "en": "With this card, you are allowed to live and work in Austria.",
-   "ar": "تسمح هذه البطاقة لحاملها بالإقامة والعمل في النمسا.",
-   "uk": "Із цією карткою можна жити й працювати в Австрії.",
-   "id": "Dengan kartu ini, orang boleh tinggal dan bekerja di Austria."
-  },
-  {
-   "de": "Das AMS informiert über Berufe und hilft bei der Suche nach Arbeit.",
-   "en": "The AMS (public employment service) gives information about jobs and helps people look for work.",
-   "ar": "تقدم دائرة سوق العمل (AMS) معلومات عن المهن وتساعد في البحث عن عمل.",
-   "uk": "Служба зайнятості AMS інформує про професії та допомагає в пошуку роботи.",
-   "id": "AMS (dinas ketenagakerjaan) memberikan informasi tentang profesi dan membantu mencari pekerjaan."
+   "de": "Vor dem Kauf kann man die Preise gut vergleichen.",
+   "en": "Before buying, you can easily compare the prices.",
+   "ar": "يمكن مقارنة الأسعار جيداً قبل الشراء.",
+   "uk": "Перед покупкою можна добре порівняти ціни.",
+   "id": "Sebelum membeli, orang bisa membandingkan harganya dengan baik."
   }
  ],
- "question": "Was ist ein Mangelberuf?",
+ "question": "Wie lange gilt ein Klimaticket normalerweise?",
  "options": [
-  "Ein Beruf mit zu wenigen Fachkräften",
-  "Ein Beruf nur für junge Menschen",
-  "Ein Beruf ohne Ausbildung"
+  "Ein Jahr",
+  "Eine Woche",
+  "Einen Tag"
  ],
  "answer": 0
 }
