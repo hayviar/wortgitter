@@ -80,12 +80,20 @@ Without a key, only known words that occur in the headlines are marked as trendi
 
 ## Ideas after the first release
 
-Not started; agreed to wait until the app is on Google Play. Both could share one section, for example "Easy to confuse".
+Not started; 1 and 2 were agreed to wait until the app is on Google Play. They could share one section, for example "Easy to confuse".
 
 1. **Similar words** (Währung / Wahrung, zahlen / zählen, Gericht / Gesicht / Gewicht): about 100 hand-picked pairs that people really mix up.
    "Don't confuse with ..." on the word card, a practice with gap sentences, a listening practice for a/ä, o/ö, u/ü, and an explanation when the
    similar word is typed in a grid.
 2. **Words with more than one meaning** (das Schloss; der Leiter / die Leiter; der Sessel in Austria and Germany): all meanings on the card, each with
    its own sentence and its own repetition, and changing clues in the grids. Needs a new format, because a word has one meaning now.
+
+3. **Tap a word to open its card**, in example sentences, hints, definitions and news texts. Checked on 31 Dec 2026 with a trial script: a table of
+   all word forms (about 14,000) is built in some 15 ms on a computer, once and in the background, and a tap only looks up one entry. Of the tapped words without
+   function words (der, und, in), about 87 % have a card in example sentences, 82 % in definitions, 70 % in news texts. To solve:
+   - A word that is still open in the current grid must not open its card, or it gives the answer away.
+   - Forms of several words (zieht: anziehen, ausziehen, umziehen) and separated verbs (macht ... auf) need the whole sentence, or a short choice.
+   - In the news texts a tap on a sentence shows its translation now, so that needs its own button.
+   - Words without a card: say so briefly, or mark only the words that have one. Opening a card must not change the review plan.
 
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
