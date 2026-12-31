@@ -2,7 +2,8 @@
 
 Sources: X trends for Austria (needs X_BEARER_TOKEN, billed per request by X), ORF news and Google Trends Austria.
 Trends only decide WHICH words are taught. Clues and sentences are original; no posts or headlines are copied.
-With ANTHROPIC_API_KEY, Claude picks new words and writes the entries. Without it, words
+With ANTHROPIC_API_KEY, Claude picks new words and writes the entries. Every new word and its sentence are
+checked against two dictionaries (dictionary.py). Without it, words
 from content/words.txt that occur in today's headlines are marked as trending.
 New words are also added to content/news-words.txt, which keeps every news word for good.
 If the app has too few short words for its big puzzles, Claude adds some to the same file, a few a day.
@@ -12,6 +13,8 @@ import argparse, datetime, json, os, re, sys, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Literal
+
+import dictionary
 
 ROOT = Path(__file__).resolve().parent.parent
 AUSTRIA_WOEID = 23424750
@@ -360,7 +363,7 @@ def build_rows(text, topics, lexicon):
         url = topics[e.topic]["url"].replace("|", "%7C") if known_topic else ""
         cols = [*(getattr(e, f).strip() for f in FIELDS), ", ".join(e.synonyms), e.topic_label.strip(), url,
                 e.uk.strip(), e.sentence_uk.strip(), e.id.strip(), e.sentence_id.strip()]
-        reason = problem(cols) if known_topic else "unknown topic"
+        reason = (problem(cols) or dictionary.problem(cols)) if known_topic else "unknown topic"
         if grid_form(e.word) in taken:
             reason = "already known"
         if reason:

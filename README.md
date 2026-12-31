@@ -5,6 +5,9 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 - `core/`: grid generators (small grids and big black-and-white puzzles), speech comparison, spaced repetition, hints, quick round questions, word format, saved grids, account sync (plain Kotlin)
 - `app/`: Android app (Jetpack Compose). The level test (`core/.../LevelTest.kt`) recommends A1, A2 or B1 with at most 15 built-in questions
 - `content/families.txt`: verb families (machen: aufmachen, zumachen …) with a row for each meaning, our own sentences; `pipeline/verbs.txt`: common verbs with prefixes, their forms and meanings, a shortened extract of the [German Wiktionary](https://de.wiktionary.org) (CC BY-SA 4.0). It decides which verbs, forms and meanings are used and is not part of the app; `content/more-families.txt`: those added daily;
+- `pipeline/dictionary.py`: the daily run checks every new word (does it exist, article, plural, verb and adjective forms) and the spelling of new sentences before
+  they are added; what fails is left out and named in the log. Its data, not part of the app: `dictionary.txt.gz` from the [German Wiktionary](https://de.wiktionary.org)
+  and `german.dict` from [german-pos-dict](https://github.com/languagetool-org/german-pos-dict) (both CC BY-SA 4.0);
 - Dictionary check of 31 Dec 2026: articles, plurals, verb and adjective forms of all words, and the spelling of all German sentences, were compared with the
   German Wiktionary dump and LanguageTool's `german-pos-dict`. DWDS and Duden allow automated queries only with permission, so they were not used;
 - `content/dialect.txt`: typically Austrian words, everyday speech and dialect by Bundesland, our own sentences. Meanings and regions marked 1 were checked against German Wiktionary (CC BY-SA 4.0); those marked 0 show "not checked yet" in the app until someone from the region confirms them. Phones load this file again after each daily run, so words can be added or corrected without a new app version. Words sent in by users arrive in Firestore under `reports` with `about` = `dialect: word (Bundesland)`; add only checked ones.
@@ -107,3 +110,6 @@ The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
    a situation and a practice. Could share one section with 5 and with the page about Austrian words. Facts and meanings need a check against reliable sources.
 7. **The noun of a verb on its card** (asked for on 31 Dec 2026): beobachten -> die Beobachtung, with article, plural and translation; also the way back on the card of the
    noun. The forms are irregular (fahren -> die Fahrt, helfen -> die Hilfe), so they need a checked list and not a rule. Verbs without a common noun show nothing.
+8. **Calendar with points** (asked for on 31 Dec 2026): the week on the home page shows the points of each day; a tap opens a card with the whole month, colours by points,
+   the sum of the month and what was done on the chosen day. Grid points can be counted for past days from the saved grids. Rounds save only their day (`roundDays`),
+   so they need a new saved field with points per day; old rounds stay a mark without points.

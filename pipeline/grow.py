@@ -9,12 +9,13 @@ in a second request without seeing the solutions. A question is only kept if exa
 Verb families: new families and the missing verbs of a listed one, until all common verbs are there; then further meanings
 (content/more-families.txt, same rows as families.txt), checked in the same way. Which verbs there are, their forms and what they mean
 come from the German Wiktionary (verbs.txt); a row that does not agree with it is not used.
+New words and all new sentences are also checked against dictionaries (dictionary.py), and so are the wrong options for articles and plurals.
 The three files begin with the date, also if it was not their turn, so each part runs once a day and is tried again by the next run if it failed.
 """
 import collections, datetime, hashlib, json, os, random, re, sys
 from typing import Literal
 
-import grammar, trends
+import dictionary, grammar, trends
 from trends import ROOT, ask, rows_of
 
 LISTS, GRAMMAR, COLLECTION, FAMILIES = (ROOT / "content" / n for n in ("more-lists.txt", "more-grammar.txt", "news-words.txt", "more-families.txt"))
@@ -223,6 +224,9 @@ def form_question(topic, level, w):
     except (AssertionError, IndexError, ValueError, TypeError):  # a form these rules do not know
         return None
     question, right, wrong, rule, detail = q
+    genders, plurals = dictionary.noun(w["word"]) or (set(), set())
+    if topic == "ARTICLE" and any(dictionary.GENDER[a] in genders for a in wrong) or topic == "PLURAL" and plurals & set(wrong):
+        return None  # der or das Joghurt: a wrong option would be right too
     return [level, topic, w["word"], question, right, ";".join(wrong), rule, detail, "", "", "", ""]
 
 
@@ -267,7 +271,7 @@ def write_prepositions(level, known, client=None):
         question = re.sub(r"\[\w+\]", "___", i.sentence.strip())
         wrong = [w.strip() for w in i.wrong]
         cells = [question, i.detail.strip(), *(t.strip() for t in (i.en, i.ar, i.uk, i.id))]
-        if len(gaps) != 1 or len(set(wrong)) != 3 or gaps[0] in wrong or question in seen or len(question) > 100 \
+        if len(gaps) != 1 or dictionary.misspelled(i.sentence) or len(set(wrong)) != 3 or gaps[0] in wrong or question in seen or len(question) > 100 \
                 or not all(re.fullmatch("[a-zäöüß]+", w) for w in [*wrong, *gaps]) or not all(cells) or any(s in c for c in cells for s in "|\n[]"):
             print(f"Skipped: {i.sentence}", file=sys.stderr)
             continue
@@ -406,7 +410,7 @@ def family_row(v, source, level=None):
         and re.findall(r"\[(.*?)\]", sentence) == [prefix] and sentence.count("[") == 1 and len(sentence) <= 100 \
         and not any("[" in c for i, c in enumerate(cells) if i != 4) and "[" not in use and len(use) <= 50 \
         and all(re.search("[\u0600-\u06ff]", cells[i]) for i in (1, 6)) and all(re.search("[\u0400-\u04ff]", cells[i]) for i in (2, 7)) \
-        and (v.splits or re.search(rf"\[{prefix}\]\w", sentence))
+        and (v.splits or re.search(rf"\[{prefix}\]\w", sentence)) and not dictionary.misspelled(sentence)
     if not ok:
         return None
     similar = ";".join(s.strip() for s in v.similar if re.fullmatch(word, s.strip()) and s.strip().endswith(base) and s.strip() != prefix + base)

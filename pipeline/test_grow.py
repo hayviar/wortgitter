@@ -32,7 +32,7 @@ class Tests(unittest.TestCase):
     def test_words_go_to_their_list(self):
         lex = [r for r in trends.rows_of(grow.ROOT / "content/words.txt") if not r.startswith(("Piste|", "Trainer|", "Lawine|"))]
         e = lambda w, **k: {**ENTRY, "word": w, "sentence": f"Die [{w}] ist da.", **k}
-        c, sent = client({"entries": [e("Piste"), e("Trainer", article="der", theme="work"), e("Lawine", topic=2), e("Schnee", topic=2), e("Waschbeere", topic=1, level="A1")]})
+        c, sent = client({"entries": [e("Piste"), e("Trainer", article="der", form="die Trainer", theme="work"), e("Lawine", form="die Lawinen", topic=2), e("Schnee", topic=2), e("Klobürste", form="die Klobürsten", topic=1, level="A1")]})
         rows = grow.write_words(["TOPIC_SPORT", "EXAM_WORK", "JOB_CARE"], lex, c)
         self.assertEqual([("TOPIC_SPORT", "Piste"), ("JOB_CARE", "Lawine")], [(a, r.split("|")[0]) for a, r in rows])  # wrong theme, known, too easy
         self.assertIn("0. sport and exercise (theme: sport)", sent[0]); self.assertIn("at least 3 of the 4 words are common B1", sent[0])
