@@ -56,7 +56,7 @@ private fun TextBody(vm: GameViewModel, t: NewsText, s: Strings, speak: (String)
         t.sentences.forEachIndexed { i, x ->
             Column(Modifier.fillMaxWidth().clickable { open = if (i in open) open - i else open + i }.padding(horizontal = 16.dp, vertical = 7.dp)) {
                 Full(x.de)
-                if (i in open) Full(x.translation(vm.language), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+                if (i in open) Meaning(x.translation(vm.language), MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
             }
         }
     }

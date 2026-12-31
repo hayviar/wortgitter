@@ -1,5 +1,6 @@
 package at.wortgitter
 
+import androidx.compose.ui.graphics.luminance
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
@@ -89,6 +90,38 @@ class PlayThroughTest {
             open(ClueStage.DEFINITION); rule.onNodeWithText(s.whichMeant, substring = true).assertIsDisplayed(); shot("clue-def-$app")
             open(ClueStage.TRANSLATION); rule.onNodeWithText(s.whichMeant, substring = true).assertDoesNotExist()
         }
+    }
+
+    @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun topicColors() {
+        assertEquals(Topic.entries.size, Topic.entries.map { topicColor(it) }.toSet().size)
+        Topic.entries.forEach { assertTrue("$it", 1.05f / (topicColor(it).luminance() + .05f) >= 4.5f) }  // white text stays readable
+        val vm = newModel(); vm.configure(app = AppLanguage.EN, language = ClueLanguage.AR, level = Level.B1); rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(English.topics.getValue(Topic.CULTURE)).performScrollTo(); rule.waitForIdle(); shot("topics")
+    }
+
+    @Test @Config(qualifiers = "w392dp-h1100dp-night-xhdpi") fun topicColorsInTheDark() {
+        val vm = newModel(); vm.configure(app = AppLanguage.AR, language = ClueLanguage.AR, level = Level.B1); rule.setContent { WortgitterApp(vm) {} }
+        rule.onNodeWithText(Arabic.topics.getValue(Topic.CULTURE)).performScrollTo(); rule.waitForIdle(); shot("topics-night")
+    }
+
+    /** Arabic explanations in an app that is not in Arabic: each meaning starts right below its German word. */
+    @Test @Config(qualifiers = "w392dp-h1100dp-xhdpi") fun meaningsBelowTheirWords() {
+        val vm = newModel(); vm.canSpeak = true; vm.configure(app = AppLanguage.EN, language = ClueLanguage.AR, level = Level.B1)
+        rule.setContent { WortgitterApp(vm) {} }
+        fun left(text: String): Float {
+            val node = rule.onNodeWithText(text, useUnmergedTree = true).performScrollTo().fetchSemanticsNode()
+            val lines = mutableListOf<androidx.compose.ui.text.TextLayoutResult>(); node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(lines)
+            return node.boundsInRoot.left + lines[0].getLineLeft(0)
+        }
+        vm.openFamilies(); rule.waitForIdle(); rule.onNodeWithText("ziehen").performScrollTo().performClick(); rule.waitForIdle()
+        val mit = vm.families.all.first { it.base == "ziehen" }.verbs.getValue("mitziehen")
+        assertEquals(left("mitziehen"), left(mit[0].meanings[ClueLanguage.AR.ordinal]), 6f); shot("mean-families")
+        rule.onNodeWithText("mitziehen").performClick(); rule.waitForIdle(); shot("mean-open"); vm.closeFamilies(); rule.waitForIdle()
+        vm.openDialect(); rule.waitForIdle(); rule.onNodeWithText(English.dialectOfficial).performScrollTo().performClick(); rule.waitForIdle(); shot("mean-dialect"); vm.closeDialect()
+        vm.newRound(); while (vm.round!!.question != null) { val q = vm.round!!.question!!; if (q.kind == QuestionKind.LISTEN) vm.giveUp() else vm.pick(q.word); vm.nextQuestion() }
+        rule.waitForIdle(); shot("mean-round"); vm.closeRound(); rule.waitForIdle()
+        rule.onNodeWithText(English.words).performClick(); rule.waitForIdle(); shot("mean-words")
+        vm.openCard(vm.word("machen")!!); rule.waitForIdle(); shot("mean-card")
     }
 
     @Test fun grammarRound() {

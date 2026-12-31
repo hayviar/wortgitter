@@ -168,7 +168,7 @@ private fun CluePanel(vm: GameViewModel, s: Strings, speak: (String) -> Unit, mo
                 Full(Clues.clue(e.word, slot.stage, vm.language), MaterialTheme.typography.titleLarge)
                 Clues.description(e.word, slot.stage)?.let { Full(it, color = quiet) }
                 // Often several words fit the gap. The translation tells which one is meant.
-                if (slot.stage == ClueStage.GAP) Full(e.word.sentenceIn(vm.language), color = quiet)
+                if (slot.stage == ClueStage.GAP) Meaning(e.word.sentenceIn(vm.language), color = quiet)
             }
             ladder.take(slot.hints).forEach { h ->
                 Full(s.hints.getValue(h), MaterialTheme.typography.labelSmall, quiet)
@@ -232,7 +232,7 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
             }
             result?.let { Full(if (it) s.correct else s.wrongArticle(w.article!!), MaterialTheme.typography.titleMedium) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(w.translation(vm.language), Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.titleLarge)
+                Text(w.translation(vm.language), Modifier.weight(1f).padding(end = 12.dp), textAlign = atStart(), style = MaterialTheme.typography.titleLarge)
                 if (vm.canSpeak) OutlinedButton({ speak("${w.article.orEmpty()} ${w.text}. ${w.fullSentence}") }) { Text(s.listen) }
                 val saved = vm.isSaved(w)
                 IconToggleButton(saved, { vm.toggleSaved(w) }) {
@@ -244,7 +244,7 @@ fun WordSheet(vm: GameViewModel, w: Word, s: Strings, speak: (String) -> Unit) =
             Full(w.definition)
             HorizontalDivider()
             Full(w.fullSentence, MaterialTheme.typography.titleSmall)
-            Full(w.sentenceIn(vm.language), color = quiet)
+            Meaning(w.sentenceIn(vm.language), color = quiet)
             if (verb) WordForms(w, s)  // the tables are long, so they come after the example
             vm.families.takeIf { verb }?.of(w.text)?.let { f ->
                 HorizontalDivider()

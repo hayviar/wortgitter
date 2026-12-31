@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import at.wortgitter.core.Topic
 
 /** The look follows Vienna's enamel street signs: deep blue, white lettering, a thin white frame. */
 val Enamel = Color(0xFF17408B)
@@ -27,6 +28,21 @@ val Ink = Color(0xFF14203A)
 val ArticleColors = mapOf("der" to Enamel, "die" to Color(0xFFB3282D), "das" to Color(0xFF1E6B45))
 val NoArticle = Color(0xFF47536B)
 fun signColor(article: String?) = article?.let(ArticleColors::get) ?: NoArticle
+
+/** A colour that fits each topic. All are dark enough for white text. */
+fun topicColor(t: Topic) = when (t) {
+    Topic.MIXED -> Enamel
+    Topic.NEWS -> Color(0xFFA32A35)      // the red of a news headline
+    Topic.LAW -> Color(0xFF1F3C88)       // police blue
+    Topic.EVERYDAY -> Color(0xFF8A4B2A)  // wood and bread
+    Topic.WORK -> Color(0xFF0B6E58)      // banknote green
+    Topic.TRAVEL -> Color(0xFF0B6FA4)    // sky
+    Topic.HEALTH -> Color(0xFFBE2560)
+    Topic.NATURE -> Color(0xFF46750F)    // meadow
+    Topic.TECH -> Color(0xFF46536F)      // steel
+    Topic.SPORT -> Color(0xFFBF430C)     // running track
+    Topic.CULTURE -> Color(0xFF7B3FA0)   // theatre
+}
 
 private val Light = lightColorScheme(
     primary = Enamel, onPrimary = Color.White, primaryContainer = Enamel, onPrimaryContainer = Color.White,

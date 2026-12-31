@@ -85,7 +85,7 @@ private fun ColumnScope.LevelResult(vm: GameViewModel, t: LevelTest, s: Strings)
                             val word = q.word
                             Text(if (word == null) q.grammar!!.item.answered else if (word.kind == QuestionKind.MEANING) named(word.word) else word.word.fullSentence,
                                 Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                            if (word?.kind == QuestionKind.MEANING) Full(word.word.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                            if (word?.kind == QuestionKind.MEANING) Meaning(word.word.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                         }
                     }
                 }

@@ -64,7 +64,7 @@ fun QuickScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
                         Full(s.whichFits, MaterialTheme.typography.titleMedium)
                         Panel {
                             Full(q.word.gapSentence, MaterialTheme.typography.titleLarge)
-                            Full(q.word.sentenceIn(vm.language), MaterialTheme.typography.bodyMedium, quiet)
+                            Meaning(q.word.sentenceIn(vm.language), MaterialTheme.typography.bodyMedium, quiet)
                         }
                         Options(vm, r, q) { it.text }
                     }
@@ -128,11 +128,11 @@ private fun Feedback(vm: GameViewModel, r: Round, q: Question, s: Strings, speak
     val right = r.results.last()
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Full(if (right) s.correct else s.solution(named(q.word)), MaterialTheme.typography.titleMedium)
-    if (q.kind != QuestionKind.MEANING) Full(q.word.translation(vm.language), MaterialTheme.typography.titleSmall)
+    if (q.kind != QuestionKind.MEANING) Meaning(q.word.translation(vm.language), MaterialTheme.typography.titleSmall)
     Full(q.word.definition)
     if (q.kind != QuestionKind.GAP) {
         Full(q.word.fullSentence)
-        Full(q.word.sentenceIn(vm.language), MaterialTheme.typography.bodyMedium, quiet)
+        Meaning(q.word.sentenceIn(vm.language), MaterialTheme.typography.bodyMedium, quiet)
     }
     if (vm.canSpeak) OutlinedButton({ speak("${named(q.word)}. ${q.word.fullSentence}") }) { Text(s.listen) }
 }
@@ -154,7 +154,7 @@ private fun ColumnScope.RoundResult(vm: GameViewModel, r: Round, s: Strings) {
                 Icon(if (right) Icons.Filled.Check else Icons.Filled.Close, if (right) s.right else s.wrong, Modifier.background(if (right) Right else Wrong, RoundedCornerShape(6.dp)).padding(3.dp), Color.White)
                 Column(Modifier.weight(1f)) {
                     Text(named(q.word), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                    Full(q.word.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                    Meaning(q.word.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                 }
             }
         }

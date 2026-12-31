@@ -36,7 +36,9 @@ fun DialectScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
                 if (size == 0) return
                 val shown = if (open == id) rows() else emptyList()
                 add(Line(id, first = true, last = shown.isEmpty()) { PartTitle(title, open == id, "$size") { vm.dialectPart = if (vm.dialectPart == id) "" else id } })
-                shown.forEachIndexed { i, (key, content) -> add(Line("$id $key", last = i == shown.lastIndex, content = content)) }
+                shown.forEachIndexed { i, (key, content) -> add(Line("$id $key", last = i == shown.lastIndex) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { if (i > 0) HorizontalDivider(color = colors.outlineVariant); content() }
+                }) }
             }
             fun words(id: String, title: String, words: List<DialectWord>) = part(id, title, words.size) { words.map { w -> w.word to @Composable { WordRow(vm, w, s, speak) } } }
             fun region(r: Region) = words(r.code, r.title, vm.dialect.filter { r in it.regions }.sortedBy { it.regions.size })
@@ -127,14 +129,14 @@ private fun WordRow(vm: GameViewModel, w: DialectWord, s: Strings, speak: (Strin
             // Rude words are marked in the list too, so that nobody learns them by accident.
             if (w.tone == Tone.RUDE || open && !w.official) Text(s.tones.getValue(w.tone), color = if (w.tone == Tone.RUDE) colors.error else colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         }
-        Full(w.meanings[language], MaterialTheme.typography.bodyMedium)
+        Meaning(w.meanings[language], MaterialTheme.typography.bodyMedium)
         if (open) {
             Text("${s.standardGerman}: ${w.standard}", Modifier.fillMaxWidth(), colors.primary, textAlign = atStart(), style = MaterialTheme.typography.bodyMedium)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(w.sentence, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
                 Text("= ${w.standardSentence}", Modifier.fillMaxWidth(), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            Full(w.sentences[language], MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+            Meaning(w.sentences[language], MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
             Full(listOfNotNull("${s.whereUsed}: ${where(w, s)}", s.official.takeIf { w.official }, s.unchecked.takeIf { !w.checked }).joinToString(" · "), MaterialTheme.typography.labelMedium, colors.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // The voice of the phone speaks standard German, so dialect is not read aloud.

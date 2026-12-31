@@ -63,7 +63,7 @@ fun SpeakScreen(vm: GameViewModel, s: Strings, speak: (String) -> Unit) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Sign(signColor(w.article), Modifier.fillMaxWidth()) { Text(target, style = if (r.sentences) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium) }
             }
-            Full(if (r.sentences) w.sentenceIn(vm.language) else w.translation(vm.language), MaterialTheme.typography.titleSmall)
+            Meaning(if (r.sentences) w.sentenceIn(vm.language) else w.translation(vm.language), MaterialTheme.typography.titleSmall)
             if (!r.sentences) Full(w.fullSentence, color = quiet)
             if (vm.canSpeak) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ speak(target) }, Modifier.heightIn(min = 48.dp)) { Text(s.listen) }
@@ -109,7 +109,7 @@ private fun ColumnScope.SpeakResult(vm: GameViewModel, r: SpeakRound, s: Strings
                 Icon(if (right) Icons.Filled.Check else Icons.Filled.Close, if (right) s.right else s.wrong, Modifier.background(if (right) Right else Wrong, RoundedCornerShape(6.dp)).padding(3.dp), Color.White)
                 Column(Modifier.weight(1f)) {
                     Text(if (r.sentences) w.fullSentence else named(w), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                    Full(if (r.sentences) w.sentenceIn(vm.language) else w.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                    Meaning(if (r.sentences) w.sentenceIn(vm.language) else w.translation(vm.language), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                 }
             }
         }

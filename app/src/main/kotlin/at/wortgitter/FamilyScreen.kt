@@ -83,23 +83,24 @@ internal fun FamilyRows(vm: GameViewModel, f: Family, s: Strings, speak: (String
     val colors = MaterialTheme.colorScheme
     var open by rememberSaveable(f.base) { mutableStateOf("") }
     // For the word whose card is open, the card shows one meaning only, so further ones are listed here.
-    f.verbs.filter { (verb, all) -> verb != current || all.size > 1 }.forEach { (verb, all) ->
+    f.verbs.filter { (verb, all) -> verb != current || all.size > 1 }.entries.forEachIndexed { row, (verb, all) ->
+        if (row > 0) HorizontalDivider(color = colors.outlineVariant)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = if (open == verb) "" else verb }.padding(vertical = 6.dp), Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(marked("[${all[0].prefix}]${f.base}"), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleSmall)
-                    if (open != verb) all.forEachIndexed { i, m -> Full(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium) }
+                    if (open != verb) all.forEachIndexed { i, m -> Meaning(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium) }
                 }
                 Text("${all.minOf { it.level }}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
             if (open == verb) all.forEachIndexed { i, m ->
-                Full(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium)
+                Meaning(number(i, all) + m.meanings[vm.language.ordinal], MaterialTheme.typography.bodyMedium)
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     if (m.use.isNotEmpty()) Text(m.use, Modifier.fillMaxWidth(), colors.primary, style = MaterialTheme.typography.bodyMedium)
                     Text(m.forms, Modifier.fillMaxWidth(), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     Text(marked(m.marked), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
                 }
-                Full(m.sentences[vm.language.ordinal], MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
+                Meaning(m.sentences[vm.language.ordinal], MaterialTheme.typography.bodyMedium, colors.onSurfaceVariant)
                 if (vm.canSpeak) OutlinedButton({ speak("$verb. ${m.sentence}") }) { Text(s.listen) }
             }
         }

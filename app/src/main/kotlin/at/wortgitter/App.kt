@@ -103,6 +103,11 @@ fun Full(t: String, style: TextStyle = MaterialTheme.typography.bodyLarge, color
 @Composable
 fun atStart() = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
 
+/** The translation of the German text above it. It starts on the same side, also when Arabic is shown in an app that is not in Arabic. */
+@Composable
+fun Meaning(t: String, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = Color.Unspecified) =
+    Text(t, Modifier.fillMaxWidth(), color, textAlign = atStart(), style = style)
+
 @Composable
 fun Heading(t: String) = Text(t, Modifier.fillMaxWidth().padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 
@@ -235,10 +240,10 @@ private fun HomeScreen(vm: GameViewModel, s: Strings) {
         vm.topics.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                 pair.forEach { t ->
-                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer).clickable { pick(Choice(s.topics.getValue(t), t)) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {
-                        Full(s.topics.getValue(t), MaterialTheme.typography.titleSmall)
+                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(topicColor(t)).clickable { pick(Choice(s.topics.getValue(t), t)) }.padding(14.dp), Arrangement.spacedBy(2.dp)) {
+                        Full(s.topics.getValue(t), MaterialTheme.typography.titleSmall, Color.White)
                         val n = vm.newWords(t)
-                        Full(s.fresh(n), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
+                        Full(s.fresh(n), MaterialTheme.typography.bodySmall, Color.White)
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -368,7 +373,7 @@ private fun WordsScreen(vm: GameViewModel, s: Strings) {
                 Box(Modifier.width(8.dp).fillMaxHeight().background(signColor(w.article)))
                 Column(Modifier.weight(1f).padding(12.dp)) {
                     Text(listOfNotNull(w.article, w.text).joinToString(" "), Modifier.fillMaxWidth(), textAlign = atStart(), style = MaterialTheme.typography.titleMedium)
-                    Full(w.translation(vm.language), MaterialTheme.typography.bodyMedium)
+                    Meaning(w.translation(vm.language), MaterialTheme.typography.bodyMedium)
                     Full(p?.let { s.nextReview(it.dueDay - vm.today) } ?: s.notPractised(w.level), MaterialTheme.typography.bodySmall, colors.onSurfaceVariant)
                 }
                 if (vm.isSaved(w)) Icon(BookmarkFilled, s.isSaved, Modifier.padding(end = 12.dp).size(20.dp), colors.primary)
