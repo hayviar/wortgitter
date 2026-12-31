@@ -31,7 +31,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop(); vm.sync()
-        WordWidget.remember(this, vm.activeDays); applicationContext.let { c -> thread { runCatching { WordWidget.refresh(c) } } }
+        if (vm.loaded) WordWidget.remember(this, vm.activeDays)
+        applicationContext.let { c -> thread { runCatching { WordWidget.refresh(c) } } }
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); openWord(intent) }

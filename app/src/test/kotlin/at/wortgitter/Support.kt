@@ -43,8 +43,9 @@ class FakeBackend : Backend {
     }
     val reports = mutableListOf<Report>()
     override fun report(r: Report) { check(); reports += r }
+    var rankingReads = 0
     override fun ranking(a: Account, week: String) = users.values.filter { it.profile?.nickname?.isNotEmpty() == true }
-        .map { Rank(it.account.uid, it.profile!!.nickname, Stats.weekPoints(it.games.values, System.currentTimeMillis())) }.sortedByDescending { it.points }
+        .map { Rank(it.account.uid, it.profile!!.nickname, Stats.weekPoints(it.games.values, System.currentTimeMillis())) }.sortedByDescending { it.points }.also { rankingReads++ }
 }
 
 fun newModel(backend: Backend? = null, legalUrl: String = "") = GameViewModel(ApplicationProvider.getApplicationContext<Application>(), backend, Dispatchers.Unconfined, feedUrl = "", legalUrl = legalUrl)

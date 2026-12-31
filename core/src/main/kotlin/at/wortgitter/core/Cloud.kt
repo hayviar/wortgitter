@@ -99,11 +99,12 @@ class Cloud(
      * [cursor] is the value the last sync returned (empty = fetch everything).
      */
     override fun sync(a: Account, profile: Profile, games: Map<String, Game>, changed: Set<String>, cursor: String, now: Long): SyncResult {
-        repeat(4) { attempt ->
+        repeat(TRIES) { attempt ->
             try {
                 return trySync(a, profile, games, changed, cursor, now)
             } catch (e: CloudException) {
-                if (e.error != CloudError.CONFLICT || attempt == 3) throw e  // another device was faster: read again
+                if (e.error != CloudError.CONFLICT || attempt == TRIES - 1) throw e  // another device was faster: read again
+                Thread.sleep(kotlin.random.Random.nextLong(100L shl attempt))  // not at the same moment as the other one
             }
         }
         error("unreachable")
@@ -173,6 +174,7 @@ class Cloud(
     private companion object {
         /** Grids written together share one server time, so a page must be larger than a batch or paging gets stuck. */
         const val BATCH = 100
+        const val TRIES = 6
         const val PAGE = 250
         /** Cursor of an account without grids, so that it is not taken for a first sync. */
         const val START = "1970-01-01T00:00:00Z"

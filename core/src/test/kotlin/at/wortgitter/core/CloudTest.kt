@@ -51,6 +51,15 @@ class CloudTest {
         fails(CloudError.SIGNED_OUT) { c.isConfirmed(a) }
     }
 
+    @Test fun devicesAtTheSameMoment() {
+        live()
+        val a = cloud().signUp(email(), "geheim123"); val pool = Executors.newFixedThreadPool(4)
+        (1..4).map { d -> pool.submit { val c = cloud(); repeat(3) { r -> c.sync(a, Profile(progress = mapOf("W$d-$r" to Progress(1, 1, 1))), mapOf("$d-$r" to game("$d-$r")), setOf("$d-$r"), "", now) } } }.forEach { it.get(60, TimeUnit.SECONDS) }
+        pool.shutdown()
+        val end = cloud().sync(a, Profile(), emptyMap(), emptySet(), "", now)
+        assertEquals(12, end.profile.progress.size); assertEquals(12, end.games.size)
+    }
+
     @Test fun twoDevicesEndUpEqual() {
         live()
         val mail = email(); val phone = cloud(); val tablet = cloud()

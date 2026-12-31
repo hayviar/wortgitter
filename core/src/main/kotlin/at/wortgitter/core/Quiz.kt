@@ -31,9 +31,13 @@ object Quiz {
 
     /** Wrong options are the same kind of word, but never mean the same. In a gap they come from another theme, so that only one fits. */
     private fun options(w: Word, lexicon: List<Word>, kind: QuestionKind, lang: ClueLanguage, rnd: Random): List<Word> {
-        val wrong = lexicon.asSequence().filter { it.answer != w.answer && !alike(it, w, lang) }.toList().shuffled(rnd)
-            .sortedBy { (if (it.kind != w.kind) 2 else 0) + (if (kind == QuestionKind.GAP && it.theme == w.theme) 1 else 0) }
-            .fold(emptyList<Word>()) { chosen, x -> if (chosen.size < OPTIONS - 1 && chosen.none { alike(it, x, lang) }) chosen + x else chosen }
+        val best = lexicon.shuffled(rnd).sortedBy { (if (it.kind != w.kind) 2 else 0) + (if (kind == QuestionKind.GAP && it.theme == w.theme) 1 else 0) }
+        // Comparing meanings is slow, so it stops as soon as there are enough options.
+        val wrong = mutableListOf<Word>()
+        for (x in best) {
+            if (wrong.size == OPTIONS - 1) break
+            if (!alike(x, w, lang) && wrong.none { alike(it, x, lang) }) wrong += x
+        }
         return (wrong + w).shuffled(rnd)
     }
 

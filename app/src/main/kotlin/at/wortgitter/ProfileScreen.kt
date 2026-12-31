@@ -143,6 +143,7 @@ private fun Ranking(vm: GameViewModel, a: Account, s: Strings) {
         OutlinedTextField(name, { name = it.take(20) }, Modifier.fillMaxWidth(), label = { Text(s.nickname) }, supportingText = { Text(s.nicknameRule) }, singleLine = true)
         Button({ vm.configure(nickname = name.trim()); vm.sync() }, enabled = Nickname.isValid(name.trim())) { Text(s.join) }
     }
+    LaunchedEffect(vm.syncs, a.uid) { vm.showRanking() }
     val rows = vm.ranking ?: return
     if (rows.isEmpty()) Full(s.rankingEmpty, color = quiet)
     rows.forEachIndexed { i, r ->

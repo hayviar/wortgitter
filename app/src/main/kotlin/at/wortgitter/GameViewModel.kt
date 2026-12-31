@@ -70,6 +70,9 @@ class GameViewModel(
     var ready by mutableStateOf(prefs.contains("level")); private set
     var profile by mutableStateOf(loadProfile()); private set
     var games by mutableStateOf<Map<String, Game>>(emptyMap()); private set
+    /** The saved grids are read in the background, because after years there are thousands of them. */
+    var loaded by mutableStateOf(false); private set
+    private var loading: Job? = null
     var feedDate by mutableStateOf<String?>(null); private set
 
     var game by mutableStateOf<Game?>(null); private set
@@ -126,10 +129,16 @@ class GameViewModel(
         useFeed(prefs.getString("feed", null) ?: runCatching { asset("trends.txt") }.getOrDefault(""))
         newsText = prefs.getString("newsText", null)?.let(NewsText::parse) ?: runCatching { asset("news-text.json") }.getOrNull()?.let(NewsText::parse)
         regionNews = prefs.getString("regionNews", null)?.let(NewsText::parseRegions) ?: runCatching { asset("region-news.json") }.getOrNull()?.let(NewsText::parseRegions).orEmpty()
-        games = gameDir.listFiles { f -> f.extension == "json" }.orEmpty()
-            .mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }.associateBy { it.id }
-        games.values.forEach(::learnNewsWords)
         builtIn.forEach { dictionary[it.text] = it }
+        loading = viewModelScope.launch {
+            val (old, news) = withContext(io) {
+                val all = gameDir.listFiles { f -> f.extension == "json" }.orEmpty().mapNotNull { f -> runCatching { SaveJson.decodeFromString<Game>(f.readText()) }.getOrNull() }
+                all.associateBy { it.id } to newsWords(all)
+            }
+            learn(news)
+            games = old + games  // a grid that was started or changed in the meantime is newer
+            loaded = true
+        }
         if (feedUrl.startsWith("https://")) viewModelScope.launch {
             val json = withContext(io) { runCatching { download(feedUrl.replaceAfterLast('/', "news-text.json")) }.getOrNull() }
             json?.let(NewsText::parse)?.let { if (!reading) newsText = it; prefs.edit { putString("newsText", json) } }
@@ -196,7 +205,9 @@ class GameViewModel(
         feedDate = text.lineSequence().firstOrNull()?.takeIf { it.startsWith("# ") && trending.isNotEmpty() }?.drop(2)
     }
 
-    private fun learnNewsWords(g: Game) = WordFile.parseLenient(g.newsWords.joinToString("\n")).forEach {
+    private fun newsWords(all: Collection<Game>): List<Word> = WordFile.parseLenient(all.flatMap { it.newsWords }.distinct().joinToString("\n"))
+
+    private fun learn(news: List<Word>) = news.forEach {
         if (it.answer !in builtInAnswers && dictionary[it.text]?.trendTopic == null) dictionary[it.text] = it  // with its topic and link
     }
 
@@ -216,9 +227,9 @@ class GameViewModel(
     })
 
     fun export(uri: Uri, done: (Boolean) -> Unit) {
-        val text = exportText()
         viewModelScope.launch {
-            done(withContext(io) { runCatching { getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess })
+            loading?.join()
+            done(withContext(io) { runCatching { val text = exportText(); getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess })
         }
     }
 
@@ -233,8 +244,10 @@ class GameViewModel(
     private fun saveProfile(p: Profile) { profile = p; write(profileFile, SaveJson.encodeToString(p)) }
 
     private fun storeGame(g: Game) {
-        games = games + (g.id to g)
-        write(File(gameDir, "${g.id}.json"), SaveJson.encodeToString(g))
+        synchronized(gameDir) {
+            games = games + (g.id to g)
+            write(File(gameDir, "${g.id}.json"), SaveJson.encodeToString(g))
+        }
     }
 
     private var changed: Set<String>
@@ -334,7 +347,7 @@ class GameViewModel(
         }
         // Another phone of the same learner may not have loaded these words yet.
         val news = words.filter { it.answer !in builtInAnswers && slots.any { s -> s.word == it.text } }.map(WordFile::encode)
-        return empty.copy(slots = slots, newsWords = news).also(::learnNewsWords)
+        return empty.copy(slots = slots, newsWords = news).also { learn(newsWords(listOf(it))) }
     }
 
     private fun start(grid: Grid, words: List<Word>, empty: Game) {
@@ -662,7 +675,7 @@ class GameViewModel(
         if (busy) return
         busy = true; cloudError = null
         viewModelScope.launch {
-            try { block(b) } catch (e: CancellationException) { throw e } catch (e: Exception) { fail(e) } finally { busy = false }
+            try { loading?.join(); block(b) } catch (e: CancellationException) { throw e } catch (e: Exception) { fail(e) } finally { busy = false }
             if (again) { again = false; sync() }
         }
     }
@@ -679,7 +692,29 @@ class GameViewModel(
     private fun storeAccount(a: Account?) {
         account = a
         accountPrefs.edit { putString("account", a?.let { SaveJson.encodeToString(it) }); if (a != null) putString("owner", a.uid) }
-        if (a == null) ranking = null
+        if (a == null) { ranking = null; ranked = null }
+    }
+
+    /** Number of finished syncs. */
+    var syncs by mutableIntStateOf(0); private set
+    private var uploaded = "" to 0
+    private var ranked: Pair<Pair<String, Int>, Long>? = null
+
+    /**
+     * Each row of the ranking counts as a read, and those are limited per day for all learners together. So it is only fetched while
+     * it is on screen, and again when the learner's own row has changed or after some minutes.
+     */
+    fun showRanking() {
+        val b = backend ?: return; val a = account ?: return
+        val now = System.currentTimeMillis()
+        if (ranking != null && ranked?.let { (row, at) -> row == uploaded && now - at in 0..RANKING_AGE } == true) return
+        ranked = uploaded to now
+        viewModelScope.launch {
+            try {
+                val rows = withContext(io) { b.ranking(a, Stats.week(now)) }
+                if (account?.uid == a.uid) ranking = rows
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { ranked = null; cloudError = errorOf(e) }
+        }
     }
 
     private var again = false
@@ -697,17 +732,16 @@ class GameViewModel(
         if (account?.uid != a.uid) return
         // The learner may have played on in the meantime, so merge instead of overwriting.
         saveProfile(Profile.merge(profile, r.profile))
-        r.games.values.filter { games[it.id] != it }.forEach { g ->
-            learnNewsWords(g)
-            val best = games[g.id]?.let { Game.merge(it, g) } ?: g
-            if (best != games[g.id]) {
-                storeGame(best)
-                if (game?.id == best.id) open(best)
-            }
-        }
+        val incoming = r.games.values.filter { games[it.id] != it }
+        learn(withContext(io) { newsWords(incoming) })
+        val better = incoming.map { g -> games[g.id]?.let { Game.merge(it, g) } ?: g }.filter { it != games[it.id] }
+        games = games + better.associateBy { it.id }
+        better.firstOrNull { it.id == game?.id }?.let(::open)
+        // The first sync of a new phone brings all grids. One that the learner changes meanwhile has been saved already.
+        withContext(io) { better.forEach { g -> synchronized(gameDir) { if (games[g.id] === g) write(File(gameDir, "${g.id}.json"), SaveJson.encodeToString(g)) } } }
         changed = changed.filter { games[it] != sent[it] && games[it] != r.games[it] }.toSet()
         accountPrefs.edit { putString("cursor", r.cursor) }
-        ranking = withContext(io) { b.ranking(a, Stats.week(System.currentTimeMillis())) }
+        uploaded = profile.nickname to Stats.weekPoints(games.values, System.currentTimeMillis()); syncs++
         if (!a.confirmed && withContext(io) { b.isConfirmed(a) } && account?.uid == a.uid) storeAccount(a.copy(confirmed = true))
     }
 
@@ -792,6 +826,8 @@ class GameViewModel(
     }
 
     private companion object {
+        const val RANKING_AGE = 5 * 60_000L
+
         fun defaultBackend(): Backend? =
             if (BuildConfig.FIREBASE_API_KEY.isEmpty() || BuildConfig.FIREBASE_PROJECT.isEmpty()) null
             else Cloud(BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_PROJECT)

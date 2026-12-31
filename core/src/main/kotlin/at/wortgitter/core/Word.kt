@@ -26,7 +26,8 @@ data class Word(
     val id: String = "",
     val sentenceId: String = "",
 ) {
-    val answer: String get() = gridForm(text)
+    /** Computed once: choosing words compares it for the whole word list. */
+    val answer: String = gridForm(text)
     val gapSentence: String get() = sentence.replace(GAP, "_____")
     val fullSentence: String get() = sentence.replace("[", "").replace("]", "")
     fun translation(l: ClueLanguage) = when (l) { ClueLanguage.EN -> en; ClueLanguage.AR -> ar; ClueLanguage.UK -> uk.ifEmpty { en }; ClueLanguage.ID -> id.ifEmpty { en } }

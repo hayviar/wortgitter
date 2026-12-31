@@ -301,7 +301,7 @@ private fun HistoryScreen(vm: GameViewModel, s: Strings) {
     val days = vm.history.filter { g -> g.slots.all { vm.word(it.word) != null } }.groupBy { Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Heading(s.history) }
-        if (days.isEmpty()) item { Full(s.noHistory, color = colors.onSurfaceVariant) }
+        if (days.isEmpty() && vm.loaded) item { Full(s.noHistory, color = colors.onSurfaceVariant) }
         days.forEach { (day, games) ->
             item(key = day.toString()) {
                 Text(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(s.locale).format(day), Modifier.fillMaxWidth().padding(top = 8.dp),
