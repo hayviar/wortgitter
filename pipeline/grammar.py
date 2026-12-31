@@ -62,7 +62,7 @@ NO_OBJECT = "schlafen arbeiten lachen helfen warten gehören danken zuhören feh
 COMPARATIVE = ("groß alt jung kurz lang warm kalt krank gut hoch stark schwach hart scharf teuer dunkel gefährlich pünktlich günstig laut sauber "
                "langweilig breit eng hell ehrlich faul fleißig freundlich früh ruhig spannend stolz tief bunt schnell schön billig langsam schwer")
 SUPERLATIVE = ("beliebt wichtig öffentlich nachhaltig gerecht schwierig abhängig aktuell bekannt deutlich dringend ernst geheim gering häufig künstlich "
-               "mutig notwendig offiziell persönlich politisch regional sinnvoll sozial streng vernünftig vorsichtig wirksam heftig gründlich gut "
+               "mutig notwendig offiziell persönlich politisch ordentlich sinnvoll sozial streng vernünftig vorsichtig wirksam heftig gründlich gut "
                "hoch groß jung alt kurz stark hart heiß teuer")
 
 CASES = {

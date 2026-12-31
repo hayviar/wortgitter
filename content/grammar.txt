@@ -620,7 +620,7 @@ B1|COMPARISON|notwendig|notwendig – notwendiger – ___|am notwendigsten|am no
 B1|COMPARISON|offiziell|offiziell – offizieller – ___|am offiziellsten|am offizieller;am offiziellesten;am mehr offiziell|SUP|offiziell – offizieller – am offiziellsten||||
 B1|COMPARISON|persönlich|persönlich – persönlicher – ___|am persönlichsten|am persönlicher;am persönlichesten;am mehr persönlich|SUP|persönlich – persönlicher – am persönlichsten||||
 B1|COMPARISON|politisch|politisch – politischer – ___|am politischsten|am politischer;am mehr politisch;politischer|SUP|politisch – politischer – am politischsten||||
-B1|COMPARISON|regional|regional – regionaler – ___|am regionalsten|am regionaler;am regionalesten;am mehr regional|SUP|regional – regionaler – am regionalsten||||
+B1|COMPARISON|ordentlich|ordentlich – ordentlicher – ___|am ordentlichsten|am ordentlicher;am ordentlichesten;am mehr ordentlich|SUP|ordentlich – ordentlicher – am ordentlichsten||||
 B1|COMPARISON|sinnvoll|sinnvoll – sinnvoller – ___|am sinnvollsten|am sinnvoller;am sinnvollesten;am mehr sinnvoll|SUP|sinnvoll – sinnvoller – am sinnvollsten||||
 B1|COMPARISON|sozial|sozial – sozialer – ___|am sozialsten|am sozialer;am sozialesten;am mehr sozial|SUP|sozial – sozialer – am sozialsten||||
 B1|COMPARISON|streng|streng – strenger – ___|am strengsten|am strenger;am strengesten;am mehr streng|SUP|streng – strenger – am strengsten||||
