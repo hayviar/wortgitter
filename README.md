@@ -78,4 +78,14 @@ Without a key, only known words that occur in the headlines are marked as trendi
   Google Play (no PayPal or Ko-fi link in the app, no pop-ups, nothing locked). First clear up tax and business registration, and add payments to
   the privacy policy and Impressum.
 
+## Ideas after the first release
+
+Not started; agreed to wait until the app is on Google Play. Both could share one section, for example "Easy to confuse".
+
+1. **Similar words** (Währung / Wahrung, zahlen / zählen, Gericht / Gesicht / Gewicht): about 100 hand-picked pairs that people really mix up.
+   "Don't confuse with ..." on the word card, a practice with gap sentences, a listening practice for a/ä, o/ö, u/ü, and an explanation when the
+   similar word is typed in a grid.
+2. **Words with more than one meaning** (das Schloss; der Leiter / die Leiter; der Sessel in Austria and Germany): all meanings on the card, each with
+   its own sentence and its own repetition, and changing clues in the grids. Needs a new format, because a word has one meaning now.
+
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
