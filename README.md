@@ -99,3 +99,7 @@ Not started; 1 and 2 were agreed to wait until the app is on Google Play. They c
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
 4. **More word games** (asked for on 31 Dec 2026, which games is still open). Possible with the words and sentences that are already there:
    put the words of a sentence in order, match pairs (word and meaning), unscramble letters, word search, sort nouns by der/die/das.
+5. **Holidays and life in Austria** (asked for on 31 Dec 2026): a calendar of the 13 public holidays and the yearly customs (Fasching, Maibaum, Krampus, Advent),
+   each with a short easy text, its words, what people do and say, and whether shops are closed. Easter-based dates must be calculated. The home page shows the next one.
+6. **Common sayings** (Aussprüche; asked for on 31 Dec 2026): sayings and idioms ("Passt schon", "Das ist mir wurscht") with literal meaning, real meaning,
+   a situation and a practice. Could share one section with 5 and with the page about Austrian words. Facts and meanings need a check against reliable sources.
