@@ -97,3 +97,5 @@ Not started; 1 and 2 were agreed to wait until the app is on Google Play. They c
    - Words without a card: say so briefly, or mark only the words that have one. Opening a card must not change the review plan.
 
 The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
+4. **More word games** (asked for on 31 Dec 2026, which games is still open). Possible with the words and sentences that are already there:
+   put the words of a sentence in order, match pairs (word and meaning), unscramble letters, word search, sort nouns by der/die/das.
