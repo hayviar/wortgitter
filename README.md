@@ -103,3 +103,5 @@ The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
    each with a short easy text, its words, what people do and say, and whether shops are closed. Easter-based dates must be calculated. The home page shows the next one.
 6. **Common sayings** (Aussprüche; asked for on 31 Dec 2026): sayings and idioms ("Passt schon", "Das ist mir wurscht") with literal meaning, real meaning,
    a situation and a practice. Could share one section with 5 and with the page about Austrian words. Facts and meanings need a check against reliable sources.
+7. **The noun of a verb on its card** (asked for on 31 Dec 2026): beobachten -> die Beobachtung, with article, plural and translation; also the way back on the card of the
+   noun. The forms are irregular (fahren -> die Fahrt, helfen -> die Hilfe), so they need a checked list and not a rule. Verbs without a common noun show nothing.
