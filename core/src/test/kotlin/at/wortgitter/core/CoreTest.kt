@@ -178,6 +178,21 @@ class CoreTest {
         val wanted = Planner.wanted(words, emptyList(), progress, Level.A1, 100); assertEquals(listOf(11, 9), listOf(a1[0], a1[10]).map { wanted.getValue(it.answer) })
     }
 
+    @Test fun aHintMeansNotCompletelyKnown() {
+        fun hint(p: Progress?, day: Long, n: Int = 1) = Scheduler.review(p, n, false, day)
+        assertEquals(Progress(0, 101, 1, 1), hint(null, 100)); assertTrue(hint(null, 100).unknown)  // a new word comes back on the same day
+        assertEquals(Progress(3, 104, 4, 1), hint(Progress(3, 100, 3), 100))  // stays where it was, but comes back sooner than after 8 days
+        assertEquals(Progress(4, 108, 8, 1), hint(Progress(6, 100, 7), 100))  // no longer mastered
+        assertEquals(Progress(4, 108, 8, 1), hint(Progress(5, 130, 7), 100))  // also if it was not due yet
+        assertEquals(Progress(4, 108, 8, 1), hint(Progress(6, 100, 7), 100, 2))
+        assertEquals(Progress(3, 101, 4, 1), hint(Progress(3, 101, 3), 100))  // never later than planned
+        assertEquals(1, hint(hint(hint(null, 100), 101), 102).misses)  // hints alone do not make a word difficult ...
+        assertEquals(2, hint(hint(null, 100, 2), 101, 2).misses)  // ... two or more at once do, like not knowing it
+        // Choosing the right answer is no hint
+        assertEquals(Progress(3, 108, 4), Quiz.review(Progress(3, 100, 3), QuestionKind.MEANING, true, 100))
+        assertEquals(Progress(6, 190, 4), Quiz.review(Progress(6, 100, 3), QuestionKind.GAP, true, 100))
+    }
+
     @Test fun unknownWordsComeBackFirst() {
         val a1 = words.filter { it.level == Level.A1 }; val day = 20000L
         // Five words were not known in the previous grid, three in an earlier one of the same day; many others are due

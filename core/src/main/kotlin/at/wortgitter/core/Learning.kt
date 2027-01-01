@@ -7,7 +7,7 @@ import kotlin.random.Random
 @Serializable
 data class Progress(
     val box: Int, val dueDay: Long, val seen: Int,
-    /** How often the word was not known, since it was last mastered. As long as this is not 0, it comes back more often. */
+    /** How often the word was not known, since it was last mastered; at least 1 after a hint. As long as this is not 0, it comes back more often. */
     val misses: Int = 0,
 ) {
     val difficult: Boolean get() = misses >= 2
@@ -22,20 +22,28 @@ object Scheduler {
     val MISSED_INTERVALS = listOf(1, 1, 2, 4, 8, 35, 90)
     const val MASTERED_BOX = 5
 
-    fun review(old: Progress?, hintsUsed: Int, revealed: Boolean, today: Long): Progress {
+    /** A hint means that the word is not completely known: it does not move on, is no longer mastered and comes back like a missed one.
+     *  [easy]: answered right, but in a way that proves too little to move on. */
+    fun review(old: Progress?, hintsUsed: Int, revealed: Boolean, today: Long, easy: Boolean = false): Progress {
         // Solved now, after it was not known earlier today: the next review stays tomorrow.
         if (old != null && today < old.dueDay && old.unknown && !revealed && hintsUsed == 0) return old.copy(box = 1, seen = old.seen + 1)
-        // Extra practice before the due day must not push a word further away; only a failure counts.
-        if (old != null && today < old.dueDay && !revealed && hintsUsed <= 1) return old.copy(seen = old.seen + 1)
+        // Extra practice before the due day must not push a word further away; only a failure or a hint counts.
+        if (old != null && today < old.dueDay && !revealed && hintsUsed == 0) return old.copy(seen = old.seen + 1)
         val box = old?.box ?: 0
         val next = when {
             revealed -> 0
-            hintsUsed == 0 -> box + 1
-            hintsUsed == 1 -> box
-            else -> box - 1
+            hintsUsed == 0 -> if (easy) box else box + 1
+            hintsUsed == 1 -> minOf(box, MASTERED_BOX - 1)
+            else -> minOf(box, MASTERED_BOX) - 1
         }.coerceIn(0, INTERVALS.lastIndex)
-        val misses = if (next >= MASTERED_BOX) 0 else (old?.misses ?: 0) + (if (revealed || hintsUsed > 1) 1 else 0)
-        return Progress(next, today + (if (misses > 0) MISSED_INTERVALS else INTERVALS)[next], (old?.seen ?: 0) + 1, misses)
+        val misses = when {
+            revealed || hintsUsed > 1 -> (old?.misses ?: 0) + 1
+            hintsUsed == 1 -> maxOf(old?.misses ?: 0, 1)
+            next >= MASTERED_BOX -> 0
+            else -> old?.misses ?: 0
+        }
+        val due = today + (if (misses > 0) MISSED_INTERVALS else INTERVALS)[next]
+        return Progress(next, if (old != null && today < old.dueDay) minOf(due, old.dueDay) else due, (old?.seen ?: 0) + 1, misses)
     }
 
     /** Reads the format of app version 0.1. */

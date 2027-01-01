@@ -52,5 +52,5 @@ object Quiz {
 
     /** Choosing from four is easier than writing, so it cannot lift a word beyond the second box. */
     fun review(old: Progress?, kind: QuestionKind, right: Boolean, today: Long): Progress =
-        Scheduler.review(old, if (kind == QuestionKind.LISTEN || (old?.box ?: 0) < 2) 0 else 1, !right, today)
+        Scheduler.review(old, 0, !right, today, easy = kind != QuestionKind.LISTEN && (old?.box ?: 0) >= 2)
 }
