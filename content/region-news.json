@@ -6,9 +6,9 @@
   "O": "2027-01-01",
   "S": "2027-01-01",
   "ST": "2027-01-01",
-  "K": "2026-12-30",
-  "T": "2026-12-30",
-  "V": "2026-12-30"
+  "K": "2027-01-01",
+  "T": "2027-01-01",
+  "V": "2027-01-01"
  },
  "regions": {
   "W": {
@@ -313,158 +313,151 @@
    "answer": 2
   },
   "K": {
-   "date": "2026-12-30",
-   "title": "Die Sternsinger sind unterwegs",
-   "url": "https://kaernten.orf.at/stories/3385368/",
+   "date": "2027-01-01",
+   "title": "Volle Ambulanzen in Kärnten",
+   "url": "https://kaernten.orf.at/stories/3385714/",
    "sentences": [
     {
-     "de": "In Kärnten hat die Aktion der Sternsinger begonnen.",
-     "en": "The carol singers' campaign known as Sternsingen has begun in Carinthia.",
-     "ar": "بدأت في كيرنتن حملة «مغنّي النجمة».",
-     "uk": "У Каринтії розпочалася акція колядників зі звіздою.",
-     "id": "Aksi para penyanyi bintang (Sternsinger) sudah dimulai di Kärnten."
+     "de": "In Kärnten sind die Ambulanzen in den Spitälern rund um die Feiertage sehr voll.",
+     "en": "In Carinthia, the hospital outpatient departments are very full around the holidays.",
+     "ar": "في كيرنتن تكون العيادات الخارجية في المستشفيات مزدحمة جدًا في فترة الأعياد.",
+     "uk": "У Каринтії амбулаторні відділення лікарень дуже переповнені в період свят.",
+     "id": "Di Kärnten, unit rawat jalan rumah sakit sangat penuh di sekitar hari-hari libur."
     },
     {
-     "de": "Bis zum 6. Jänner sammeln Kinder Spenden für Menschen in Not.",
-     "en": "Until 6 January, children are collecting donations for people in need.",
-     "ar": "يجمع الأطفال حتى 6 يناير تبرعات للمحتاجين.",
-     "uk": "До 6 січня діти збирають пожертви для людей у біді.",
-     "id": "Sampai 6 Januari, anak-anak mengumpulkan sumbangan untuk orang yang kesusahan."
+     "de": "Viele Menschen kommen, weil die Praxen von ihren Hausärzten geschlossen sind.",
+     "en": "Many people come because their family doctors' practices are closed.",
+     "ar": "يأتي كثير من الناس لأن عيادات أطباء الأسرة لديهم مغلقة.",
+     "uk": "Багато людей приходять, бо кабінети їхніх сімейних лікарів зачинені.",
+     "id": "Banyak orang datang karena tempat praktik dokter keluarga mereka tutup."
     },
     {
-     "de": "In manchen Pfarren singen sie auf Plätzen und kommen nicht zu jedem Haus.",
-     "en": "In some parishes, they sing in public spots and do not visit every house.",
-     "ar": "في بعض الرعايا يغنّون في الساحات ولا يزورون كل بيت.",
-     "uk": "У деяких парафіях вони співають на площах і не заходять до кожного дому.",
-     "id": "Di beberapa paroki, mereka bernyanyi di lapangan dan tidak mendatangi setiap rumah."
+     "de": "Es gibt auch eine Welle von Grippe und Corona, und man wartet länger.",
+     "en": "There is also a wave of flu and coronavirus, and people wait longer.",
+     "ar": "هناك أيضًا موجة من الإنفلونزا وكورونا، وينتظر الناس وقتًا أطول.",
+     "uk": "Також триває хвиля грипу та коронавірусу, і чекати доводиться довше.",
+     "id": "Ada juga gelombang flu dan corona, dan orang harus menunggu lebih lama."
     },
     {
-     "de": "Sternsinger verkleiden sich als die Heiligen Drei Könige.",
-     "en": "Carol singers dress up as the Three Wise Men.",
-     "ar": "يتنكر مغنّو النجمة في زي الملوك الثلاثة.",
-     "uk": "Колядники перевдягаються у трьох королів-волхвів.",
-     "id": "Para Sternsinger berdandan seperti Tiga Raja dari Timur."
+     "de": "In eine Ambulanz im Spital geht man meistens ohne Übernachtung.",
+     "en": "People usually visit a hospital outpatient department without staying overnight.",
+     "ar": "عادةً يزور المرء العيادة الخارجية في المستشفى دون المبيت فيها.",
+     "uk": "В амбулаторне відділення лікарні зазвичай приходять без ночівлі там.",
+     "id": "Orang biasanya datang ke unit rawat jalan rumah sakit tanpa menginap."
     },
     {
-     "de": "Der 6. Jänner ist in Österreich ein Feiertag.",
-     "en": "6 January is a public holiday in Austria.",
-     "ar": "يوم 6 يناير عطلة رسمية في النمسا.",
-     "uk": "6 січня в Австрії є святковим вихідним днем.",
-     "id": "Tanggal 6 Januari adalah hari libur di Austria."
+     "de": "Ein Hausarzt ist bei Krankheiten oft die erste Ansprechperson.",
+     "en": "A family doctor is often the first person to contact in case of illness.",
+     "ar": "طبيب الأسرة هو غالبًا أول من يلجأ إليه المرء عند المرض.",
+     "uk": "Сімейний лікар часто є першим, до кого звертаються у разі хвороби.",
+     "id": "Dokter keluarga sering menjadi orang pertama yang dihubungi saat sakit."
     }
    ],
-   "question": "Für wen sammeln die Kinder Spenden?",
+   "question": "Warum kommen viele Menschen in die Ambulanzen?",
    "options": [
-    "Für Menschen in Not",
-    "Für einen Sportverein",
-    "Für ihre Schule"
-   ],
-   "answer": 0
-  },
-  "T": {
-   "date": "2026-12-30",
-   "title": "Mehr Menschen bekommen Wohnbauförderung",
-   "url": "https://tirol.orf.at/stories/3385454/",
-   "sentences": [
-    {
-     "de": "In Tirol ändert sich ab 1. Jänner die Wohnbauförderung.",
-     "en": "Housing subsidies in Tyrol are changing from 1 January.",
-     "ar": "يتغير دعم الإسكان في تيرول اعتبارًا من 1 يناير.",
-     "uk": "У Тіролі з 1 січня змінюється житлова субсидія.",
-     "id": "Di Tirol, subsidi perumahan berubah mulai 1 Januari."
-    },
-    {
-     "de": "Man darf dann mehr verdienen und trotzdem die Förderung bekommen.",
-     "en": "People will then be able to earn more and still get the subsidy.",
-     "ar": "سيكون بالإمكان عندئذ كسب دخل أعلى والحصول على الدعم رغم ذلك.",
-     "uk": "Тоді можна буде заробляти більше і все одно отримати субсидію.",
-     "id": "Nanti orang boleh berpenghasilan lebih tinggi dan tetap mendapat subsidi."
-    },
-    {
-     "de": "So soll die Hilfe mehr Menschen aus der Mittelschicht erreichen.",
-     "en": "This way, the help is meant to reach more people from the middle class.",
-     "ar": "والهدف أن يصل الدعم إلى عدد أكبر من أبناء الطبقة المتوسطة.",
-     "uk": "Так допомогу мають отримати більше людей із середнього класу.",
-     "id": "Dengan begitu, bantuan diharapkan menjangkau lebih banyak orang kelas menengah."
-    },
-    {
-     "de": "Die Wohnbauförderung ist eine Hilfe vom Bundesland für das Wohnen.",
-     "en": "The housing subsidy is help with housing from the federal state.",
-     "ar": "دعم الإسكان هو مساعدة تقدمها الولاية من أجل السكن.",
-     "uk": "Житлова субсидія — це допомога від федеральної землі на житло.",
-     "id": "Subsidi perumahan adalah bantuan dari negara bagian untuk tempat tinggal."
-    },
-    {
-     "de": "Eine Einkommensgrenze sagt, wie viel man höchstens verdienen darf.",
-     "en": "An income limit says how much you may earn at most.",
-     "ar": "حدّ الدخل يبيّن أقصى مبلغ يُسمح للشخص بكسبه.",
-     "uk": "Межа доходу визначає, скільки щонайбільше можна заробляти.",
-     "id": "Batas penghasilan menyatakan berapa penghasilan paling tinggi yang diperbolehkan."
-    }
-   ],
-   "question": "Was passiert mit den Einkommensgrenzen?",
-   "options": [
-    "Sie bleiben gleich.",
-    "Sie werden höher.",
-    "Sie werden niedriger."
+    "Weil die Ambulanzen neu sind.",
+    "Weil die Hausarztpraxen geschlossen sind.",
+    "Weil es dort ein Fest gibt."
    ],
    "answer": 1
   },
-  "V": {
-   "date": "2026-12-30",
-   "title": "Viele Verkehrsstrafen werden teurer",
-   "url": "https://vorarlberg.orf.at/stories/3385513/",
+  "T": {
+   "date": "2027-01-01",
+   "title": "Ein Bus hilft obdachlosen Menschen",
+   "url": "https://tirol.orf.at/stories/3385626/",
    "sentences": [
     {
-     "de": "Ab 1. Jänner werden in Vorarlberg viele Strafen im Verkehr teurer.",
-     "en": "From 1 January, many traffic fines in Vorarlberg will become more expensive.",
-     "ar": "اعتبارًا من 1 يناير ترتفع قيمة كثير من مخالفات المرور في فورارلبرغ.",
-     "uk": "З 1 січня у Форарльберзі багато штрафів за порушення на дорозі подорожчають.",
-     "id": "Mulai 1 Januari, banyak denda lalu lintas di Vorarlberg menjadi lebih mahal."
+     "de": "In Tirol hilft im Winter der Kältebus Menschen ohne Wohnung.",
+     "en": "In Tyrol, the cold-weather bus helps people without a home in winter.",
+     "ar": "في تيرول تساعد «حافلة البرد» في الشتاء الأشخاص الذين لا مسكن لهم.",
+     "uk": "У Тіролі взимку «холодовий автобус» допомагає людям без житла.",
+     "id": "Di Tirol, bus musim dingin membantu orang tanpa tempat tinggal."
     },
     {
-     "de": "Viele Anonymverfügungen kosten dann doppelt so viel wie bisher.",
-     "en": "Many anonymous penalty notices will then cost twice as much as before.",
-     "ar": "ستبلغ قيمة كثير من إشعارات الغرامة المجهّلة ضعف ما كانت عليه.",
-     "uk": "Багато так званих анонімних постанов про штраф коштуватимуть удвічі більше.",
-     "id": "Banyak surat denda anonim nanti biayanya dua kali lipat dari sebelumnya."
+     "de": "Er sucht jede Nacht nach Obdachlosen und anderen Menschen, die Hilfe brauchen.",
+     "en": "Every night it looks for homeless people and others who need help.",
+     "ar": "تبحث كل ليلة عن المشردين وغيرهم ممن يحتاجون إلى المساعدة.",
+     "uk": "Щоночі він шукає бездомних та інших людей, яким потрібна допомога.",
+     "id": "Setiap malam bus itu mencari tunawisma dan orang lain yang butuh bantuan."
     },
     {
-     "de": "Der Grund: Der Bund macht die Höhe dieser Strafen einheitlich.",
-     "en": "The reason is that the federal government is standardising the amounts of these fines.",
-     "ar": "والسبب أن الحكومة الاتحادية توحّد قيمة هذه الغرامات.",
-     "uk": "Причина в тому, що федерація робить розміри цих штрафів однаковими.",
-     "id": "Alasannya, pemerintah federal menyeragamkan besaran denda ini."
+     "de": "Der Bus reagiert auch auf Anrufe beim Kältetelefon.",
+     "en": "The bus also responds to calls to the cold-weather hotline.",
+     "ar": "وتستجيب الحافلة أيضًا للمكالمات الواردة إلى «هاتف البرد».",
+     "uk": "Автобус також реагує на дзвінки на «холодовий телефон».",
+     "id": "Bus itu juga menanggapi panggilan ke telepon layanan musim dingin."
     },
     {
-     "de": "Eine Anonymverfügung ist eine Strafe, die mit der Post kommt.",
-     "en": "An anonymous penalty notice is a fine that arrives by post.",
-     "ar": "إشعار الغرامة المجهّلة هو غرامة تصل بالبريد.",
-     "uk": "Анонімна постанова — це штраф, який надходить поштою.",
-     "id": "Surat denda anonim adalah denda yang dikirim lewat pos."
+     "de": "Obdachlos bedeutet, dass ein Mensch keine Wohnung hat.",
+     "en": "Homeless means that a person has no place to live.",
+     "ar": "كلمة «مشرد» تعني أن الإنسان ليس لديه مسكن.",
+     "uk": "Бездомний означає, що людина не має житла.",
+     "id": "Tunawisma berarti seseorang tidak punya tempat tinggal."
     },
     {
-     "de": "Meistens bekommt sie die Person, der das Auto gehört.",
-     "en": "It is usually sent to the person who owns the car.",
-     "ar": "وفي الغالب يتلقاها مالك السيارة.",
-     "uk": "Зазвичай її отримує власник автомобіля.",
-     "id": "Biasanya surat itu diterima oleh pemilik mobil."
-    },
-    {
-     "de": "Wenn man rechtzeitig zahlt, gibt es kein weiteres Verfahren.",
-     "en": "If you pay on time, there are no further proceedings.",
-     "ar": "إذا دُفعت الغرامة في الوقت المحدد، فلا تُتخذ إجراءات أخرى.",
-     "uk": "Якщо заплатити вчасно, подальшого провадження не буде.",
-     "id": "Jika dibayar tepat waktu, tidak ada proses hukum lebih lanjut."
+     "de": "Bei großer Kälte ist es gefährlich, im Freien zu schlafen.",
+     "en": "In severe cold it is dangerous to sleep outdoors.",
+     "ar": "من الخطر النوم في العراء عندما يكون البرد شديدًا.",
+     "uk": "У сильний мороз спати просто неба небезпечно.",
+     "id": "Saat cuaca sangat dingin, tidur di luar ruangan itu berbahaya."
     }
    ],
-   "question": "Ab wann werden viele Strafen teurer?",
+   "question": "Wann sucht der Kältebus nach Menschen?",
    "options": [
-    "Ab 1. Jänner",
-    "Ab 1. Mai",
-    "Ab 1. März"
+    "jede Nacht im Winter",
+    "nur am Sonntag",
+    "nur im Sommer"
    ],
    "answer": 0
+  },
+  "V": {
+   "date": "2027-01-01",
+   "title": "Wenig Wasser im Bodensee",
+   "url": "https://vorarlberg.orf.at/stories/3385442/",
+   "sentences": [
+    {
+     "de": "Im Jahr 2026 hatte der Bodensee sehr wenig Wasser.",
+     "en": "In 2026, Lake Constance had very little water.",
+     "ar": "في عام 2026 كانت مياه بحيرة كونستانس قليلة جدًا.",
+     "uk": "У 2026 році в Боденському озері було дуже мало води.",
+     "id": "Pada tahun 2026, Danau Konstanz memiliki sangat sedikit air."
+    },
+    {
+     "de": "Am 30. September zeigte der Pegel in Bregenz nur 256 Zentimeter.",
+     "en": "On 30 September, the water level gauge in Bregenz showed only 256 centimetres.",
+     "ar": "في 30 سبتمبر أشار مقياس منسوب المياه في بريغنتس إلى 256 سنتيمترًا فقط.",
+     "uk": "30 вересня водомірний пост у Брегенці показав лише 256 сантиметрів.",
+     "id": "Pada 30 September, pengukur muka air di Bregenz hanya menunjukkan 256 sentimeter."
+    },
+    {
+     "de": "So wenig war es an einem 30. September seit Beginn der Messungen 1864 noch nie.",
+     "en": "It had never been so low on a 30 September since measurements began in 1864.",
+     "ar": "لم يكن المنسوب بهذا الانخفاض في أي 30 سبتمبر منذ بدء القياسات عام 1864.",
+     "uk": "Такого низького рівня 30 вересня не було ще ніколи від початку вимірювань у 1864 році.",
+     "id": "Sejak pengukuran dimulai tahun 1864, belum pernah serendah itu pada 30 September."
+    },
+    {
+     "de": "Der Bodensee liegt in Österreich, in Deutschland und in der Schweiz.",
+     "en": "Lake Constance lies in Austria, Germany and Switzerland.",
+     "ar": "تقع بحيرة كونستانس في النمسا وألمانيا وسويسرا.",
+     "uk": "Боденське озеро розташоване в Австрії, Німеччині та Швейцарії.",
+     "id": "Danau Konstanz terletak di Austria, Jerman, dan Swiss."
+    },
+    {
+     "de": "Ein Pegel zeigt, wie hoch das Wasser in einem See oder Fluss steht.",
+     "en": "A water gauge shows how high the water is in a lake or river.",
+     "ar": "يوضح مقياس المنسوب مدى ارتفاع الماء في بحيرة أو نهر.",
+     "uk": "Водомірний пост показує, наскільки високо стоїть вода в озері чи річці.",
+     "id": "Pengukur muka air menunjukkan setinggi apa air di danau atau sungai."
+    }
+   ],
+   "question": "Wie viel Wasser hatte der Bodensee im Jahr 2026?",
+   "options": [
+    "gar keines",
+    "sehr viel",
+    "sehr wenig"
+   ],
+   "answer": 2
   }
  }
 }
