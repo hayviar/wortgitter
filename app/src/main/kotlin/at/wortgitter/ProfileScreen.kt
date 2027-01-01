@@ -156,5 +156,6 @@ private fun Ranking(vm: GameViewModel, a: Account, s: Strings) {
             if (!me) ReportButton(vm, "nickname: ${r.name} (${r.uid})", s, s.reportName)
         }
     }
+    Full(s.rankingRule, MaterialTheme.typography.bodySmall, quiet)
     if (vm.profile.nickname.isNotEmpty()) TextButton({ vm.configure(nickname = ""); vm.sync() }) { Text(s.leave) }
 }

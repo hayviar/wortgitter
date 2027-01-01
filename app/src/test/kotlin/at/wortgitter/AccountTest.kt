@@ -45,6 +45,7 @@ class AccountTest {
         assertEquals(listOf("a@example.com en"), cloud.confirmations)
         idle(); assertEquals(listOf("Lena", "Jörg"), vm.ranking!!.map { it.name })
         rule.onNodeWithText(s.leave).performScrollTo()
+        rule.onNodeWithText(s.rankingRule).assertExists(); assertEquals(vm.history.sumOf { it.points }, vm.ranking!!.first().points)
         screenshot("account-2-ranking")
         assertEquals(1, cloud.games("a@example.com").size)
     }
@@ -176,6 +177,14 @@ class AccountTest {
         assertNotNull(vm.account); assertEquals(2, vm.games.size); assertEquals(CloudError.OFFLINE, vm.cloudError)
         cloud.error = null
         vm.sync(); idle(); assertEquals(2, cloud.games("a@example.com").size)
+    }
+
+    @Test fun savingIsAutomatic() {
+        val vm = played(); vm.signUp("a@example.com", "geheim123"); idle(); val saved = { cloud.games("a@example.com").size }
+        vm.newGame(Topic.MIXED); vm.solveAll(); idle(); assertEquals(2, saved())  // when a grid is finished
+        vm.closeGame(); idle(); cloud.error = CloudError.OFFLINE
+        vm.newGame(Topic.MIXED); vm.solveAll(); vm.closeGame(); idle(); assertEquals(2, saved())
+        cloud.error = null; newModel(cloud); idle(); assertEquals(3, saved())  // what was played offline follows when the app is opened again
     }
 
     @Test fun expiredLoginKeepsDataAndNeverLeaksIt() {
