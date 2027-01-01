@@ -113,3 +113,6 @@ The font Sofia Sans is under the SIL Open Font License, see `licenses/`.
 8. **Calendar with points** (asked for on 31 Dec 2026): the week on the home page shows the points of each day; a tap opens a card with the whole month, colours by points,
    the sum of the month and what was done on the chosen day. Grid points can be counted for past days from the saved grids. Rounds are saved since 0.44
    with their right answers (`Profile.rounds`), but not shown yet; older ones only have their day (`roundDays`).
+9. **Germany and Switzerland** (asked for on 1 Jan 2027): one app with a choice of country, not separate apps. First Germany, then Switzerland, once the app does well in Austria.
+   Per country: news sources, regional words, regions, and the exam section. Switzerland also needs ss instead of ß in all texts and grids.
+   Before that: check the legal pages for each country and the terms of the news feeds.
