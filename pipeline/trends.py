@@ -3,7 +3,7 @@
 Sources: X trends for Austria (needs X_BEARER_TOKEN, billed per request by X), ORF news and Google Trends Austria.
 Trends only decide WHICH words are taught. Clues and sentences are original; no posts or headlines are copied.
 With ANTHROPIC_API_KEY, Claude picks new words and writes the entries. Every new word and its sentence are
-checked against two dictionaries (dictionary.py). Without it, words
+checked against two dictionaries (dictionary.py) and for grammar mistakes (languagetool.py). Without it, words
 from content/words.txt that occur in today's headlines are marked as trending.
 New words are also added to content/news-words.txt, which keeps every news word for good.
 If the app has too few short words for its big puzzles, Claude adds some to the same file, a few a day.
@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Literal
 
-import dictionary
+import dictionary, languagetool
 
 ROOT = Path(__file__).resolve().parent.parent
 AUSTRIA_WOEID = 23424750
@@ -144,7 +144,7 @@ def forms(c):
 
 RULES = """- word: dictionary form, one word of 2 to 10 letters with real ä, ö, ü, ß. Nouns capitalised.
 - form: "die ..." plural for nouns, "er/sie present, preterite, perfect" for verbs, comparison for adjectives.
-- definition: easy German, without the word itself.
+- definition: easy German, without the word itself. It starts with a capital letter and ends with a full stop.
 - sentence: an original sentence at the word's level that contains the word once, in exactly the dictionary form, in \
 [square brackets]. It must be generally true or an everyday example. State nothing about real people or the event, and \
 do not copy headlines.
@@ -352,6 +352,18 @@ def text_problem(t, topics):
     headlines = {re.sub(r"\W", "", h).lower() for x in topics for h in x["headlines"]}
     if any(re.sub(r"\W", "", v).lower() in headlines for v in [t.title, *(s.de for s in t.sentences)]):
         return "copies a headline"
+    return grammar_problem(t.title, *(s.de for s in t.sentences), t.question)
+
+
+def tidy(text):
+    """Starts with a capital letter and ends with a full stop, like the built-in definitions."""
+    text = text[:1].upper() + text[1:]
+    return text if not text or re.search(r'[.!?…][“")]?$', text) else text + "."
+
+
+def grammar_problem(*texts):
+    found = [m for t in texts for m in languagetool.mistakes(t)]
+    return f"grammar: {', '.join(found)}" if found else None
 
 
 def build_rows(text, topics, lexicon):
@@ -363,8 +375,9 @@ def build_rows(text, topics, lexicon):
         url = topics[e.topic]["url"].replace("|", "%7C") if known_topic else ""
         cols = [*(getattr(e, f).strip() for f in FIELDS), ", ".join(e.synonyms), e.topic_label.strip(), url,
                 e.uk.strip(), e.sentence_uk.strip(), e.id.strip(), e.sentence_id.strip()]
+        cols[8] = tidy(cols[8])
         cols = dictionary.without_rare_plural(cols)
-        reason = (problem(cols) or dictionary.problem(cols)) if known_topic else "unknown topic"
+        reason = (problem(cols) or dictionary.problem(cols) or grammar_problem(cols[8], cols[9])) if known_topic else "unknown topic"
         if grid_form(e.word) in taken:
             reason = "already known"
         if reason:

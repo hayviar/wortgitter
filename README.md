@@ -8,6 +8,8 @@ Android crossword game for learning German (A1 to B1), with clues in English, Ar
 - `pipeline/dictionary.py`: the daily run checks every new word (does it exist, article, plural, verb and adjective forms) and the spelling of new sentences before
   they are added; what fails is left out and named in the log. Its data, not part of the app: `dictionary.txt.gz` from the [German Wiktionary](https://de.wiktionary.org)
   and `german.dict` from [german-pos-dict](https://github.com/languagetool-org/german-pos-dict) (both CC BY-SA 4.0);
+- `pipeline/languagetool.py`: the daily run also leaves out new sentences with grammar mistakes, found by [LanguageTool](https://languagetool.org) (LGPL 2.1, runs on the
+  GitHub machine, not part of the app). Test of 1 Jan 2027: no real mistake in about 4,600 sentences; of 20 planted mistakes it found 13, so it is a safety net, no proof;
 - Dictionary check of 31 Dec 2026: articles, plurals, verb and adjective forms of all words, and the spelling of all German sentences, were compared with the
   German Wiktionary dump and LanguageTool's `german-pos-dict`. DWDS and Duden allow automated queries only with permission, so they were not used;
 - `content/dialect.txt`: typically Austrian words, everyday speech and dialect by Bundesland, our own sentences. Meanings and regions marked 1 were checked against German Wiktionary (CC BY-SA 4.0); those marked 0 show "not checked yet" in the app until someone from the region confirms them. Phones load this file again after each daily run, so words can be added or corrected without a new app version. Words sent in by users arrive in Firestore under `reports` with `about` = `dialect: word (Bundesland)`; add only checked ones.

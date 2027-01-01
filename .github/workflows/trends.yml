@@ -38,6 +38,15 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r pipeline/requirements.txt
         if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes' || steps.today.outputs.regions != 'yes'
+      - uses: actions/cache@v4
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes' || steps.today.outputs.regions != 'yes'
+        continue-on-error: true
+        with: { path: pipeline/languagetool/build/install, key: "languagetool-${{ hashFiles('pipeline/languagetool/build.gradle', 'pipeline/languagetool/src/**') }}" }
+      - name: Install the grammar checker
+        if: steps.today.outputs.done != 'yes' || steps.today.outputs.grown != 'yes' || steps.today.outputs.regions != 'yes'
+        continue-on-error: true   # without it, sentences are only not checked for grammar
+        timeout-minutes: 5
+        run: test -x pipeline/languagetool/build/install/languagetool/bin/languagetool || gradle -q -p pipeline/languagetool installDist
       - run: python pipeline/trends.py
         if: steps.today.outputs.done != 'yes'
         env:
