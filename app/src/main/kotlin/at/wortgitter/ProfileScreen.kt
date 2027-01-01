@@ -51,6 +51,8 @@ fun ProfileScreen(vm: GameViewModel, s: Strings) = Column(
     }
     FeedbackPanel(vm, s)
     LegalLinks(vm, s, all = true)
+    Text("Wortgitter ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.bodySmall)
 }
 
 /** Everything the app knows about the learner, as a file they choose the place for (GDPR Art. 15 and 20). */

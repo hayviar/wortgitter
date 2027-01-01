@@ -84,6 +84,7 @@ Without a key, only known words that occur in the headlines are marked as trendi
 - Planned with the Google Play version: a "Support Wortgitter" button on the profile page with three voluntary one-time amounts, paid through
   Google Play (no PayPal or Ko-fi link in the app, no pop-ups, nothing locked). First clear up tax and business registration, and add payments to
   the privacy policy and Impressum.
+- Version: the first public release is 1.0; then 1.0.1 for fixes and 1.1 for new features. `versionCode` always goes up by one and is never reset.
 
 ## Ideas after the first release
 

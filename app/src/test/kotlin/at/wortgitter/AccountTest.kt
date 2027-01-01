@@ -113,6 +113,7 @@ class AccountTest {
     @Test fun noLegalLinksWithoutAddress() {
         val vm = newModel(cloud); vm.configure(AppLanguage.DE, ClueLanguage.EN, Level.A1); rule.setContent { WortgitterApp(vm) {} }
         rule.onNode(hasText(German.profile) and isSelectable()).performClick(); rule.onNodeWithText(German.imprint).assertDoesNotExist()
+        rule.onNodeWithText("Wortgitter ${BuildConfig.VERSION_NAME}").performScrollTo().assertIsDisplayed(); idle(); screenshot("profile-version")
     }
 
     @Test fun confirmationEmail() {
