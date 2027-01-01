@@ -15,6 +15,14 @@ class Tests(unittest.TestCase):
                   row("heuer", "other", "", "Adverb")]:
             self.assertIsNone(dictionary.problem(r), r)
 
+    def test_plurals_that_nobody_uses_are_left_out(self):
+        fixed = lambda *r: dictionary.without_rare_plural(row(*r))[4]
+        self.assertEqual("kein Plural üblich", fixed("Abwehr", "noun", "die", "die Abwehren"))
+        self.assertEqual("die Häuser", fixed("Haus", "noun", "das", "die Häuser"))
+        self.assertEqual("die Eltern (nur Plural)", fixed("Eltern", "noun", "die", "die Eltern (nur Plural)"))
+        rows = [l.split("|") for n in ("words", "news-words") for l in trends.rows_of(trends.ROOT / f"content/{n}.txt")]
+        self.assertEqual([], [r[0] for r in rows if dictionary.without_rare_plural(r) != r])
+
     def test_mistakes_are_found(self):
         for expected, r in [("article", row("Haus", "noun", "der", "die Häuser")), ("plural", row("Haus", "noun", "das", "die Hause")), ("plural", row("Dienstplan", "noun", "der", "die Dienstplans")),
                             ("not in", row("Hauss", "noun", "das", "die Hausse")), ("not in", row("laufern", "verb", "", "lauft, lief, hat gelauft")),

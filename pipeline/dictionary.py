@@ -179,6 +179,14 @@ def adjective_problem(word, form):
             return f"form {', '.join(sorted(m))}, dictionary: {', '.join(sorted(right - NONE)) or 'none'}"
 
 
+def without_rare_plural(cols):
+    """Where the Wiktionary says that a noun has no plural, german.dict may still list one that nobody uses (die Abwehren)."""
+    plurals = wiktionary().get(cols[0], {}).get("n", [set(), set()])[1]
+    if cols[2] == "noun" and plurals and plurals <= NONE and re.fullmatch(rf"die {WORD}+", cols[4]):
+        return [*cols[:4], "kein Plural üblich", *cols[5:]]
+    return cols
+
+
 def problem(cols):
     """What is wrong with a row of words.txt, or None."""
     word, kind, article, form = cols[0], cols[2], cols[3], cols[4]

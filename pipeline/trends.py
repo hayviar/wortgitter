@@ -363,6 +363,7 @@ def build_rows(text, topics, lexicon):
         url = topics[e.topic]["url"].replace("|", "%7C") if known_topic else ""
         cols = [*(getattr(e, f).strip() for f in FIELDS), ", ".join(e.synonyms), e.topic_label.strip(), url,
                 e.uk.strip(), e.sentence_uk.strip(), e.id.strip(), e.sentence_id.strip()]
+        cols = dictionary.without_rare_plural(cols)
         reason = (problem(cols) or dictionary.problem(cols)) if known_topic else "unknown topic"
         if grid_form(e.word) in taken:
             reason = "already known"
