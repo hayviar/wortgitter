@@ -7,7 +7,7 @@ import kotlin.random.Random
 @Serializable
 data class Progress(
     val box: Int, val dueDay: Long, val seen: Int,
-    /** How often the word was not known, since it last reached [Scheduler.EASY_BOX]. */
+    /** How often the word was not known, since it was last mastered. As long as this is not 0, it comes back more often. */
     val misses: Int = 0,
 ) {
     val difficult: Boolean get() = misses >= 2
@@ -18,9 +18,9 @@ data class Progress(
 object Scheduler {
     /** Days until the next review for each box. */
     val INTERVALS = listOf(1, 2, 4, 8, 16, 35, 90)
+    /** The same for a word that was not known: five right answers on different days until it is mastered, soon after one another. */
+    val MISSED_INTERVALS = listOf(1, 1, 2, 4, 8, 35, 90)
     const val MASTERED_BOX = 5
-    /** Here a word stops being difficult. */
-    const val EASY_BOX = 3
 
     fun review(old: Progress?, hintsUsed: Int, revealed: Boolean, today: Long): Progress {
         // Solved now, after it was not known earlier today: the next review stays tomorrow.
@@ -34,8 +34,8 @@ object Scheduler {
             hintsUsed == 1 -> box
             else -> box - 1
         }.coerceIn(0, INTERVALS.lastIndex)
-        val misses = if (next >= EASY_BOX) 0 else (old?.misses ?: 0) + (if (revealed || hintsUsed > 1) 1 else 0)
-        return Progress(next, today + INTERVALS[next], (old?.seen ?: 0) + 1, misses)
+        val misses = if (next >= MASTERED_BOX) 0 else (old?.misses ?: 0) + (if (revealed || hintsUsed > 1) 1 else 0)
+        return Progress(next, today + (if (misses > 0) MISSED_INTERVALS else INTERVALS)[next], (old?.seen ?: 0) + 1, misses)
     }
 
     /** Reads the format of app version 0.1. */
@@ -95,7 +95,7 @@ object ExamWords {
 
 object Planner {
     /**
-     * Every word that may be in a big puzzle, with how much it is wanted: not known the last time, then due for review, then in the
+     * Every word that may be in a big puzzle, with how much it is wanted: not known the last time, then due for review (missed ones first), then in the
      * news, then other words already met, then new ones. Words of the last big puzzles ([avoid]) count against a layout.
      */
     fun wanted(lexicon: List<Word>, trending: List<Word>, progress: Map<String, Progress>, level: Level, today: Long, avoid: Set<String> = emptySet()): Map<String, Int> =
@@ -103,7 +103,7 @@ object Planner {
             w.answer to when {
                 progress[w.text]?.let { it.unknown && (it.dueDay <= today || w.text !in avoid) } == true -> 12
                 w.text in avoid -> -8
-                (progress[w.text]?.dueDay ?: Long.MAX_VALUE) <= today -> 9
+                (progress[w.text]?.dueDay ?: Long.MAX_VALUE) <= today -> if (progress.getValue(w.text).misses > 0) 11 else 9
                 w.trendTopic != null -> 3
                 w.text in progress -> 2
                 else -> 1
@@ -117,7 +117,8 @@ object Planner {
     ): List<Word> = choose(lexicon.filter { it.text in words }, emptyList(), progress, level, today, round, avoid, count, 0, harder = true)
 
     /**
-     * Words for one grid: first those not known the last time (except from the previous grid), then other due reviews. One place in nine
+     * Words for one grid: first those not known the last time (except from the previous grid), then due ones that were missed
+     * and are not mastered yet, then other due reviews. One place in nine
      * stays for a new word; the rest is only filled with new ones if there is nothing to repeat. News grids keep 30 % for new words.
      * When neither is left, already known words are practised again. [round] varies the choice between grids of one day;
      * [avoid] holds the words of the previous grid.
@@ -143,7 +144,7 @@ object Planner {
         // A trend word one level above the learner's is still fine; more than that is not.
         fun allowed(w: Word) = harder || w.level.ordinal <= level.ordinal + (if (w.trendTopic != null) 1 else 0)
         val due = all.filter { w -> progress[w.text]?.let { it.dueDay <= today || (it.unknown && w.text !in avoid) } == true }
-            .sortedWith(compareBy({ !progress.getValue(it.text).unknown }, { !progress.getValue(it.text).difficult }, { progress.getValue(it.text).dueDay }))
+            .sortedWith(compareBy({ !progress.getValue(it.text).unknown }, { -progress.getValue(it.text).misses }, { progress.getValue(it.text).dueDay }))
         val (newTrend, newBase) = all.filter { it.text !in progress && allowed(it) }.partition { it.answer in trendTexts }
         val fresh = newTrend.take(maxTrending) + newBase.shuffled(rnd).sortedBy { if (it.level <= level) level.ordinal - it.level.ordinal else 10 + it.level.ordinal }
         val dueShare = minOf(due.size, maxOf(repeats, count - fresh.size))

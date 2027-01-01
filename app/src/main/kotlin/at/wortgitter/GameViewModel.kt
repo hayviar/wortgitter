@@ -498,7 +498,7 @@ class GameViewModel(
         val right = article == w.article
         if (!right) profile.progress[w.text]?.let {
             saveProfile(profile.copy(progress = profile.progress +
-                (w.text to it.copy(box = (it.box - 1).coerceAtLeast(0), dueDay = today + 1, seen = it.seen + 1))))
+                (w.text to it.copy(box = (it.box - 1).coerceAtLeast(0), dueDay = today + 1, seen = it.seen + 1, misses = maxOf(it.misses, 1)))))
         }
         return right
     }

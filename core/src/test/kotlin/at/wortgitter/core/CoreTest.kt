@@ -48,8 +48,8 @@ class CoreTest {
     @Test fun difficultWords() {
         var p = Scheduler.review(null, 0, true, 1); assertFalse(p.difficult)
         p = Scheduler.review(p, 0, true, 1); assertTrue(p.difficult)
-        for (i in 1..2) { p = Scheduler.review(p, 0, false, p.dueDay); assertTrue(p.difficult) }
-        p = Scheduler.review(p, 0, false, p.dueDay); assertEquals(3, p.box); assertFalse(p.difficult)
+        for (i in 1..4) { p = Scheduler.review(p, 0, false, p.dueDay); assertTrue(p.difficult) }
+        p = Scheduler.review(p, 0, false, p.dueDay); assertEquals(Scheduler.MASTERED_BOX, p.box); assertFalse(p.difficult)
         assertEquals(1, Scheduler.review(p, 0, true, p.dueDay).misses)
         assertEquals(Progress(2, 5, 7), SaveJson.decodeFromString<Progress>("""{"box":2,"dueDay":5,"seen":7}"""))  // saved before 0.21
     }
@@ -162,6 +162,20 @@ class CoreTest {
         val few = Planner.pick(words, trend, progress.entries.take(4).associate { it.toPair() }, Level.A1, 101); assertEquals(4, few.count { it.text in progress }); assertEquals(2, few.count { it.trendTopic != null })
         val b1 = words.filter { it.level == Level.B1 }.map { it.copy(trendTopic = "x") }
         assertTrue(Planner.pick(words, b1, emptyMap(), Level.A1, 1).none { it.level == Level.B1 })
+    }
+
+    @Test fun missedWordsComeBackUntilTheyAreMastered() {
+        fun days(first: Progress): List<Long> { var p = first; return List(7) { p.dueDay.also { d -> p = Scheduler.review(p, 0, false, d) } } }
+        assertEquals(listOf(1L, 2, 4, 8, 16, 51, 141), days(Scheduler.review(null, 0, true, 0)))  // not known on day 0
+        assertEquals(listOf(2L, 6, 14, 30, 65, 155, 245), days(Scheduler.review(null, 0, false, 0)))  // known at once
+        // A mistake on the way starts again
+        var p = Scheduler.review(null, 0, true, 0); repeat(3) { p = Scheduler.review(p, 0, false, p.dueDay) }
+        assertEquals(Progress(0, p.dueDay + 1, 5, 2), Scheduler.review(p, 0, true, p.dueDay))
+        // Solved once, it still comes before words that were never a problem, even if those have waited longer
+        val a1 = words.filter { it.level == Level.A1 }; val missed = a1.take(4).map { it.text }.toSet()
+        val progress = a1.drop(4).take(30).associate { it.text to Progress(2, 50, 3) } + missed.associateWith { Progress(1, 100, 2, 1) }
+        assertTrue(Planner.pick(words, emptyList(), progress, Level.A1, 100).map { it.text }.containsAll(missed))
+        val wanted = Planner.wanted(words, emptyList(), progress, Level.A1, 100); assertEquals(listOf(11, 9), listOf(a1[0], a1[10]).map { wanted.getValue(it.answer) })
     }
 
     @Test fun unknownWordsComeBackFirst() {
