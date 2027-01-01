@@ -3,9 +3,9 @@
   "W": "2026-12-31",
   "N": "2026-12-31",
   "B": "2026-12-31",
-  "O": "2026-12-30",
-  "S": "2026-12-30",
-  "ST": "2026-12-30",
+  "O": "2027-01-01",
+  "S": "2027-01-01",
+  "ST": "2027-01-01",
   "K": "2026-12-30",
   "T": "2026-12-30",
   "V": "2026-12-30"
@@ -166,158 +166,151 @@
    "answer": 0
   },
   "O": {
-   "date": "2026-12-30",
-   "title": "Die Sternsinger sind unterwegs",
-   "url": "https://ooe.orf.at/stories/3385406/",
+   "date": "2027-01-01",
+   "title": "Sechs Jahre Volksschule: Test auch in Linz",
+   "url": "https://ooe.orf.at/stories/3385638/",
    "sentences": [
     {
-     "de": "In Oberösterreich sind wieder die Sternsinger unterwegs.",
-     "en": "The carol singers known as Sternsinger are out again in Upper Austria.",
-     "ar": "عاد منشدو النجمة إلى التجوال في النمسا العليا.",
-     "uk": "У Верхній Австрії знову ходять колядники зі звіздою.",
-     "id": "Di Austria Hulu, para penyanyi bintang (Sternsinger) kembali berkeliling."
+     "de": "In Österreich startet ein Schulversuch mit sechs Jahren Volksschule.",
+     "en": "A school trial with six years of primary school is starting in Austria.",
+     "ar": "تبدأ في النمسا تجربة مدرسية بمدرسة ابتدائية مدتها ست سنوات.",
+     "uk": "В Австрії стартує шкільний експеримент із шестирічною початковою школою.",
+     "id": "Di Austria dimulai uji coba sekolah dengan sekolah dasar selama enam tahun."
     },
     {
-     "de": "Mehr als 16.000 Kinder und junge Leute machen mit.",
-     "en": "More than 16,000 children and young people are taking part.",
-     "ar": "يشارك في ذلك أكثر من 16,000 من الأطفال والشباب.",
-     "uk": "Участь беруть понад 16 000 дітей і молодих людей.",
-     "id": "Lebih dari 16.000 anak dan remaja ikut serta."
+     "de": "Er beginnt im Schuljahr 2027/28 an zehn Standorten.",
+     "en": "It begins in the 2027/28 school year at ten locations.",
+     "ar": "تبدأ التجربة في العام الدراسي 2027/28 في عشرة مواقع.",
+     "uk": "Він починається у 2027/28 навчальному році в десяти місцях.",
+     "id": "Uji coba ini dimulai pada tahun ajaran 2027/28 di sepuluh lokasi."
     },
     {
-     "de": "Manche Pfarren probieren auch andere Wege als den Besuch an der Haustür.",
-     "en": "Some parishes are also trying other ways than visiting people at their front door.",
-     "ar": "تجرّب بعض الرعايا أيضًا طرقًا أخرى غير زيارة الناس عند أبواب بيوتهم.",
-     "uk": "Деякі парафії пробують також інші способи, крім візитів до дверей осель.",
-     "id": "Beberapa paroki juga mencoba cara lain selain berkunjung ke pintu rumah."
+     "de": "Auch eine Schule in Linz macht dabei mit.",
+     "en": "A school in Linz is also taking part.",
+     "ar": "وتشارك فيها أيضًا مدرسة في لينتس.",
+     "uk": "Одна школа в Лінці також бере в ньому участь.",
+     "id": "Sebuah sekolah di Linz juga ikut serta."
     },
     {
-     "de": "Sternsinger verkleiden sich meist als die Heiligen Drei Könige.",
-     "en": "Sternsinger usually dress up as the Three Kings.",
-     "ar": "يتنكّر منشدو النجمة عادةً في زيّ الملوك المجوس الثلاثة.",
-     "uk": "Колядники зазвичай перевдягаються в Трьох Царів.",
-     "id": "Para Sternsinger biasanya berkostum sebagai Tiga Raja dari Timur."
+     "de": "Normalerweise dauert die Volksschule in Österreich vier Jahre.",
+     "en": "Normally, primary school in Austria lasts four years.",
+     "ar": "عادةً تستمر المدرسة الابتدائية في النمسا أربع سنوات.",
+     "uk": "Зазвичай початкова школа в Австрії триває чотири роки.",
+     "id": "Biasanya sekolah dasar di Austria berlangsung empat tahun."
     },
     {
-     "de": "Sie singen, bringen einen Segen und sammeln Spenden.",
-     "en": "They sing, bring a blessing and collect donations.",
-     "ar": "فهم ينشدون ويحملون البركة ويجمعون التبرعات.",
-     "uk": "Вони співають, несуть благословення та збирають пожертви.",
-     "id": "Mereka bernyanyi, membawa berkat, dan mengumpulkan sumbangan."
+     "de": "Bei einem Schulversuch probiert man etwas Neues in der Schule aus.",
+     "en": "In a school trial, something new is tried out at school.",
+     "ar": "في التجربة المدرسية يتم اختبار شيء جديد في المدرسة.",
+     "uk": "Під час шкільного експерименту в школі випробовують щось нове.",
+     "id": "Dalam uji coba sekolah, sesuatu yang baru dicoba di sekolah."
     }
    ],
-   "question": "Als wer verkleiden sich die Sternsinger meist?",
+   "question": "Wie lange dauert die Volksschule im Schulversuch?",
    "options": [
-    "Als Nikolaus",
-    "Als Rauchfangkehrer",
-    "Als die Heiligen Drei Könige"
+    "Sechs Jahre",
+    "Vier Jahre",
+    "Zehn Jahre"
    ],
-   "answer": 2
+   "answer": 0
   },
   "S": {
-   "date": "2026-12-30",
-   "title": "Wieder mehr Wasser in der Erde",
-   "url": "https://salzburg.orf.at/stories/3385515/",
+   "date": "2027-01-01",
+   "title": "Viel mehr Menschen fahren mit dem Rufbus",
+   "url": "https://salzburg.orf.at/stories/3385716/",
    "sentences": [
     {
-     "de": "Zu Weihnachten gab es in Salzburg viel Niederschlag.",
-     "en": "There was a lot of precipitation in Salzburg at Christmas.",
-     "ar": "هطلت في سالزبورغ أمطار وثلوج كثيرة في عيد الميلاد.",
-     "uk": "На Різдво в Зальцбурзі випало багато опадів.",
-     "id": "Saat Natal, curah hujan dan salju di Salzburg tinggi."
+     "de": "In Salzburg nutzen viel mehr Menschen den Rufbus.",
+     "en": "In Salzburg, many more people are using the on-demand bus.",
+     "ar": "في سالزبورغ يستخدم عدد أكبر بكثير من الناس الحافلة عند الطلب.",
+     "uk": "У Зальцбурзі набагато більше людей користуються автобусом на виклик.",
+     "id": "Di Salzburg, jauh lebih banyak orang menggunakan bus panggilan."
     },
     {
-     "de": "Das hilft der Versorgung mit Wasser, zum Teil erholt sich das Grundwasser.",
-     "en": "This helps the water supply, and in places the groundwater is recovering.",
-     "ar": "هذا يفيد إمدادات المياه، وتتعافى المياه الجوفية في بعض المناطق.",
-     "uk": "Це допомагає водопостачанню, подекуди відновлюються ґрунтові води.",
-     "id": "Hal ini membantu pasokan air, dan di sebagian daerah air tanah mulai pulih."
+     "de": "Im letzten Jahr gab es über 130.000 Fahrgäste, also doppelt so viele wie davor.",
+     "en": "Last year there were over 130,000 passengers, twice as many as before.",
+     "ar": "في العام الماضي بلغ عدد الركاب أكثر من 130 ألفًا، أي ضعف العدد السابق.",
+     "uk": "Минулого року було понад 130 000 пасажирів, тобто вдвічі більше, ніж раніше.",
+     "id": "Tahun lalu ada lebih dari 130.000 penumpang, dua kali lipat dari sebelumnya."
     },
     {
-     "de": "Die Folgen der trockenen Monate sind aber noch nicht vorbei.",
-     "en": "But the effects of the dry months are not over yet.",
-     "ar": "لكنّ آثار أشهر الجفاف لم تنتهِ بعد.",
-     "uk": "Але наслідки посушливих місяців ще не минули.",
-     "id": "Namun, dampak bulan-bulan kering belum berakhir."
+     "de": "Seit Mitte Dezember fahren auch in weiteren Gebieten Shuttlebusse.",
+     "en": "Since mid-December, shuttle buses have been running in more areas too.",
+     "ar": "ومنذ منتصف ديسمبر تعمل حافلات النقل المكوكية في مناطق إضافية أيضًا.",
+     "uk": "Із середини грудня шатли курсують і в інших районах.",
+     "id": "Sejak pertengahan Desember, bus antar-jemput juga beroperasi di wilayah lain."
     },
     {
-     "de": "Niederschlag ist zum Beispiel Regen oder Schnee.",
-     "en": "Precipitation is, for example, rain or snow.",
-     "ar": "الهطول هو مثلًا المطر أو الثلج.",
-     "uk": "Опади — це, наприклад, дощ або сніг.",
-     "id": "Presipitasi adalah, misalnya, hujan atau salju."
+     "de": "Einen Rufbus muss man meistens vor der Fahrt bestellen.",
+     "en": "You usually have to book an on-demand bus before the trip.",
+     "ar": "يجب عادةً طلب الحافلة عند الطلب قبل الرحلة.",
+     "uk": "Автобус на виклик зазвичай треба замовити перед поїздкою.",
+     "id": "Bus panggilan biasanya harus dipesan sebelum perjalanan."
     },
     {
-     "de": "Grundwasser ist Wasser, das sich unter der Erde befindet.",
-     "en": "Groundwater is water that is located under the ground.",
-     "ar": "المياه الجوفية هي المياه الموجودة تحت الأرض.",
-     "uk": "Ґрунтові води — це вода, що міститься під землею.",
-     "id": "Air tanah adalah air yang berada di bawah permukaan tanah."
-    },
-    {
-     "de": "Es ist in Österreich sehr wichtig für das Trinkwasser.",
-     "en": "It is very important for drinking water in Austria.",
-     "ar": "وهي مهمة جدًا لمياه الشرب في النمسا.",
-     "uk": "Вони дуже важливі для питної води в Австрії.",
-     "id": "Air tanah sangat penting untuk air minum di Austria."
+     "de": "Solche Busse helfen vor allem dort, wo nur selten ein Bus fährt.",
+     "en": "Such buses help especially where a regular bus only comes rarely.",
+     "ar": "تفيد هذه الحافلات خاصةً في الأماكن التي نادرًا ما تمر بها حافلة.",
+     "uk": "Такі автобуси допомагають передусім там, де звичайний автобус ходить рідко.",
+     "id": "Bus seperti ini membantu terutama di tempat yang jarang dilalui bus."
     }
    ],
-   "question": "Was ist Grundwasser?",
+   "question": "Wie haben sich die Fahrgastzahlen beim Rufbus verändert?",
    "options": [
-    "Wasser im Meer",
-    "Wasser in den Wolken",
-    "Wasser unter der Erde"
+    "Sie haben sich verdoppelt.",
+    "Sie sind gesunken.",
+    "Sie sind gleich geblieben."
    ],
-   "answer": 2
+   "answer": 0
   },
   "ST": {
-   "date": "2026-12-30",
-   "title": "Viel Müll rund um die Feiertage",
-   "url": "https://steiermark.orf.at/stories/3385363/",
+   "date": "2027-01-01",
+   "title": "Neue Regeln für Autofahrer 2027",
+   "url": "https://steiermark.orf.at/stories/3385614/",
    "sentences": [
     {
-     "de": "In der Steiermark gibt es rund um die Feiertage besonders viel Müll.",
-     "en": "In Styria there is an especially large amount of waste around the holidays.",
-     "ar": "تكثر النفايات بشكل خاص في ستيريا خلال فترة الأعياد.",
-     "uk": "У Штирії під час свят накопичується особливо багато сміття.",
-     "id": "Di Steiermark, sampah sangat banyak pada masa sekitar hari raya."
+     "de": "Im Jahr 2027 ändert sich einiges für Menschen, die Auto fahren.",
+     "en": "In 2027, several things change for people who drive cars.",
+     "ar": "في عام 2027 تتغير عدة أمور بالنسبة لسائقي السيارات.",
+     "uk": "У 2027 році для водіїв дещо змінюється.",
+     "id": "Pada tahun 2027, ada beberapa perubahan bagi pengendara mobil."
     },
     {
-     "de": "Eine Entsorgungsfirma erwartet etwa 20 Prozent mehr Abfall.",
-     "en": "A waste disposal company expects about 20 percent more waste.",
-     "ar": "تتوقع شركة لتصريف النفايات زيادة في النفايات بنحو 20 بالمئة.",
-     "uk": "Компанія з вивезення відходів очікує приблизно на 20 відсотків більше сміття.",
-     "id": "Sebuah perusahaan pengelola sampah memperkirakan sampah bertambah sekitar 20 persen."
+     "de": "Die Autobahnvignette gibt es dann nur mehr digital.",
+     "en": "The motorway vignette will then only be available in digital form.",
+     "ar": "ستتوفر عندئذٍ ملصقة رسوم الطريق السريع بشكل رقمي فقط.",
+     "uk": "Віньєтка для автобану тоді буде лише цифровою.",
+     "id": "Vinyet jalan tol nantinya hanya tersedia dalam bentuk digital."
     },
     {
-     "de": "Die Firma erinnert daran, den Müll zu trennen.",
-     "en": "The company is reminding people to separate their waste.",
-     "ar": "وتذكّر الشركة بضرورة فرز النفايات.",
-     "uk": "Компанія нагадує, що сміття треба сортувати.",
-     "id": "Perusahaan itu mengingatkan agar sampah dipilah."
+     "de": "Neue Autos brauchen ihr erstes Pickerl erst später als bisher.",
+     "en": "New cars will need their first inspection sticker later than before.",
+     "ar": "ستحتاج السيارات الجديدة إلى أول ملصق فحص فني في وقت متأخر عن السابق.",
+     "uk": "Новим авто перший «пікерль» про техогляд буде потрібен пізніше, ніж досі.",
+     "id": "Mobil baru baru memerlukan stiker inspeksi pertamanya lebih lambat dari sebelumnya."
     },
     {
-     "de": "Beim Trennen kommen verschiedene Abfälle in verschiedene Behälter.",
-     "en": "When separating waste, different kinds go into different bins.",
-     "ar": "عند الفرز توضع الأنواع المختلفة من النفايات في حاويات مختلفة.",
-     "uk": "Під час сортування різні відходи кладуть у різні контейнери.",
-     "id": "Saat memilah, jenis sampah yang berbeda dimasukkan ke wadah yang berbeda."
+     "de": "Auch die Strafen an Kreuzungen mit Ampeln werden geändert.",
+     "en": "The penalties at junctions with traffic lights are also being changed.",
+     "ar": "كما ستتغير الغرامات عند التقاطعات التي فيها إشارات ضوئية.",
+     "uk": "Також змінюються штрафи на перехрестях зі світлофорами.",
+     "id": "Denda di persimpangan berlampu lalu lintas juga diubah."
     },
     {
-     "de": "Aus altem Papier und Glas kann man neue Dinge machen.",
-     "en": "New things can be made from old paper and glass.",
-     "ar": "يمكن صنع أشياء جديدة من الورق والزجاج المستعمل.",
-     "uk": "Зі старого паперу та скла можна виготовляти нові речі.",
-     "id": "Kertas dan kaca bekas bisa dibuat menjadi barang baru."
+     "de": "Das Pickerl zeigt, dass ein Auto technisch geprüft wurde.",
+     "en": "The sticker shows that a car has had a technical inspection.",
+     "ar": "يدل ملصق الفحص على أن السيارة خضعت لفحص فني.",
+     "uk": "«Пікерль» показує, що автомобіль пройшов технічну перевірку.",
+     "id": "Stiker itu menunjukkan bahwa sebuah mobil sudah diperiksa secara teknis."
     }
    ],
-   "question": "Woran erinnert die Firma?",
+   "question": "Wie gibt es die Autobahnvignette im Jahr 2027?",
    "options": [
-    "Den Müll zu Hause zu lassen",
-    "Den Müll zu trennen",
-    "Den Müll zu verbrennen"
+    "Gar nicht mehr",
+    "Nur auf Papier",
+    "Nur digital"
    ],
-   "answer": 1
+   "answer": 2
   },
   "K": {
    "date": "2026-12-30",

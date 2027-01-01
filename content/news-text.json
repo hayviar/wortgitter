@@ -1,56 +1,56 @@
 {
- "date": "2026-12-31",
- "title": "Weniger aktive Klimatickets",
- "url": "https://orf.at/stories/3452399/",
+ "date": "2027-01-01",
+ "title": "Willkommen, 2027!",
+ "url": "https://orf.at/stories/3452497/",
  "sentences": [
   {
-   "de": "Die Zahl der aktiven Klimatickets ist kleiner geworden.",
-   "en": "The number of active Klimatickets has become smaller.",
-   "ar": "انخفض عدد تذاكر المناخ (Klimaticket) السارية.",
-   "uk": "Кількість активних кліматичних квитків (Klimaticket) зменшилася.",
-   "id": "Jumlah Klimaticket (tiket iklim) yang aktif telah berkurang."
+   "de": "Österreich hat das neue Jahr 2027 begrüßt.",
+   "en": "Austria has welcomed the new year 2027.",
+   "ar": "استقبلت النمسا العام الجديد 2027.",
+   "uk": "Австрія зустріла новий 2027 рік.",
+   "id": "Austria telah menyambut tahun baru 2027."
   },
   {
-   "de": "Das Klimaticket ist eine Fahrkarte für öffentliche Verkehrsmittel.",
-   "en": "The Klimaticket is a ticket for public transport.",
-   "ar": "تذكرة المناخ هي تذكرة لوسائل النقل العام.",
-   "uk": "Klimaticket — це проїзний квиток на громадський транспорт.",
-   "id": "Klimaticket adalah tiket untuk transportasi umum."
+   "de": "Auch in der ganzen Welt haben Menschen das neue Jahr begrüßt.",
+   "en": "People all over the world have also welcomed the new year.",
+   "ar": "كما استقبل الناس في جميع أنحاء العالم العام الجديد.",
+   "uk": "Люди в усьому світі також зустріли новий рік.",
+   "id": "Orang-orang di seluruh dunia juga telah menyambut tahun baru."
   },
   {
-   "de": "Öffentliche Verkehrsmittel sind zum Beispiel Zug, Bus und Straßenbahn.",
-   "en": "Public transport includes, for example, trains, buses and trams.",
-   "ar": "وسائل النقل العام هي مثلاً القطار والحافلة والترام.",
-   "uk": "Громадський транспорт — це, наприклад, поїзд, автобус і трамвай.",
-   "id": "Transportasi umum misalnya kereta, bus, dan trem."
+   "de": "Der letzte Tag im Jahr heißt in Österreich Silvester.",
+   "en": "In Austria, the last day of the year is called Silvester.",
+   "ar": "يُسمّى اليوم الأخير من السنة في النمسا «سيلفستر».",
+   "uk": "Останній день року в Австрії називається Сильвестр.",
+   "id": "Di Austria, hari terakhir dalam setahun disebut Silvester."
   },
   {
-   "de": "Ein Klimaticket gilt normalerweise ein Jahr lang.",
-   "en": "A Klimaticket is usually valid for one year.",
-   "ar": "تكون تذكرة المناخ صالحة عادةً لمدة سنة.",
-   "uk": "Зазвичай Klimaticket діє один рік.",
-   "id": "Klimaticket biasanya berlaku selama satu tahun."
+   "de": "Um Mitternacht hören viele Menschen den Donauwalzer.",
+   "en": "At midnight, many people listen to the Blue Danube Waltz.",
+   "ar": "في منتصف الليل يستمع كثير من الناس إلى فالس الدانوب الأزرق.",
+   "uk": "Опівночі багато людей слухають вальс «На прекрасному блакитному Дунаї».",
+   "id": "Pada tengah malam, banyak orang mendengarkan waltz Danube Biru."
   },
   {
-   "de": "Es gibt Klimatickets für ganz Österreich und für einzelne Regionen.",
-   "en": "There are Klimatickets for all of Austria and for individual regions.",
-   "ar": "توجد تذاكر مناخ لكل النمسا وأخرى لمناطق معينة.",
-   "uk": "Є кліматичні квитки для всієї Австрії та для окремих регіонів.",
-   "id": "Ada Klimaticket untuk seluruh Austria dan untuk wilayah tertentu."
+   "de": "Der 1. Jänner heißt Neujahr und ist ein Feiertag.",
+   "en": "January 1 is called New Year's Day and is a public holiday.",
+   "ar": "يُسمّى الأول من يناير يوم رأس السنة، وهو عطلة رسمية.",
+   "uk": "1 січня називається Новим роком, і це святковий день.",
+   "id": "Tanggal 1 Januari disebut Hari Tahun Baru dan merupakan hari libur."
   },
   {
-   "de": "Vor dem Kauf kann man die Preise gut vergleichen.",
-   "en": "Before buying, you can easily compare the prices.",
-   "ar": "يمكن مقارنة الأسعار جيداً قبل الشراء.",
-   "uk": "Перед покупкою можна добре порівняти ціни.",
-   "id": "Sebelum membeli, orang bisa membandingkan harganya dengan baik."
+   "de": "Zum Jahreswechsel sagt man oft: „Ein gutes neues Jahr!“",
+   "en": "At the turn of the year, people often say: \"Happy New Year!\"",
+   "ar": "عند حلول العام الجديد يقول الناس غالبًا: «سنة جديدة سعيدة!»",
+   "uk": "На зламі років часто кажуть: «Щасливого Нового року!»",
+   "id": "Saat pergantian tahun, orang sering mengucapkan: \"Selamat Tahun Baru!\""
   }
  ],
- "question": "Wie lange gilt ein Klimaticket normalerweise?",
+ "question": "Wie heißt der letzte Tag im Jahr in Österreich?",
  "options": [
-  "Ein Jahr",
-  "Eine Woche",
-  "Einen Tag"
+  "Neujahr",
+  "Ostern",
+  "Silvester"
  ],
- "answer": 0
+ "answer": 2
 }
