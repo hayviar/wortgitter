@@ -1,56 +1,56 @@
 {
- "date": "2027-01-01",
- "title": "Willkommen, 2027!",
- "url": "https://orf.at/stories/3452497/",
+ "date": "2027-01-02",
+ "title": "Neue Regeln im Verkehr",
+ "url": "https://orf.at/stories/3452295/",
  "sentences": [
   {
-   "de": "Österreich hat das neue Jahr 2027 begrüßt.",
-   "en": "Austria has welcomed the new year 2027.",
-   "ar": "استقبلت النمسا العام الجديد 2027.",
-   "uk": "Австрія зустріла новий 2027 рік.",
-   "id": "Austria telah menyambut tahun baru 2027."
+   "de": "In Österreich gibt es Neues: Für Straße und Bahn gelten andere Regeln.",
+   "en": "There is news in Austria: different rules apply to road and rail.",
+   "ar": "هناك جديد في النمسا: تسري قواعد مختلفة على الطرق والسكك الحديدية.",
+   "uk": "В Австрії є новини: для доріг і залізниці діють інші правила.",
+   "id": "Ada kabar baru di Austria: berlaku aturan yang berbeda untuk jalan raya dan rel."
   },
   {
-   "de": "Auch in der ganzen Welt haben Menschen das neue Jahr begrüßt.",
-   "en": "People all over the world have also welcomed the new year.",
-   "ar": "كما استقبل الناس في جميع أنحاء العالم العام الجديد.",
-   "uk": "Люди в усьому світі також зустріли новий рік.",
-   "id": "Orang-orang di seluruh dunia juga telah menyambut tahun baru."
+   "de": "Das Wort „Schiene“ steht zum Beispiel für den Verkehr mit Zügen.",
+   "en": "The word “Schiene” (rail) stands, for example, for train transport.",
+   "ar": "تدل كلمة „Schiene“ (السكة) مثلاً على النقل بالقطارات.",
+   "uk": "Слово „Schiene“ (рейка) означає, наприклад, залізничний рух.",
+   "id": "Kata „Schiene“ (rel) misalnya berarti lalu lintas kereta api."
   },
   {
-   "de": "Der letzte Tag im Jahr heißt in Österreich Silvester.",
-   "en": "In Austria, the last day of the year is called Silvester.",
-   "ar": "يُسمّى اليوم الأخير من السنة في النمسا «سيلفستر».",
-   "uk": "Останній день року в Австрії називається Сильвестр.",
-   "id": "Di Austria, hari terakhir dalam setahun disebut Silvester."
+   "de": "Auf der Straße fahren zum Beispiel Autos, Busse und Fahrräder.",
+   "en": "Cars, buses and bicycles, for example, travel on the road.",
+   "ar": "تسير على الطريق مثلاً السيارات والحافلات والدراجات.",
+   "uk": "Дорогою їздять, наприклад, автомобілі, автобуси та велосипеди.",
+   "id": "Di jalan raya melaju, misalnya, mobil, bus, dan sepeda."
   },
   {
-   "de": "Um Mitternacht hören viele Menschen den Donauwalzer.",
-   "en": "At midnight, many people listen to the Blue Danube Waltz.",
-   "ar": "في منتصف الليل يستمع كثير من الناس إلى فالس الدانوب الأزرق.",
-   "uk": "Опівночі багато людей слухають вальс «На прекрасному блакитному Дунаї».",
-   "id": "Pada tengah malam, banyak orang mendengarkan waltz Danube Biru."
+   "de": "Verkehrsregeln sollen für Ordnung und Sicherheit sorgen.",
+   "en": "Traffic rules are meant to ensure order and safety.",
+   "ar": "تهدف قواعد المرور إلى ضمان النظام والسلامة.",
+   "uk": "Правила руху мають забезпечувати порядок і безпеку.",
+   "id": "Aturan lalu lintas bertujuan menjaga ketertiban dan keselamatan."
   },
   {
-   "de": "Der 1. Jänner heißt Neujahr und ist ein Feiertag.",
-   "en": "January 1 is called New Year's Day and is a public holiday.",
-   "ar": "يُسمّى الأول من يناير يوم رأس السنة، وهو عطلة رسمية.",
-   "uk": "1 січня називається Новим роком, і це святковий день.",
-   "id": "Tanggal 1 Januari disebut Hari Tahun Baru dan merupakan hari libur."
+   "de": "Alle Menschen im Verkehr müssen die Regeln beachten.",
+   "en": "Everyone in traffic must follow the rules.",
+   "ar": "يجب على جميع مستخدمي الطريق ووسائل النقل الالتزام بالقواعد.",
+   "uk": "Усі учасники руху повинні дотримуватися правил.",
+   "id": "Semua orang dalam lalu lintas harus mematuhi aturan."
   },
   {
-   "de": "Zum Jahreswechsel sagt man oft: „Ein gutes neues Jahr!“",
-   "en": "At the turn of the year, people often say: \"Happy New Year!\"",
-   "ar": "عند حلول العام الجديد يقول الناس غالبًا: «سنة جديدة سعيدة!»",
-   "uk": "На зламі років часто кажуть: «Щасливого Нового року!»",
-   "id": "Saat pergantian tahun, orang sering mengucapkan: \"Selamat Tahun Baru!\""
+   "de": "Über neue Regeln kann man sich im Internet oder in den Nachrichten informieren.",
+   "en": "You can find out about new rules on the internet or in the news.",
+   "ar": "يمكن الاطلاع على القواعد الجديدة عبر الإنترنت أو في الأخبار.",
+   "uk": "Про нові правила можна дізнатися в інтернеті або з новин.",
+   "id": "Informasi tentang aturan baru bisa dicari di internet atau di berita."
   }
  ],
- "question": "Wie heißt der letzte Tag im Jahr in Österreich?",
+ "question": "Wofür gibt es neue Regeln?",
  "options": [
-  "Neujahr",
-  "Ostern",
-  "Silvester"
+  "Für Geschäfte und Märkte",
+  "Für Schulen und Kindergärten",
+  "Für Straße und Bahn"
  ],
  "answer": 2
 }

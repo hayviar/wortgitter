@@ -1,4 +1,4 @@
-# 2027-01-01
+# 2027-01-02
 A1|ARTICLE|Balkon|___ Balkon|der|die;das|ART|||||
 A1|ARTICLE|Pullover|___ Pullover|der|die;das|ART|||||
 A1|ARTICLE|Supermarkt|___ Supermarkt|der|die;das|ART|||||

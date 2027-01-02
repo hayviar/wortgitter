@@ -1,8 +1,8 @@
 {
  "tried": {
-  "W": "2026-12-31",
-  "N": "2026-12-31",
-  "B": "2026-12-31",
+  "W": "2027-01-02",
+  "N": "2027-01-02",
+  "B": "2027-01-02",
   "O": "2027-01-01",
   "S": "2027-01-01",
   "ST": "2027-01-01",
@@ -12,156 +12,149 @@
  },
  "regions": {
   "W": {
-   "date": "2026-12-31",
-   "title": "Die Pollen sind schon da",
-   "url": "https://wien.orf.at/stories/3385553/",
+   "date": "2027-01-02",
+   "title": "Viele Menschen beim Silvesterpfad",
+   "url": "https://wien.orf.at/stories/3385762/",
    "sentences": [
     {
-     "de": "In Wien hat die Pollen-Saison schon rund um Weihnachten begonnen.",
-     "en": "In Vienna, the pollen season already started around Christmas.",
-     "ar": "في فيينا بدأ موسم حبوب اللقاح منذ فترة عيد الميلاد.",
-     "uk": "У Відні сезон пилку почався вже приблизно на Різдво.",
-     "id": "Di Wina, musim serbuk sari sudah dimulai sekitar Natal."
+     "de": "In Wien haben sehr viele Menschen auf dem Silvesterpfad den Jahreswechsel gefeiert.",
+     "en": "In Vienna, a great many people celebrated the turn of the year on the New Year's Eve Trail.",
+     "ar": "في فيينا احتفل عدد كبير جدًا من الناس بقدوم العام الجديد في «مسار رأس السنة».",
+     "uk": "У Відні дуже багато людей святкували зустріч Нового року на «Новорічній стежці».",
+     "id": "Di Wina, sangat banyak orang merayakan pergantian tahun di Jalur Malam Tahun Baru."
     },
     {
-     "de": "Das merkt man, weil das Wetter mild ist.",
-     "en": "This is noticeable because the weather is mild.",
-     "ar": "ويظهر ذلك بسبب الطقس المعتدل.",
-     "uk": "Це відчутно через м’яку погоду.",
-     "id": "Hal ini terasa karena cuacanya sejuk dan tidak terlalu dingin."
+     "de": "Rund 680.000 Gäste waren in der Innenstadt und im Prater dabei.",
+     "en": "Around 680,000 visitors took part in the city centre and in the Prater.",
+     "ar": "شارك نحو 680,000 زائر في وسط المدينة وفي منتزه براتر.",
+     "uk": "Близько 680 000 гостей були в центрі міста та в парку Пратер.",
+     "id": "Sekitar 680.000 pengunjung hadir di pusat kota dan di Prater."
     },
     {
-     "de": "Zum Teil fliegen schon die Pollen von der Hasel.",
-     "en": "In some cases, hazel pollen is already in the air.",
-     "ar": "وبدأت حبوب لقاح البندق تتطاير جزئيًا.",
-     "uk": "Подекуди вже літає пилок ліщини.",
-     "id": "Sebagian serbuk sari pohon hazel sudah mulai beterbangan."
+     "de": "Laut den Veranstaltern waren das viel mehr Menschen als im Jahr davor.",
+     "en": "According to the organisers, that was many more people than the year before.",
+     "ar": "ووفقًا للمنظمين، كان هذا العدد أكبر بكثير مما كان في العام السابق.",
+     "uk": "За словами організаторів, це набагато більше людей, ніж роком раніше.",
+     "id": "Menurut penyelenggara, jumlah itu jauh lebih banyak daripada tahun sebelumnya."
     },
     {
-     "de": "Pollen sind ein feiner Staub aus Blüten.",
-     "en": "Pollen is a fine dust from blossoms.",
-     "ar": "حبوب اللقاح غبار ناعم يخرج من الأزهار.",
-     "uk": "Пилок — це дрібний порошок із квіток.",
-     "id": "Serbuk sari adalah debu halus dari bunga."
+     "de": "Silvester ist der letzte Tag im Jahr.",
+     "en": "Silvester (New Year's Eve) is the last day of the year.",
+     "ar": "ليلة رأس السنة (سيلفستر) هي آخر يوم في السنة.",
+     "uk": "Сільвестр (переддень Нового року) — це останній день року.",
+     "id": "Silvester (Malam Tahun Baru) adalah hari terakhir dalam setahun."
     },
     {
-     "de": "Manche Menschen sind gegen Pollen allergisch.",
-     "en": "Some people are allergic to pollen.",
-     "ar": "بعض الناس لديهم حساسية من حبوب اللقاح.",
-     "uk": "Деякі люди мають алергію на пилок.",
-     "id": "Sebagian orang alergi terhadap serbuk sari."
-    },
-    {
-     "de": "Sie müssen dann zum Beispiel oft niesen.",
-     "en": "Then, for example, they have to sneeze often.",
-     "ar": "فيعطسون مثلًا كثيرًا.",
-     "uk": "Тоді вони, наприклад, часто чхають.",
-     "id": "Mereka lalu, misalnya, sering bersin."
+     "de": "Beim Silvesterpfad gibt es mehrere Bühnen mit Programm.",
+     "en": "The New Year's Eve Trail has several stages with entertainment.",
+     "ar": "يضم مسار رأس السنة عدة منصات عليها برامج ترفيهية.",
+     "uk": "На «Новорічній стежці» є кілька сцен із програмою.",
+     "id": "Di Jalur Malam Tahun Baru ada beberapa panggung dengan acara hiburan."
     }
    ],
-   "question": "Wie ist das Wetter?",
+   "question": "Wo haben die Menschen beim Silvesterpfad gefeiert?",
    "options": [
-    "Mild",
-    "Sehr heiß",
-    "Sehr kalt"
+    "Am Neufelder See",
+    "In der Innenstadt und im Prater",
+    "Nur im Musikverein"
    ],
-   "answer": 0
+   "answer": 1
   },
   "N": {
-   "date": "2026-12-31",
-   "title": "Öffis: Für Senioren wird es billiger",
-   "url": "https://noe.orf.at/stories/3385466/",
+   "date": "2027-01-02",
+   "title": "Neues im Verkehr",
+   "url": "https://noe.orf.at/stories/3385808/",
    "sentences": [
     {
-     "de": "In Niederösterreich fahren ältere Menschen ab 2027 günstiger mit den Öffis.",
-     "en": "In Lower Austria, older people will travel more cheaply on public transport from 2027.",
-     "ar": "في النمسا السفلى سيتنقل كبار السن بسعر أرخص في المواصلات العامة ابتداءً من 2027.",
-     "uk": "У Нижній Австрії з 2027 року літні люди їздитимуть громадським транспортом дешевше.",
-     "id": "Di Austria Hilir, para lansia akan naik transportasi umum lebih murah mulai 2027."
+     "de": "Für die Autobahn gibt es jetzt nur noch die digitale Vignette, keine zum Kleben.",
+     "en": "For the motorway there is now only the digital vignette, no sticker version.",
+     "ar": "للطريق السريع توجد الآن القسيمة الرقمية فقط، ولم تعد هناك قسيمة لاصقة.",
+     "uk": "Для автобану тепер є лише цифрова віньєтка, наклейки більше немає.",
+     "id": "Untuk jalan tol sekarang hanya ada vinyet digital, tidak ada lagi vinyet tempel."
     },
     {
-     "de": "Für billigere Tickets brauchen sie dann keine Vorteilscard mehr.",
-     "en": "They will then no longer need a Vorteilscard discount card for cheaper tickets.",
-     "ar": "ولن يحتاجوا بعد ذلك إلى بطاقة التخفيض (Vorteilscard) للحصول على تذاكر أرخص.",
-     "uk": "Для дешевших квитків їм більше не потрібна буде знижкова картка Vorteilscard.",
-     "id": "Untuk tiket yang lebih murah, mereka tidak perlu lagi kartu diskon Vorteilscard."
+     "de": "Beim Pickerl gelten ab Mai neue Zeitabstände für die Prüfung.",
+     "en": "From May, new inspection intervals apply for the \"Pickerl\".",
+     "ar": "اعتبارًا من مايو تسري فترات جديدة بين فحوصات «البيكرل».",
+     "uk": "Із травня для «пікерля» діють нові інтервали перевірки.",
+     "id": "Mulai Mei berlaku jarak waktu pemeriksaan yang baru untuk \"Pickerl\"."
     },
     {
-     "de": "Ein amtlicher Ausweis mit Foto ist dann genug.",
-     "en": "An official photo ID will then be enough.",
-     "ar": "ستكفي عندئذ بطاقة هوية رسمية عليها صورة.",
-     "uk": "Тоді буде достатньо офіційного посвідчення з фотографією.",
-     "id": "Cukup dengan kartu identitas resmi berfoto."
+     "de": "Außerdem werden die Tickets für die öffentlichen Verkehrsmittel teurer.",
+     "en": "In addition, public transport tickets are getting more expensive.",
+     "ar": "كما سترتفع أسعار تذاكر وسائل النقل العام.",
+     "uk": "Крім того, дорожчають квитки на громадський транспорт.",
+     "id": "Selain itu, tiket transportasi umum menjadi lebih mahal."
     },
     {
-     "de": "Öffis sind öffentliche Verkehrsmittel, zum Beispiel Busse und Züge.",
-     "en": "\"Öffis\" means public transport, for example buses and trains.",
-     "ar": "كلمة Öffis تعني وسائل النقل العامة، مثل الحافلات والقطارات.",
-     "uk": "Öffis — це громадський транспорт, наприклад автобуси та поїзди.",
-     "id": "\"Öffis\" adalah transportasi umum, misalnya bus dan kereta."
+     "de": "Mit der Vignette bezahlt man dafür, dass man auf der Autobahn fahren darf.",
+     "en": "With the vignette you pay to be allowed to drive on the motorway.",
+     "ar": "بالقسيمة تدفع مقابل السماح لك بالقيادة على الطريق السريع.",
+     "uk": "Віньєткою оплачують право їздити автобаном.",
+     "id": "Dengan vinyet, orang membayar agar boleh berkendara di jalan tol."
     },
     {
-     "de": "Ein Reisepass ist zum Beispiel ein amtlicher Ausweis mit Foto.",
-     "en": "A passport, for example, is an official photo ID.",
-     "ar": "جواز السفر مثلًا وثيقة هوية رسمية عليها صورة.",
-     "uk": "Наприклад, закордонний паспорт — це офіційне посвідчення з фотографією.",
-     "id": "Paspor, misalnya, adalah identitas resmi berfoto."
+     "de": "Das Pickerl zeigt, dass ein Auto technisch überprüft wurde.",
+     "en": "The \"Pickerl\" shows that a car has had a technical inspection.",
+     "ar": "يدل «البيكرل» على أن السيارة خضعت لفحص فني.",
+     "uk": "«Пікерль» показує, що автомобіль пройшов технічний огляд.",
+     "id": "\"Pickerl\" menunjukkan bahwa sebuah mobil sudah diperiksa secara teknis."
     }
    ],
-   "question": "Was brauchen Senioren ab 2027 nicht mehr für billigere Tickets?",
+   "question": "Welche Vignette gibt es jetzt noch?",
    "options": [
-    "Die Vorteilscard",
-    "Ein Foto im Ausweis",
-    "Einen Ausweis"
+    "Gar keine Vignette",
+    "Nur die Vignette zum Kleben",
+    "Nur die digitale Vignette"
    ],
-   "answer": 0
+   "answer": 2
   },
   "B": {
-   "date": "2026-12-31",
-   "title": "Neues bei den Pflegeheimen",
-   "url": "https://burgenland.orf.at/stories/3385574/",
+   "date": "2027-01-02",
+   "title": "Eisbaden zum neuen Jahr",
+   "url": "https://burgenland.orf.at/stories/3385827/",
    "sentences": [
     {
-     "de": "Im Burgenland sollen bis 2029 alle Pflegeheime gemeinnützig sein.",
-     "en": "In Burgenland, all care homes are to be non-profit by 2029.",
-     "ar": "في بورغنلاند يجب أن تصبح كل دور الرعاية غير ربحية بحلول 2029.",
-     "uk": "У Бургенланді до 2029 року всі будинки догляду мають стати неприбутковими.",
-     "id": "Di Burgenland, semua panti perawatan harus bersifat nirlaba hingga 2029."
+     "de": "Eine Gruppe ist mit einem Sprung in kaltes Wasser ins neue Jahr gestartet.",
+     "en": "A group started the new year with a jump into cold water.",
+     "ar": "بدأت مجموعة العام الجديد بقفزة في الماء البارد.",
+     "uk": "Група людей почала новий рік стрибком у холодну воду.",
+     "id": "Sebuah kelompok memulai tahun baru dengan melompat ke air dingin."
     },
     {
-     "de": "Alle haben gemeldet, dass sie diese Änderung rechtzeitig machen werden.",
-     "en": "All of them have reported that they will make this change in time.",
-     "ar": "وقد أبلغت جميعها بأنها ستجري هذا التغيير في الوقت المحدد.",
-     "uk": "Усі повідомили, що вчасно зроблять цю зміну.",
-     "id": "Semuanya telah menyatakan akan melakukan perubahan ini tepat waktu."
+     "de": "Die Leute badeten im Neufelder See im Bezirk Eisenstadt-Umgebung.",
+     "en": "The people bathed in Lake Neufeld in the district of Eisenstadt-Umgebung.",
+     "ar": "سبح هؤلاء الأشخاص في بحيرة نويفيلد في منطقة ضواحي آيزنشتات.",
+     "uk": "Люди купалися в озері Нойфельдер-Зе в окрузі Айзенштадт-Умгебунг.",
+     "id": "Orang-orang itu berendam di Danau Neufeld di distrik Eisenstadt-Umgebung."
     },
     {
-     "de": "In einem Pflegeheim wohnen Menschen, die viel Hilfe brauchen.",
-     "en": "People who need a lot of help live in a care home.",
-     "ar": "يسكن في دار الرعاية أشخاص يحتاجون إلى مساعدة كبيرة.",
-     "uk": "У будинку догляду живуть люди, яким потрібно багато допомоги.",
-     "id": "Di panti perawatan tinggal orang-orang yang membutuhkan banyak bantuan."
+     "de": "Der See hatte 5,8 Grad, und die Luft hatte fünf Grad.",
+     "en": "The lake was 5.8 degrees, and the air was five degrees.",
+     "ar": "كانت درجة حرارة البحيرة 5.8 درجات، ودرجة حرارة الهواء خمس درجات.",
+     "uk": "Вода в озері мала 5,8 градуса, а повітря — п'ять градусів.",
+     "id": "Suhu danau 5,8 derajat, dan suhu udara lima derajat."
     },
     {
-     "de": "Gemeinnützig bedeutet: Die Arbeit soll der Allgemeinheit nützen.",
-     "en": "\"Gemeinnützig\" means that the work should benefit the general public.",
-     "ar": "كلمة gemeinnützig تعني أن العمل يجب أن يخدم الصالح العام.",
-     "uk": "Gemeinnützig означає: робота має приносити користь суспільству.",
-     "id": "\"Gemeinnützig\" berarti pekerjaannya harus bermanfaat bagi masyarakat umum."
+     "de": "Beim Eisbaden geht man absichtlich in sehr kaltes Wasser.",
+     "en": "In ice bathing, people deliberately go into very cold water.",
+     "ar": "في السباحة الجليدية ينزل المرء عمدًا إلى ماء شديد البرودة.",
+     "uk": "Під час моржування людина свідомо заходить у дуже холодну воду.",
+     "id": "Dalam mandi es, orang sengaja masuk ke air yang sangat dingin."
     },
     {
-     "de": "Der Gewinn für einzelne Personen ist dabei nicht das Ziel.",
-     "en": "Profit for individual people is not the goal.",
-     "ar": "وليس الهدف تحقيق ربح لأشخاص بعينهم.",
-     "uk": "Прибуток для окремих осіб не є метою.",
-     "id": "Keuntungan bagi orang perorangan bukanlah tujuannya."
+     "de": "Im kalten Wasser verliert der Körper viel schneller Wärme als in der Luft.",
+     "en": "In cold water, the body loses heat much faster than in the air.",
+     "ar": "في الماء البارد يفقد الجسم الحرارة أسرع بكثير مما يفقدها في الهواء.",
+     "uk": "У холодній воді тіло втрачає тепло набагато швидше, ніж на повітрі.",
+     "id": "Di air dingin, tubuh kehilangan panas jauh lebih cepat daripada di udara."
     }
    ],
-   "question": "Wie sollen die Pflegeheime bis 2029 sein?",
+   "question": "Wo hat die Gruppe gebadet?",
    "options": [
-    "Gemeinnützig",
-    "Geschlossen",
-    "Größer"
+    "Im Neufelder See",
+    "Im Prater",
+    "In einem Hallenbad"
    ],
    "answer": 0
   },
